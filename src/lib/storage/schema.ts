@@ -29,9 +29,36 @@ const habitFrequencySchema = z
     count: z.number().int().min(1).max(31).optional(),
     weekdays: z
       .array(z.number().int().min(0).max(6))
+      .refine(
+        (weekdays) =>
+          new Set(weekdays).size === weekdays.length,
+        'Wochentage dürfen nicht doppelt vorkommen.',
+      )
       .optional(),
   })
   .strict()
+  .superRefine((frequency, context) => {
+    if (frequency.type === 'daily') {
+      if (frequency.count !== undefined || frequency.weekdays !== undefined) {
+        context.addIssue({
+          code: 'custom',
+          message: 'Tägliche Häufigkeit darf keine Anzahl oder Wochentage haben.',
+        })
+      }
+    } else if (frequency.type === 'weekdays') {
+      if (frequency.count !== undefined || frequency.weekdays === undefined) {
+        context.addIssue({
+          code: 'custom',
+          message: 'Wochentags-Häufigkeit benötigt eine Wochentagsliste.',
+        })
+      }
+    } else if (frequency.count === undefined || frequency.weekdays !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Wochen-/Monats-Häufigkeit benötigt genau eine Anzahl.',
+      })
+    }
+  })
 
 const habitFrequencyHistorySchema = z
   .object({
@@ -160,6 +187,19 @@ const subjectSchema = z
     updatedAt: isoDateTimeSchema,
   })
   .strict()
+  .superRefine((subject, context) => {
+    if (subject.target === undefined) return
+    const valid =
+      subject.gradingSystem === 'grades'
+        ? subject.target >= 1 && subject.target <= 6
+        : subject.target >= 0 && subject.target <= 15
+    if (!valid) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Das Notenziel passt nicht zum Notensystem.',
+      })
+    }
+  })
 
 const gradeEntrySchema = z
   .object({
@@ -168,7 +208,7 @@ const gradeEntrySchema = z
     value: z.number(),
     date: dateKeySchema,
     performanceType: z.string(),
-    weight: z.number(),
+    weight: z.number().positive(),
     group: z.string().optional(),
     topic: z.string().optional(),
     notes: z.string().optional(),
@@ -227,6 +267,14 @@ const timetableEntrySchema = z
     createdAt: isoDateTimeSchema,
   })
   .strict()
+  .superRefine((entry, context) => {
+    if (entry.endTime <= entry.startTime) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Die Endzeit muss nach der Startzeit liegen.',
+      })
+    }
+  })
 
 const holidaySchema = z
   .object({
@@ -281,7 +329,15 @@ const bookSchema = z
     language: z.string().optional(),
     startDate: dateKeySchema.optional(),
     completionDate: dateKeySchema.optional(),
-    rating: z.number().min(1).max(5).optional(),
+    rating: z
+      .number()
+      .min(1)
+      .max(5)
+      .refine(
+        (rating) => rating * 2 === Math.round(rating * 2),
+        'Bewertungen müssen in 0,5er-Schritten angegeben werden.',
+      )
+      .optional(),
     status: z.enum([
       'wishlist',
       'want',
@@ -301,6 +357,26 @@ const bookSchema = z
     updatedAt: isoDateTimeSchema,
   })
   .strict()
+  .superRefine((book, context) => {
+    if (
+      book.totalPages !== undefined &&
+      book.currentPage > book.totalPages
+    ) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Die aktuelle Seite darf die Gesamtseitenzahl nicht überschreiten.',
+      })
+    }
+    if (
+      book.totalPages !== undefined &&
+      book.progressHistory.some((entry) => entry.page > book.totalPages!)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Ein Lesefortschritt überschreitet die Gesamtseitenzahl.',
+      })
+    }
+  })
 
 const readingGoalSchema = z
   .object({
@@ -409,6 +485,18 @@ function relationshipIssues(data: AppData): string[] {
     }
     if (grade.examId && !examIds.has(grade.examId)) {
       issues.push(`Note ${grade.id}: unbekannte Prüfung`)
+    }
+    const subject = data.school.subjects.find(
+      (item) => item.id === grade.subjectId,
+    )
+    if (
+      subject &&
+      ((subject.gradingSystem === 'grades' &&
+        (grade.value < 1 || grade.value > 6)) ||
+        (subject.gradingSystem === 'points' &&
+          (grade.value < 0 || grade.value > 15)))
+    ) {
+      issues.push(`Note ${grade.id}: Wert passt nicht zum Notensystem`)
     }
   })
 

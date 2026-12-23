@@ -37,6 +37,13 @@ export type ProfileUpdate = {
   device_id?: string | null
 }
 
+type GenericTable = {
+  Row: Record<string, unknown>
+  Insert: Record<string, unknown>
+  Update: Record<string, unknown>
+  Relationships: []
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -46,6 +53,25 @@ export interface Database {
         Update: ProfileUpdate
         Relationships: []
       }
+      habits: GenericTable
+      habit_frequency_history: GenericTable
+      habit_entries: GenericTable
+      task_categories: GenericTable
+      tasks: GenericTable
+      task_completion_history: GenericTable
+      sport_categories: GenericTable
+      sport_activities: GenericTable
+      school_subjects: GenericTable
+      school_grades: GenericTable
+      school_exams: GenericTable
+      school_learning_sessions: GenericTable
+      school_timetable_entries: GenericTable
+      school_holidays: GenericTable
+      school_learning_timers: GenericTable
+      reading_books: GenericTable
+      reading_progress_entries: GenericTable
+      reading_goals: GenericTable
+      user_settings: GenericTable
     }
     Views: Record<string, never>
     Functions: Record<string, never>

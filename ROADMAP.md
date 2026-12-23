@@ -154,6 +154,13 @@ Status: technisch umgesetzt; manuelle Supabase-Einrichtung und reale Auth-Tests 
 - Profile-Tabelle mit automatischer Profilerstellung
 - Versionierte SQL-Migrationen für alle vorhandenen Trackerdaten
 - RLS für eigene Daten und Benutzerisolation
+- Text-IDs für Kompatibilität mit bestehenden lokalen IDs
+- Spaltenspezifisches `ON DELETE SET NULL` für optionalen Kategorien-/Prüfungs-
+  Bezug und `ON DELETE RESTRICT` für Schulfach-Bezüge
+- Vollständige Persistierung des Lerntimers
+- RLS bereits in Migration 2, vollständige Policies in Migration 3
+- Partial Unique Indexes für Soft-Delete-kompatible natürliche Schlüssel
+- SQL-Prüfung in einer isolierten PostgreSQL-Umgebung
 - Vorbereitung für spätere Synchronisierung und Soft-Deletes
 - Lokaler Modus bleibt getrennt; keine automatische Cloud-Übernahme
 - Mock- und statische Tests für Konfiguration, Auth-Validierung, Callbacks,

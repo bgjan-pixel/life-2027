@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --experimental-strip-types --test tests/taskRecurrence.test.ts tests/sportStats.test.ts tests/schoolCalculations.test.ts tests/readingCalculations.test.ts tests/statistics.test.ts tests/storage.test.ts tests/supabaseConfig.test.ts tests/auth.test.ts tests/supabaseMigration.test.ts",
+    "test": "node --experimental-strip-types --test tests/taskRecurrence.test.ts tests/sportStats.test.ts tests/schoolCalculations.test.ts tests/readingCalculations.test.ts tests/statistics.test.ts tests/storage.test.ts tests/storageSchema.test.ts tests/supabaseConfig.test.ts tests/auth.test.ts tests/supabaseMigration.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

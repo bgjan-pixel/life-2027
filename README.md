@@ -211,6 +211,12 @@ ausgeführt werden:
 2. `supabase/migrations/202612230002_phase7_3_tracker_tables.sql`
 3. `supabase/migrations/202612230003_phase7_3_rls.sql`
 
+Migration 2 speichert bestehende lokale IDs als Text. Optionaler Kategorien-
+und Prüfungsbezug wird spaltenspezifisch auf NULL gesetzt. Schulfach-Bezüge
+bleiben restriktiv, damit Schulaufgaben kein Fach ohne Benutzerzuordnung haben.
+Die Tabelle `school_learning_timers` ergänzt den bisher lokal gespeicherten
+Lerntimer. Migration 2 aktiviert RLS bereits vor Migration 3.
+
 Danach sind im Supabase Dashboard folgende Auth-Einstellungen zu prüfen:
 
 - Site URL: `http://localhost:5173/`
@@ -241,6 +247,12 @@ Nach der SQL-Einrichtung sind real zu testen:
 6. Passwort ändern
 7. Abmelden
 8. Bestehende lokale Trackerdaten bleiben unverändert
+
+Die Migrationen wurden zusätzlich in einer isolierten PGlite-PostgreSQL-
+Umgebung ausgeführt. Dabei wurden Tabellen, RLS, Benutzerisolation und
+Löschverhalten geprüft. Die PL/pgSQL-Trigger wurden wegen einer
+PGlite-Einschränkung nicht als echte Trigger ausgeführt; ihre Syntax muss
+zusätzlich im Supabase-Projekt geprüft werden.
 
 Bis diese manuellen Tests erfolgreich sind, gilt Phase 7.3 als technisch
 umgesetzt, aber nicht vollständig abgeschlossen.

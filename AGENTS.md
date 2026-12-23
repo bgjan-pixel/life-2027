@@ -121,6 +121,9 @@ Phase 7.3 ist technisch umgesetzt:
 - Persistente Sitzungen und Hash-kompatible Auth-Callbacks
 - Profile und Account-Einstellungen
 - Versionierte Datenbankmigrationen und RLS
+- Text-IDs für bestehende lokale IDs
+- Korrekte Fremdschlüssel-Löschregeln und RLS bereits in Migration 2
+- Vollständige lokale Datenstruktur einschließlich Lerntimer
 - Keine automatische Übernahme lokaler Trackerdaten
 - Keine Geräte-Synchronisierung
 
