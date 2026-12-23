@@ -117,4 +117,3 @@ export function calculateYearProgress(referenceDate: Date) {
     remainingDays: totalDays - elapsedDays,
   }
 }
-
