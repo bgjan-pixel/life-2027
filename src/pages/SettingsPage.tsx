@@ -5,6 +5,8 @@ import {
   type BackupPreview,
   type StorageStatus,
 } from '../lib/storage'
+import { AccountSettings } from '../components/AccountSettings'
+import type { AppPage } from '../components/AppLayout'
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -59,7 +61,11 @@ function previewRows(preview: BackupPreview): [string, number][] {
   ]
 }
 
-export function SettingsPage() {
+export function SettingsPage({
+  onNavigate,
+}: {
+  onNavigate: (page: AppPage) => void
+}) {
   const [status, setStatus] = useState<StorageStatus>(() =>
     appStorage.getStatus(),
   )
@@ -189,6 +195,8 @@ export function SettingsPage() {
           </p>
         </div>
       </header>
+
+      <AccountSettings onNavigate={onNavigate} />
 
       <section className="card settings-card">
         <div className="card-heading">

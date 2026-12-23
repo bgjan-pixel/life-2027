@@ -3,7 +3,17 @@ import type { AppPage } from '../components/AppLayout'
 const pageContent: Record<
   Exclude<
     AppPage,
-    'dashboard' | 'habits' | 'tasks' | 'sport' | 'reading' | 'settings'
+    | 'dashboard'
+    | 'habits'
+    | 'tasks'
+    | 'sport'
+    | 'reading'
+    | 'settings'
+    | 'auth-login'
+    | 'auth-register'
+    | 'auth-confirm'
+    | 'auth-forgot'
+    | 'auth-reset'
   >,
   { title: string; description: string; features: string[] }
 > = {
@@ -32,6 +42,11 @@ export function PlaceholderPage({ page }: { page: AppPage }) {
     page === 'sport'
     || page === 'reading'
     || page === 'settings'
+    || page === 'auth-login'
+    || page === 'auth-register'
+    || page === 'auth-confirm'
+    || page === 'auth-forgot'
+    || page === 'auth-reset'
   )
     return null
   const content = pageContent[page]

@@ -141,14 +141,25 @@ Status: technisch umgesetzt; manuelle Prüfung der Einstellungsseite offen
 
 ## Phase 7.3 — Supabase und Benutzerkonten
 
-Status: offen
+Status: technisch umgesetzt; manuelle Supabase-Einrichtung und reale Auth-Tests offen
 
-- Supabase-Datenbank und Migrationen
-- Row-Level Security
-- Registrierung, Login und Passwort-Wiederherstellung
-- Session- und Account-Verwaltung
-- Datenexport und Account-Löschung
-- Supabase-Adapter mit asynchronem Repository-Interface
+- Zentraler, typisierte Supabase-Client und Umgebungsvalidierung
+- Öffentlicher Publishable Key ausschließlich im Frontend
+- Registrierung, Login, E-Mail-Verifizierung und erneutes Senden
+- Passwort vergessen und Passwort zurücksetzen
+- Persistente Sessions, Session-Aktualisierung und Seitenreload
+- Hash-Navigation-kompatible Auth-Callbacks
+- Anzeigename, E-Mail und Verifizierungsstatus
+- Anzeigenamen bearbeiten, Passwort ändern und Abmelden
+- Profile-Tabelle mit automatischer Profilerstellung
+- Versionierte SQL-Migrationen für alle vorhandenen Trackerdaten
+- RLS für eigene Daten und Benutzerisolation
+- Vorbereitung für spätere Synchronisierung und Soft-Deletes
+- Lokaler Modus bleibt getrennt; keine automatische Cloud-Übernahme
+- Mock- und statische Tests für Konfiguration, Auth-Validierung, Callbacks,
+  Session-Zustände und RLS-Migration
+- Manuelle SQL-Einrichtung und reale Authentifizierungstests bleiben offen
+- Account-Löschung bleibt ausdrücklich Phase 7.5 vorbehalten
 
 ## Phase 7.4 — Geräteübergreifende Synchronisierung
 

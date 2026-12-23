@@ -113,5 +113,17 @@ Phase 7.2 ist technisch umgesetzt:
 - Beschädigte oder unbekannte Daten werden nicht automatisch überschrieben
 - Asynchrone Repository-Schnittstelle als Vorbereitung auf Supabase
 
-Phase 7.3, Supabase, Geräte-Synchronisierung und Capacitor bleiben ausdrücklich
-ausgeschlossen, bis Phase 7.2 geprüft und abgeschlossen ist.
+Phase 7.3 ist technisch umgesetzt:
+
+- Zentraler typisierter Supabase-Client
+- Öffentliche Publishable-Key-Konfiguration
+- Supabase Auth für Registrierung, Login und Passwort-Reset
+- Persistente Sitzungen und Hash-kompatible Auth-Callbacks
+- Profile und Account-Einstellungen
+- Versionierte Datenbankmigrationen und RLS
+- Keine automatische Übernahme lokaler Trackerdaten
+- Keine Geräte-Synchronisierung
+
+Die erforderlichen manuellen Supabase-Einstellungen und realen
+Authentifizierungstests bleiben offen. Phase 7.4, Geräte-Synchronisierung,
+Capacitor und öffentliche Veröffentlichung beginnen erst danach.

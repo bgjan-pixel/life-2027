@@ -10,10 +10,12 @@ import { HabitsPage } from './pages/HabitsPage'
 import { TasksPage } from './pages/TasksPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { AuthPage, type AuthPageMode } from './pages/AuthPage'
 import type { Habit } from './types/habit'
 import type { Task, TaskCategory } from './types/task'
 import type { SportActivity, SportCategory } from './types/sport'
 import { toggleTaskOccurrence } from './lib/taskRecurrence'
+import { authPages } from './lib/auth/pages'
 
 const StatisticsPage = lazy(() => import('./pages/StatisticsPage'))
 const SportPage = lazy(() => import('./pages/SportPage'))
@@ -32,6 +34,7 @@ function initialPage(): AppPage {
     'tasks',
     'statistics',
     'settings',
+    ...authPages,
   ]
   return validPages.includes(value as AppPage)
     ? (value as AppPage)
@@ -263,7 +266,13 @@ function App() {
           />
         </Suspense>
       )}
-      {page === 'settings' && <SettingsPage />}
+      {page === 'settings' && <SettingsPage onNavigate={navigate} />}
+      {authPages.includes(page as (typeof authPages)[number]) && (
+        <AuthPage
+          mode={page.replace('auth-', '') as AuthPageMode}
+          onNavigate={navigate}
+        />
+      )}
       {page !== 'dashboard' &&
         page !== 'habits' &&
         page !== 'tasks' &&
@@ -271,7 +280,8 @@ function App() {
         page !== 'school' &&
         page !== 'reading' &&
         page !== 'statistics' &&
-        page !== 'settings' && (
+        page !== 'settings' &&
+        !authPages.includes(page as (typeof authPages)[number]) && (
         <PlaceholderPage page={page} />
       )}
     </AppLayout>

@@ -13,6 +13,10 @@ import {
   X,
 } from 'lucide-react'
 import { StorageErrorNotice } from './StorageErrorNotice'
+import {
+  authPages,
+  type AuthPageName,
+} from '../lib/auth/pages'
 
 export type AppPage =
   | 'dashboard'
@@ -24,6 +28,7 @@ export type AppPage =
   | 'tasks'
   | 'statistics'
   | 'settings'
+  | AuthPageName
 
 const navigationItems = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -39,7 +44,8 @@ const navigationItems = [
 
 function readPage(): AppPage {
   const hash = window.location.hash.replace('#/', '')
-  return navigationItems.some((item) => item.id === hash)
+  return navigationItems.some((item) => item.id === hash) ||
+    authPages.includes(hash as AuthPageName)
     ? (hash as AppPage)
     : 'dashboard'
 }

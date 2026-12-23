@@ -78,6 +78,39 @@ Die robuste lokale Datenspeicherung ist umgesetzt:
 Supabase, Benutzerkonten, Geräte-Synchronisierung und Capacitor sind in dieser
 Phase noch nicht integriert.
 
+## Entwicklungsstand: Phase 7.3
+
+Die Supabase-Authentifizierung und Datenbankvorbereitung sind technisch
+implementiert. Die folgenden Punkte bleiben manuell zu prüfen:
+
+- SQL-Migrationen im Supabase-Projekt ausführen
+- Auth-Redirects und E-Mail-Einstellungen prüfen
+- Registrierung, E-Mail-Bestätigung und Passwort-Reset real testen
+- Profile und RLS mit echten Supabase-Sitzungen prüfen
+
+Die Anwendung enthält:
+
+- einen zentralen, typisierten Supabase-Client
+- validierte `VITE_SUPABASE_URL`- und
+  `VITE_SUPABASE_PUBLISHABLE_KEY`-Konfiguration
+- Login, Registrierung, E-Mail-Bestätigung, Passwort vergessen und
+  Passwort zurücksetzen
+- persistente Supabase-Sitzungen und automatische Session-Aktualisierung
+- Anzeige von Anzeigename, E-Mail, Verifizierungsstatus und
+  Supabase-Verbindungsstatus
+- Anzeigenamen bearbeiten, Passwort ändern und Abmelden
+- versionierte SQL-Migrationen für Profile, Trackerdaten und RLS
+- eine klare Trennung zwischen lokaler Speicherung und Benutzerkonto
+
+Noch nicht umgesetzt sind:
+
+- automatische Übernahme lokaler Trackerdaten in ein Konto
+- Geräteübergreifende Synchronisierung
+- Cloud-Synchronisationsstatus für Trackerdaten
+- Account-Löschung
+
+Die lokale Speicherung bleibt vollständig unabhängig vom Benutzerkonto.
+
 ## Daten
 
 Die App speichert Habits, Aufgaben, Kategorien, Sportdaten, Schul-Daten und
@@ -115,6 +148,12 @@ Schreibvorgänge vorgenommen.
   JSON-Backups.
 - **Repository-Vorbereitung:** `src/lib/storage/repository.ts` beschreibt eine
   spätere asynchrone Repository-Schnittstelle für Supabase.
+- **Supabase-Client:** `src/lib/supabase/client.ts` erstellt den zentralen,
+  typisierten Client. `src/lib/supabase/config.ts` validiert ausschließlich
+  öffentliche Frontend-Konfiguration.
+- **Authentifizierung:** `src/lib/auth/AuthContext.tsx` verwaltet Sitzungen,
+  Profile und Auth-Callbacks. Der lokale Speicher wird nicht automatisch einem
+  Benutzerkonto zugeordnet.
 - **Aufgaben-Wiederholungen:** `src/lib/taskRecurrence.ts` berechnet Termine
   immer vom ursprünglichen Fälligkeitsdatum aus. Monatsenden werden auf den
   letzten Tag des Zielmonats begrenzt. Jede erledigte Wiederholung erhält einen
@@ -162,3 +201,46 @@ Für die lokale Nutzung sind keine externen Dienste erforderlich:
 
 Die erste lokale Migration erstellt automatisch eine Sicherung der bisherigen
 LocalStorage-Daten. Die ursprünglichen v1-Keys bleiben erhalten.
+
+## Manuelle Supabase-Einrichtung für Phase 7.3
+
+Die SQL-Migrationen müssen in dieser Reihenfolge im Supabase SQL Editor
+ausgeführt werden:
+
+1. `supabase/migrations/202612230001_phase7_3_profiles.sql`
+2. `supabase/migrations/202612230002_phase7_3_tracker_tables.sql`
+3. `supabase/migrations/202612230003_phase7_3_rls.sql`
+
+Danach sind im Supabase Dashboard folgende Auth-Einstellungen zu prüfen:
+
+- Site URL: `http://localhost:5173/`
+- Redirect URL für E-Mail-Bestätigung:
+  `http://localhost:5173/?auth=confirm#/auth/confirm`
+- Redirect URL für Passwort-Reset:
+  `http://localhost:5173/?auth=reset#/auth/reset`
+- E-Mail-Bestätigung für neue Benutzer aktivieren
+- Passwort-Reset-E-Mail und Template prüfen
+- Lokale Entwicklungsumgebung mit `.env.local` verwenden
+
+Die lokalen Variablen müssen heißen:
+
+```text
+VITE_SUPABASE_URL
+VITE_SUPABASE_PUBLISHABLE_KEY
+```
+
+`.env.local` bleibt ignoriert. Nur `.env.example` darf eingecheckt werden.
+
+Nach der SQL-Einrichtung sind real zu testen:
+
+1. Registrierung mit einer eigenen Test-E-Mail
+2. E-Mail-Bestätigung
+3. Anmeldung und Seitenreload
+4. Passwort vergessen und Passwort zurücksetzen
+5. Anzeigenamen ändern
+6. Passwort ändern
+7. Abmelden
+8. Bestehende lokale Trackerdaten bleiben unverändert
+
+Bis diese manuellen Tests erfolgreich sind, gilt Phase 7.3 als technisch
+umgesetzt, aber nicht vollständig abgeschlossen.

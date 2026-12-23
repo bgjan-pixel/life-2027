@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+
+function migration(name: string): string {
+  return readFileSync(
+    new URL(`../supabase/migrations/${name}`, import.meta.url),
+    'utf8',
+  )
+}
+
+test('Profile-Migration erstellt Trigger und Benutzerzuordnung', () => {
+  const sql = migration('202612230001_phase7_3_profiles.sql')
+
+  assert.match(sql, /create table if not exists public\.profiles/)
+  assert.match(sql, /references auth\.users\(id\) on delete cascade/)
+  assert.match(sql, /create trigger on_auth_user_created/)
+  assert.match(sql, /on conflict \(id\) do nothing/)
+})
+
+test('Tracker-Migration enthält alle vorhandenen Datenbereiche', () => {
+  const sql = migration('202612230002_phase7_3_tracker_tables.sql')
+
+  for (const table of [
+    'habits',
+    'habit_frequency_history',
+    'habit_entries',
+    'task_categories',
+    'tasks',
+    'task_completion_history',
+    'sport_categories',
+    'sport_activities',
+    'school_subjects',
+    'school_grades',
+    'school_exams',
+    'school_learning_sessions',
+    'school_timetable_entries',
+    'school_holidays',
+    'reading_books',
+    'reading_progress_entries',
+    'reading_goals',
+    'user_settings',
+  ]) {
+    assert.match(sql, new RegExp(`create table if not exists public\\.${table}`))
+  }
+
+  assert.match(sql, /deleted_at timestamptz/)
+  assert.match(sql, /revision bigint/)
+  assert.match(sql, /device_id text/)
+})
+
+test('RLS-Migration erlaubt ausschließlich eigene Daten', () => {
+  const sql = migration('202612230003_phase7_3_rls.sql')
+
+  assert.match(sql, /enable row level security/)
+  assert.match(sql, /force row level security/)
+  assert.match(sql, /auth\.uid\(\) = user_id/)
+  assert.match(sql, /auth\.uid\(\) = id/)
+  assert.match(sql, /revoke all on table public/)
+  assert.match(sql, /grant select, insert, update, delete/)
+  assert.match(sql, /create policy/)
+})
