@@ -55,6 +55,16 @@ test('Tracker-Migration enthält alle vorhandenen Datenbereiche', () => {
   assert.match(sql, /where deleted_at is null/)
   assert.match(sql, /enable row level security/)
   assert.match(sql, /force row level security/)
+  assert.match(sql, /create or replace function public\.check_habit_frequency/)
+  assert.match(sql, /create or replace function public\.check_school_subject_target/)
+  assert.match(sql, /create or replace function public\.check_school_grade_value/)
+  assert.match(sql, /create or replace function public\.check_reading_progress_page/)
+  assert.match(sql, /create trigger habit_frequency_history_check_weekdays/)
+  assert.match(sql, /create trigger school_subjects_check_target/)
+  assert.match(sql, /create trigger school_grades_check_value/)
+  assert.match(sql, /create trigger reading_progress_entries_check_page/)
+  assert.match(sql, /raise exception using/)
+  assert.match(sql, /end if;/)
 })
 
 test('RLS-Migration erlaubt ausschließlich eigene Daten', () => {

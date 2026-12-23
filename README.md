@@ -250,9 +250,9 @@ Nach der SQL-Einrichtung sind real zu testen:
 
 Die Migrationen wurden zusätzlich in einer isolierten PGlite-PostgreSQL-
 Umgebung ausgeführt. Dabei wurden Tabellen, RLS, Benutzerisolation und
-Löschverhalten geprüft. Die PL/pgSQL-Trigger wurden wegen einer
-PGlite-Einschränkung nicht als echte Trigger ausgeführt; ihre Syntax muss
-zusätzlich im Supabase-Projekt geprüft werden.
+Löschverhalten geprüft. Sämtliche PL/pgSQL-Funktionen und Trigger wurden
+ebenfalls ausgeführt und auf ihre Fehlerfälle geprüft. Die reale
+Supabase-Ausführung bleibt dennoch erforderlich.
 
 Bis diese manuellen Tests erfolgreich sind, gilt Phase 7.3 als technisch
 umgesetzt, aber nicht vollständig abgeschlossen.

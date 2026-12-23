@@ -196,7 +196,7 @@ begin
     ) then
     raise exception using
       message = 'Das Notenziel passt nicht zum Notensystem.';
-  end;
+  end if;
 
   return new;
 end;
@@ -549,7 +549,7 @@ declare
 begin
   if new.weekdays is null then
     return new;
-  end;
+  end if;
 
   select count(*)
   into weekday_count
@@ -562,7 +562,7 @@ begin
   if weekday_count <> distinct_weekday_count then
     raise exception using
       message = 'Wochentage duerfen nicht doppelt vorkommen.';
-  end;
+  end if;
 
   return new;
 end;
@@ -591,19 +591,19 @@ begin
   if grading_system is null then
     raise exception using
       message = 'Unbekanntes Schulfach fuer Note.';
-  end;
+  end if;
 
   if grading_system = 'grades'
     and (new.value < 1 or new.value > 6) then
     raise exception using
       message = 'Schulnoten muessen zwischen 1 und 6 liegen.';
-  end;
+  end if;
 
   if grading_system = 'points'
     and (new.value < 0 or new.value > 15) then
     raise exception using
       message = 'Oberstufenpunkte muessen zwischen 0 und 15 liegen.';
-  end;
+  end if;
 
   return new;
 end;
@@ -630,12 +630,12 @@ begin
 
   if total_pages is null then
     return new;
-  end;
+  end if;
 
   if new.page > total_pages then
     raise exception using
       message = 'Der Lesefortschritt überschreitet die Gesamtseitenzahl.';
-  end;
+  end if;
 
   return new;
 end;
