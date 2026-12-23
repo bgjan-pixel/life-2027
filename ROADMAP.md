@@ -109,12 +109,15 @@ Handlungsschritten bleibt ausdrücklich zurückgestellt.
 
 ## Phase 7.1 — Technische Stabilisierung und GitHub
 
-Status: vorherige Phase; GitHub- und Vercel-Einrichtung bleibt manuell
+Status: technisch umgesetzt; GitHub- und Vercel-Einrichtung bleibt manuell
 
 - Technische Stabilisierung des bestehenden Projektstands
 - Versionsverwaltung und Hauptbranch `main`
 - Build-, Lint- und Testvorbereitung
 - GitHub-Actions- und Vercel-Vorbereitung
+- React Error Boundary und verständliche Fehlerseite
+- Speicherfehleranzeige auf Basis der Phase-7.2-Status-API
+- Relative Vite-Asset-Pfade und native-taugliche HTML-Metadaten
 - Keine Veröffentlichung ohne ausdrückliche Zustimmung
 
 ## Phase 7.2 — Datenspeicherung, Backup und Migration

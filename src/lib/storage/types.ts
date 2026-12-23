@@ -58,6 +58,7 @@ export interface BackupPreview {
 export interface AppStorage {
   initialize(): StorageStatus
   getStatus(): StorageStatus
+  subscribeStatus(listener: () => void): () => void
   isBlocked(): boolean
   loadData(): AppData | null
   saveData(data: AppData): void

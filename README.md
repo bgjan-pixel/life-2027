@@ -47,6 +47,17 @@ Wenn der Port bereits belegt ist, zeigt Vite automatisch eine andere Adresse an.
 - `npm run test`: Aufgaben-, Sport-, Schul-, Lese- und Statistikberechnungen testen
 - `npm run preview`: Produktionsversion lokal anzeigen
 
+## Entwicklungsstand: Phase 7.1
+
+Die technische Stabilisierung ist wieder vollständig integriert:
+
+- React Error Boundary mit verständlicher Fehlerseite
+- Speicherfehleranzeige auf Basis der Phase-7.2-Status-API
+- GitHub Actions für Build, Linter und Tests
+- Vercel-Konfiguration für Vite und `dist`
+- Relative Vite-Asset-Pfade für statische Builds
+- Deutsche HTML-Metadaten und `viewport-fit=cover`
+
 ## Entwicklungsstand: Phase 7.2
 
 Die robuste lokale Datenspeicherung ist umgesetzt:
@@ -62,6 +73,7 @@ Die robuste lokale Datenspeicherung ist umgesetzt:
 - Anzeige von Schema-Version, Speicherstatus, Verbrauch und letzter Sicherung
 - Bewusst leere Daten werden nicht durch Beispiele ersetzt
 - Beschädigte oder unbekannte Daten werden nicht automatisch repariert
+- Speicherfehler werden über den aktuellen Speicherstatus sichtbar angezeigt
 
 Supabase, Benutzerkonten, Geräte-Synchronisierung und Capacitor sind in dieser
 Phase noch nicht integriert.
@@ -91,6 +103,9 @@ Schreibvorgänge vorgenommen.
 - **Lucide:** Einheitliche, schlanke Icons.
 - **Storage-Adapter:** `src/lib/storage.ts` trennt Speicherung und Oberfläche.
   Dadurch kann später ein Supabase-Adapter eingebunden werden.
+- **Speicherstatus:** `StorageErrorNotice` verwendet `getStatus()`,
+  `isBlocked()` und `StorageStatus.issue`. Änderungen werden über eine
+  Subscription zuverlässig an die Oberfläche weitergegeben.
 - **Schema und Migration:** `src/lib/storage/schema.ts` validiert alle
   Datentypen mit Zod. `src/lib/storage/migrations.ts` enthält die zentrale
   Migration-Registry.

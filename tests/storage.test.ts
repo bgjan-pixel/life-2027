@@ -357,6 +357,25 @@ test('Speicherfehler werden sichtbar und blockieren weitere Schreibvorgänge', (
   assert.equal(adapter.loadData(), null)
 })
 
+test('Speicherstatus-Abonnements erhalten Fehlerstatusänderungen', () => {
+  const storage = new MemoryStorage()
+  storage.failSetPrefixes.push(CURRENT_STORAGE_KEY)
+  const adapter = createLocalStorageAdapter(storage)
+  const statuses = []
+
+  const unsubscribe = adapter.subscribeStatus(() => {
+    statuses.push(adapter.getStatus())
+  })
+  adapter.saveHabits([])
+
+  assert.equal(statuses.length > 0, true)
+  assert.equal(statuses.at(-1)?.state, 'blocked')
+  assert.equal(statuses.at(-1)?.issue?.code, 'storage-unavailable')
+  assert.equal(adapter.getStatus(), adapter.getStatus())
+
+  unsubscribe()
+})
+
 test('Export und anschließender Import erhalten alle historischen Daten', () => {
   const sourceStorage = new MemoryStorage()
   const source = createLocalStorageAdapter(sourceStorage)

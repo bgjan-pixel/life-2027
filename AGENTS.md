@@ -94,6 +94,14 @@ Statistiken sind bereits umgesetzt.
 
 ## Aktueller Entwicklungsstand
 
+Phase 7.1 ist technisch vollständig integriert:
+
+- React Error Boundary
+- Speicherfehleranzeige mit der aktuellen Speicherstatus-API
+- GitHub Actions CI und Vercel-Konfiguration
+- Relative Vite-Asset-Pfade
+- Deutsche HTML-Metadaten und `viewport-fit=cover`
+
 Phase 7.2 ist technisch umgesetzt:
 
 - Zentrale Schema-Versionierung und Zod-Validierung

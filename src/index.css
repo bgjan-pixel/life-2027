@@ -117,6 +117,46 @@ button {
   margin-left: 252px;
 }
 
+.storage-error-banner {
+  width: min(1180px, calc(100% - 48px));
+  margin: 12px auto 0;
+  padding: 14px 16px;
+  border: 1px solid #8a4f66;
+  border-radius: 14px;
+  background: #fff7fa;
+  color: #6f4052;
+}
+
+.storage-error-banner strong {
+  display: block;
+}
+
+.storage-error-banner p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.app-error {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.app-error-card {
+  width: min(560px, 100%);
+  padding: 28px;
+}
+
+.app-error-card h1 {
+  margin: 8px 0 12px;
+}
+
+.app-error-card p {
+  line-height: 1.6;
+}
+
 .page {
   width: min(1180px, calc(100% - 48px));
   margin: 0 auto;
@@ -1781,6 +1821,10 @@ button {
 
   .main-content {
     margin-left: 0;
+  }
+
+  .storage-error-banner {
+    width: calc(100% - 32px);
   }
 
   .page {

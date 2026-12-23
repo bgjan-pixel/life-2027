@@ -125,9 +125,15 @@ export class LocalStorageAdapter implements AppStorage {
   }
 
   private readonly storage: StorageLike
+  private readonly statusListeners = new Set<() => void>()
 
   constructor(storage: StorageLike) {
     this.storage = storage
+  }
+
+  subscribeStatus(listener: () => void): () => void {
+    this.statusListeners.add(listener)
+    return () => this.statusListeners.delete(listener)
   }
 
   initialize(): StorageStatus {
@@ -141,21 +147,21 @@ export class LocalStorageAdapter implements AppStorage {
       const central = readCentralEnvelope(this.storage)
       if (central) {
         this.currentData = central.envelope.data
-        this.status = this.withMetrics('ready')
+        this.setStatus(this.withMetrics('ready'))
         return this.status
       }
 
       legacySnapshot = readLegacySnapshot(this.storage)
       if (!legacySnapshot.present) {
         this.currentData = null
-        this.status = this.withMetrics('missing')
+        this.setStatus(this.withMetrics('missing'))
         return this.status
       }
 
       writeMigrationBackup(this.storage, legacySnapshot)
       writeCentralEnvelope(this.storage, legacySnapshot.data)
       this.currentData = legacySnapshot.data
-      this.status = this.withMetrics('ready')
+      this.setStatus(this.withMetrics('ready'))
       return this.status
     } catch (error) {
       if (legacySnapshot?.present) {
@@ -173,7 +179,7 @@ export class LocalStorageAdapter implements AppStorage {
 
   getStatus(): StorageStatus {
     if (!this.initialized) return this.initialize()
-    return this.withMetrics(this.status.state)
+    return this.status
   }
 
   isBlocked(): boolean {
@@ -203,7 +209,7 @@ export class LocalStorageAdapter implements AppStorage {
       const parsed = parseAppData(data)
       writeCentralEnvelope(this.storage, parsed)
       this.currentData = parsed
-      this.status = this.withMetrics('ready')
+      this.setStatus(this.withMetrics('ready'))
     } catch (error) {
       this.block(error)
       throw error
@@ -288,7 +294,7 @@ export class LocalStorageAdapter implements AppStorage {
     const text = serializeBackup(data)
     try {
       writeBackup(this.storage, EXPORT_BACKUP_PREFIX, text)
-      this.status = this.withMetrics('ready')
+      this.setStatus(this.withMetrics('ready'))
       return text
     } catch (error) {
       this.block(error, 'backup-failed')
@@ -319,7 +325,7 @@ export class LocalStorageAdapter implements AppStorage {
       )
       writeCentralEnvelope(this.storage, preview.data)
       this.currentData = preview.data
-      this.status = this.withMetrics('ready')
+      this.setStatus(this.withMetrics('ready'))
     } catch (error) {
       this.restoreCurrentRaw(currentRaw)
       this.block(error, 'import-failed')
@@ -345,7 +351,7 @@ export class LocalStorageAdapter implements AppStorage {
       )
       writeCentralEnvelope(this.storage, emptyAppData())
       this.currentData = emptyAppData()
-      this.status = this.withMetrics('ready')
+      this.setStatus(this.withMetrics('ready'))
     } catch (error) {
       this.restoreCurrentRaw(currentRaw)
       this.block(error, 'backup-failed')
@@ -392,6 +398,7 @@ export class LocalStorageAdapter implements AppStorage {
     ) {
       return this.status
     }
+
     return {
       state,
       schemaVersion:
@@ -401,6 +408,11 @@ export class LocalStorageAdapter implements AppStorage {
       estimatedBytes,
       lastBackupAt: lastBackupAt ?? undefined,
     }
+  }
+
+  private setStatus(status: StorageStatus): void {
+    this.status = status
+    this.statusListeners.forEach((listener) => listener())
   }
 
   private block(
@@ -416,7 +428,7 @@ export class LocalStorageAdapter implements AppStorage {
             issue.code === 'migration-failed'
           ? 'invalid'
           : 'blocked'
-    this.status = {
+    this.setStatus({
       state,
       schemaVersion:
         state === 'unknown-version'
@@ -424,7 +436,7 @@ export class LocalStorageAdapter implements AppStorage {
           : CURRENT_SCHEMA_VERSION,
       estimatedBytes: 0,
       issue,
-    }
+    })
   }
 
   private readCurrentRaw(): string | null {
@@ -463,3 +475,11 @@ function browserStorage(): StorageLike {
 
 export const appStorage: AppStorage =
   createLocalStorageAdapter(browserStorage())
+
+export function getStorageStatus(): StorageStatus {
+  return appStorage.getStatus()
+}
+
+export function subscribeStorageStatus(listener: () => void): () => void {
+  return appStorage.subscribeStatus(listener)
+}
