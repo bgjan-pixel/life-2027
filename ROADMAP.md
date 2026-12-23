@@ -1,0 +1,234 @@
+# ROADMAP
+
+## Phase 1 — Basis und Habits
+
+Status: umgesetzt
+
+- React, TypeScript und Vite
+- Tailwind CSS, Recharts und Lucide Icons
+- Pastell-Lila-Design
+- Desktop- und Handy-Navigation
+- Hauptdashboard
+- Jahresfortschritt 2027
+- Habit-CRUD, Archivierung und Löschen
+- Individuelle Frequenzen und nachträgliche Einträge
+- Dynamisches Radar-Diagramm
+- Lokale dauerhafte Speicherung
+- Platzhalterseiten für die übrigen Bereiche
+
+## Phase 2 — Aufgaben
+
+Status: umgesetzt
+
+- Einmalige und wiederkehrende Aufgaben
+- Tägliche, wöchentliche, zwei-/dreiwöchentliche, monatliche und jährliche
+  Wiederholungen
+- Benutzerdefinierte Intervalle in Tagen, Wochen oder Monaten
+- Fälligkeitsdatum, optional Uhrzeit, Priorität und Kategorien
+- Erstellen, Bearbeiten, Löschen und Abhaken
+- Separates Historienmodell für erledigte Wiederholungen
+- Ansichten für Heute, Anstehend, Überfällig, Alle, Wiederkehrend, Erledigt
+  und Kalender
+- Filter nach Kategorie, Priorität und Zeitraum
+- Aufgabenübersicht und Schnellzugriff auf dem Dashboard
+- Dauerhafte lokale Speicherung
+- Tests für Wiederholungslogik und Monatswechsel
+
+## Phase 3 — Sport und Aktivitätstracker
+
+Status: umgesetzt
+
+- Sechs Standard-Sportarten mit Pastellfarben
+- Eigene Sportarten mit individuellen Farben und Icons
+- Sporteinheiten mit Datum, optionaler Dauer und Notizen
+- Mehrere Einheiten am selben Tag
+- Bearbeiten, Löschen und nachträgliches Erfassen
+- Gesamtzahl und erfasste Sportstunden
+- Einheiten je Sportart
+- Ringdiagramm und Monatsbalkendiagramm
+- Wochen-, Monats- und Jahresansicht
+- Monatskalender mit mehreren Einheiten pro Tag
+- Direktes Hinzufügen über den Kalender
+- Liste zuletzt absolvierter Einheiten
+- Sportübersicht auf dem Hauptdashboard
+- Dauerhafte lokale Speicherung
+- Tests für Datumsfilter, Statistiken und Monatswechsel
+
+## Phase 4 — Schultracker
+
+Status: umgesetzt
+
+- Schulübersicht und zentrale Schulnavigation
+- Individuelle Fächer mit Farben, Icons, Lehrkraft und Notenzielen
+- Schulnoten 1–6 und Oberstufenpunkte 0–15
+- Gewichtete Durchschnitte, Leistungsarten und prozentuale Gruppen
+- Halbjahres- und Schuljahresfilter
+- Notenziele und Statusanzeigen
+- Notenentwicklung als Liniendiagramm
+- Prüfungskalender und chronologische Prüfungsliste
+- Hausaufgaben über die gemeinsame Aufgabenquelle
+- Manuelle Lernzeit und persistenter Start-/Pause-/Stopp-Timer
+- A-/B-Wochenstundenplan mit individuellen Unterrichtszeiten
+- Manuelle Ferien- und schulfreie Tage
+- Schulkarte auf dem Hauptdashboard
+- Tests für Notensysteme, Gewichtung, Ziele, Lernzeit, Stundenplan und Ferien
+
+## Phase 5 — Lesetracker und persönliche Bibliothek
+
+Status: umgesetzt
+
+- Persönliche Bibliothek mit allen Lesestatus
+- Buchcover per URL oder lokalem Upload
+- Fortschritt, Schnellaktionen und korrigierbare Historie
+- Individuelles Jahresleseziel für Bücher und Seiten
+- Listen- und Rasteransicht
+- Suche, Sortierung und Filter
+- Bewertungen, Rezensionen, Zitate und Erkenntnisse
+- Wochen-, Monats- und Jahresstatistiken
+- Ring- und Balkendiagramme für Lesestatistiken
+- Lesekarte auf dem Hauptdashboard
+- Dauerhafte lokale Speicherung
+- Tests für Fortschritt, Ziele, Korrekturen und Statistiken
+
+## Phase 6 — Übergreifende Statistiken und Jahresauswertung
+
+Status: umgesetzt
+
+- Zentraler Statistikbereich für Habits, Aufgaben, Sport, Schule und Lesen
+- Zeiträume Heute, Woche, Monat, Quartal, Jahr und eigener Zeitraum
+- Navigation zwischen vergangenen und zukünftigen Zeiträumen
+- Habit-Erfüllung, historische Frequenzen und Aktivitäts-Heatmap
+- Aufgaben-, Sport-, Schul- und Lesestatistiken
+- Vergleich mit dem vorherigen vergleichbaren Zeitraum
+- Automatischer Monats- und Jahresrückblick
+- Lazy Loading der Recharts-Seiten
+- Tests für Zeiträume, Heatmap, Habit-Frequenzen und Aufgabenstatistiken
+
+Der erweiterte Jahresziel-Tracker mit Hauptzielen, Unterzielen und
+Handlungsschritten bleibt ausdrücklich zurückgestellt.
+
+## Phase 7.1 — Technische Stabilisierung und GitHub
+
+Status: technisch umgesetzt; manuelle GitHub-/Vercel-Einrichtung offen
+
+- Initialer Git-Commit und Hauptbranch `main`
+- `.gitignore` für Secrets, lokale Backups und Build-Ausgaben
+- React Error Boundary mit verständlicher Fehleranzeige
+- Sichtbare lokale Speicherfehler und Schutz vor automatischer Überschreibung
+- Relative Vite-Asset-Pfade für statische Builds und spätere Capacitor-Nutzung
+- Deutsche HTML-Sprache, App-Titel und native-taugliche Viewport-Metadaten
+- GitHub-Actions-Workflow für Build, Linter und Tests
+- Vercel-Konfiguration für Vite und `dist`
+- Manuelle GitHub-/Vercel-Einrichtung in der README dokumentiert
+
+## Phase 7.2 — Datenspeicherung, Backup und Migration
+
+Status: offen
+
+- Schema-Versionierung und Runtime-Validierung
+- Datenexport und Import
+- Automatische, idempotente lokale Migration
+- Backup vor Datenänderungen
+- Recovery- und Fehlerzustände
+- Tests für beschädigte, leere und veraltete Daten
+
+## Phase 7.3 — Supabase und Benutzerkonten
+
+Status: offen
+
+- Supabase-Datenbank und Migrationen
+- Row-Level Security
+- Registrierung, Login und Passwort-Wiederherstellung
+- Session- und Account-Verwaltung
+- Datenexport und Account-Löschung
+- Supabase-Adapter mit asynchronem Repository-Interface
+
+## Phase 7.4 — Geräteübergreifende Synchronisierung
+
+Status: offen
+
+- Local-first Speicherung und Sync-Queue
+- Server-Revisions und Geräte-ID
+- Offline- und Retry-Verhalten
+- Konfliktauflösung und Soft-Deletes
+- Geräteübergreifende Datenübernahme
+- Synchronisationsstatus und Tests
+
+## Phase 7.5 — Sicherheit und Datenschutz
+
+Status: offen
+
+- Datenschutz- und Support-Seiten
+- Sicherheits-Header und CSP
+- Sichere native Authentifizierung
+- Bildkomprimierung und Objekt-Storage
+- App-Store-Datenschutzangaben
+- Monitoring, Crash-Reporting und Fehleranalyse
+
+## Phase 8.1 — Mobile Optimierung
+
+Status: offen
+
+- Mobile-First-Layout und Safe-Area-Unterstützung
+- Dynamische Viewport-Höhen
+- Touch Targets und Tastaturverhalten
+- Fokus-Management und Accessibility
+- Responsive-, Native- und Accessibility-Tests
+
+## Phase 8.2 — Vercel und öffentliche Webapp
+
+Status: offen
+
+- GitHub- und Vercel-Deployment
+- Preview- und Production-Umgebungen
+- Custom Domain und HTTPS
+- Öffentliche Webapp nach ausdrücklicher Zustimmung
+- Web-Performance und Monitoring
+
+## Phase 8.3 — PWA
+
+Status: offen
+
+- PWA-Manifest und App-Icons
+- Service Worker und Offline-Unterstützung
+- Update- und Cache-Strategie
+- Installations- und Offline-Tests
+
+## Phase 9.1 — Capacitor
+
+Status: offen
+
+- Capacitor-Konfiguration und statischer Build
+- Android- und iOS-Projekte
+- App-ID, Bundle-ID und Signing-Vorbereitung
+- Native Plugins und Safe-Area-Integration
+- Capacitor-Smoke-Tests
+
+## Phase 9.2 — Android
+
+Status: offen
+
+- Android-App-Signing und App-Bundle
+- Google-Play-Store-Konfiguration
+- Android-Store-Listing und Datenschutz
+- Interne Tests und Release-Prüfung
+
+## Phase 9.3 — iOS
+
+Status: offen
+
+- iOS-App-Signing und Provisioning
+- Apple-App-Store-Connect-Konfiguration
+- App-Privacy und Store-Listing
+- TestFlight und Release-Prüfung
+
+## Phase 9.4 — Store-Veröffentlichung
+
+Status: offen
+
+- Google Play und Apple App Store
+- Datenschutz- und Altersfreigabeangaben
+- Store-Review und Account-Löschung
+- Release-, Rollback- und Monitoring-Prozess
+
+Der erweiterte Jahresziel-Tracker bleibt ausdrücklich zurückgestellt.

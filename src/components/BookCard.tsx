@@ -1,0 +1,67 @@
+import { Archive, Pencil, Trash2 } from 'lucide-react'
+import type { Book } from '../types/reading'
+import { calculateReadingProgress, statusLabel } from '../lib/readingCalculations'
+
+interface BookCardProps {
+  book: Book
+  layout: 'grid' | 'list'
+  onEdit: () => void
+  onArchive: () => void
+  onDelete: () => void
+  onProgress: () => void
+  onMarkRead: () => void
+}
+
+export function BookCard({
+  book,
+  layout,
+  onEdit,
+  onArchive,
+  onDelete,
+  onProgress,
+  onMarkRead,
+}: BookCardProps) {
+  const progress = calculateReadingProgress(book)
+  return (
+    <article className={`book-card ${layout}`}>
+      <div className="book-cover">
+        {book.coverUrl ? (
+          <img src={book.coverUrl} alt={`Cover von ${book.title}`} />
+        ) : (
+          <span>{book.title.slice(0, 2).toUpperCase()}</span>
+        )}
+      </div>
+      <div className="book-card-content">
+        <div>
+          <span className="book-status">{statusLabel(book.status)}</span>
+          {book.isExample && <span className="example-badge">Beispiel</span>}
+        </div>
+        <h3>{book.title}</h3>
+        <p>{book.author}</p>
+        {book.status === 'reading' && (
+          <button type="button" className="reading-progress-button" onClick={onProgress}>
+            <span>
+              Seite {book.currentPage}
+              {book.totalPages ? ` / ${book.totalPages}` : ''}
+            </span>
+            <span className="reading-progress-track">
+              <i style={{ width: `${progress.percentage}%` }} />
+            </span>
+            <small>{progress.percentage}% · {progress.remainingPages ?? 'Seitenzahl unbekannt'} verbleibend</small>
+          </button>
+        )}
+        {book.status === 'reading' && (
+          <button type="button" className="mark-read-button" onClick={onMarkRead}>
+            Als gelesen markieren
+          </button>
+        )}
+        {book.rating && <span className="book-rating">{'★'.repeat(Math.floor(book.rating))}{book.rating % 1 ? '½' : ''}</span>}
+      </div>
+      <div className="book-actions">
+        <button type="button" title="Bearbeiten" onClick={onEdit}><Pencil size={16} /></button>
+        <button type="button" title="Archivieren" onClick={onArchive}><Archive size={16} /></button>
+        <button type="button" title="Löschen" onClick={onDelete}><Trash2 size={16} /></button>
+      </div>
+    </article>
+  )
+}
