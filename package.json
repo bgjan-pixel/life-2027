@@ -7,14 +7,15 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --experimental-strip-types --test tests/taskRecurrence.test.ts tests/sportStats.test.ts tests/schoolCalculations.test.ts tests/readingCalculations.test.ts tests/statistics.test.ts",
+    "test": "node --experimental-strip-types --test tests/taskRecurrence.test.ts tests/sportStats.test.ts tests/schoolCalculations.test.ts tests/readingCalculations.test.ts tests/statistics.test.ts tests/storage.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

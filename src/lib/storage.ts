@@ -1,227 +1,465 @@
-import type { Habit } from '../types/habit'
-import type { Task, TaskCategory } from '../types/task'
-import type { SportActivity, SportCategory } from '../types/sport'
-import type { SchoolData } from '../types/school'
-import type { ReadingData } from '../types/reading'
+import {
+  CURRENT_SCHEMA_VERSION,
+  DataValidationError,
+  UnknownSchemaVersionError,
+  parseAppData,
+  type AppData,
+} from './storage/schema.ts'
+import {
+  parseBackupText,
+  serializeBackup,
+} from './storage/backup.ts'
+import {
+  emptyAppData,
+  estimatedStorageBytes,
+  readCentralEnvelope,
+  readLastBackupAt,
+  readLegacySnapshot,
+  restoreLegacySnapshot,
+  StorageUnavailableError,
+  writeBackup,
+  writeCentralEnvelope,
+  writeMigrationBackup,
+  EXPORT_BACKUP_PREFIX,
+  IMPORT_BACKUP_PREFIX,
+} from './storage/persistence.ts'
+import { MigrationError } from './storage/migrations.ts'
+import type {
+  AppStorage,
+  BackupPreview,
+  StorageIssue,
+  StorageLike,
+  StorageState,
+  StorageStatus,
+} from './storage/types.ts'
 
-export interface AppStorage {
-  loadHabits(): Habit[]
-  saveHabits(habits: Habit[]): void
-  loadTasks(): Task[]
-  saveTasks(tasks: Task[]): void
-  loadCategories(): TaskCategory[]
-  saveCategories(categories: TaskCategory[]): void
-  loadSportCategories(): SportCategory[]
-  saveSportCategories(categories: SportCategory[]): void
-  loadSportActivities(): SportActivity[]
-  saveSportActivities(activities: SportActivity[]): void
-  loadSchool(): SchoolData | null
-  saveSchool(data: SchoolData): void
-  loadReading(): ReadingData | null
-  saveReading(data: ReadingData): void
-  isBlocked(): boolean
+export type {
+  AppStorage,
+  AppRepository,
+  BackupCounts,
+  BackupPreview,
+  StorageIssue,
+  StorageState,
+  StorageStatus,
+} from './storage/types'
+export { CURRENT_SCHEMA_VERSION } from './storage/schema.ts'
+export { LocalStorageRepository } from './storage/repository.ts'
+
+class UnavailableStorage implements StorageLike {
+  get length(): number {
+    return 0
+  }
+
+  getItem(): string | null {
+    throw new StorageUnavailableError()
+  }
+
+  setItem(): void {
+    throw new StorageUnavailableError()
+  }
+
+  removeItem(): void {
+    throw new StorageUnavailableError()
+  }
+
+  key(): string | null {
+    return null
+  }
 }
 
-export interface StorageIssue {
-  id: string
-  operation: 'read' | 'write'
-  label: string
-  message: string
-  timestamp: string
-}
-
-const HABIT_STORAGE_KEY = 'life-2027.habits.v1'
-const TASK_STORAGE_KEY = 'life-2027.tasks.v1'
-const CATEGORY_STORAGE_KEY = 'life-2027.task-categories.v1'
-const SPORT_CATEGORY_STORAGE_KEY = 'life-2027.sport-categories.v1'
-const SPORT_ACTIVITY_STORAGE_KEY = 'life-2027.sport-activities.v1'
-const SCHOOL_STORAGE_KEY = 'life-2027.school.v1'
-const READING_STORAGE_KEY = 'life-2027.reading.v1'
-
-let storageBlocked = false
-let storageIssues: StorageIssue[] = []
-const storageIssueListeners = new Set<() => void>()
-
-function emitStorageIssues() {
-  storageIssueListeners.forEach((listener) => listener())
-}
-
-function reportStorageIssue(
-  operation: StorageIssue['operation'],
-  label: string,
-): void {
-  storageBlocked = true
-  const id = `${operation}:${label}`
-  const message =
-    operation === 'read'
-      ? `Gespeicherte ${label} konnten nicht gelesen werden. Vorhandene Daten wurden nicht überschrieben.`
-      : `Änderungen an ${label} konnten nicht lokal gespeichert werden.`
-  const issue: StorageIssue = {
-    id,
-    operation,
-    label,
+function storageIssue(
+  code: StorageIssue['code'],
+  message: string,
+): StorageIssue {
+  return {
+    code,
     message,
     timestamp: new Date().toISOString(),
   }
-
-  storageIssues = [
-    ...storageIssues.filter((item) => item.id !== id),
-    issue,
-  ]
-  emitStorageIssues()
 }
 
-export function subscribeStorageIssues(listener: () => void): () => void {
-  storageIssueListeners.add(listener)
-  return () => storageIssueListeners.delete(listener)
-}
-
-export function getStorageIssues(): StorageIssue[] {
-  return storageIssues
-}
-
-export function dismissStorageIssues(): void {
-  storageIssues = []
-  emitStorageIssues()
-}
-
-export function isStorageBlocked(): boolean {
-  return storageBlocked
-}
-
-function loadArray<T>(key: string, label: string): T[] {
-  let raw: string | null
-  try {
-    raw = window.localStorage.getItem(key)
-  } catch {
-    reportStorageIssue('read', label)
-    return []
+function issueFromError(
+  error: unknown,
+  codeOverride?: StorageIssue['code'],
+): StorageIssue {
+  if (codeOverride) {
+    return storageIssue(
+      codeOverride,
+      error instanceof Error
+        ? error.message
+        : 'Die Speicheroperation ist fehlgeschlagen.',
+    )
   }
-  if (!raw) return []
-  try {
-    const parsed = JSON.parse(raw) as T[]
-    if (!Array.isArray(parsed)) {
-      reportStorageIssue('read', label)
-      return []
-    }
-    return parsed
-  } catch {
-    reportStorageIssue('read', label)
-    return []
+  if (error instanceof UnknownSchemaVersionError) {
+    return storageIssue(
+      'unknown-schema-version',
+      error.message,
+    )
   }
-}
-
-function saveArray<T>(key: string, value: T[], label: string): void {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    reportStorageIssue('write', label)
+  if (error instanceof DataValidationError) {
+    return storageIssue('invalid-data', error.message)
   }
-}
-
-function loadObject<T>(key: string, label: string): T | null {
-  let raw: string | null
-  try {
-    raw = window.localStorage.getItem(key)
-  } catch {
-    reportStorageIssue('read', label)
-    return null
+  if (error instanceof StorageUnavailableError) {
+    return storageIssue('storage-unavailable', error.message)
   }
-  if (!raw) return null
-  try {
-    const parsed = JSON.parse(raw) as unknown
-    if (
-      parsed === null ||
-      typeof parsed !== 'object' ||
-      Array.isArray(parsed)
-    ) {
-      reportStorageIssue('read', label)
-      return null
-    }
-    return parsed as T
-  } catch {
-    reportStorageIssue('read', label)
-    return null
+  if (error instanceof MigrationError) {
+    return storageIssue('migration-failed', error.message)
   }
-}
-
-function saveObject<T>(key: string, value: T, label: string): void {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    reportStorageIssue('write', label)
+  if (error instanceof Error && error.message.includes('JSON')) {
+    return storageIssue('invalid-json', error.message)
   }
+  return storageIssue(
+    'invalid-data',
+    error instanceof Error
+      ? error.message
+      : 'Die lokalen Daten konnten nicht verarbeitet werden.',
+  )
 }
 
 export class LocalStorageAdapter implements AppStorage {
-  loadHabits(): Habit[] {
-    return loadArray<Habit>(HABIT_STORAGE_KEY, 'Habit-Daten')
+  private initialized = false
+  private currentData: AppData | null = null
+  private status: StorageStatus = {
+    state: 'missing',
+    estimatedBytes: 0,
   }
 
-  saveHabits(habits: Habit[]): void {
-    saveArray(HABIT_STORAGE_KEY, habits, 'Habit-Daten')
+  private readonly storage: StorageLike
+
+  constructor(storage: StorageLike) {
+    this.storage = storage
   }
 
-  loadTasks(): Task[] {
-    return loadArray<Task>(TASK_STORAGE_KEY, 'Aufgaben')
+  initialize(): StorageStatus {
+    if (this.initialized) return this.getStatus()
+    this.initialized = true
+    let legacySnapshot: Awaited<
+      ReturnType<typeof readLegacySnapshot>
+    > | null = null
+
+    try {
+      const central = readCentralEnvelope(this.storage)
+      if (central) {
+        this.currentData = central.envelope.data
+        this.status = this.withMetrics('ready')
+        return this.status
+      }
+
+      legacySnapshot = readLegacySnapshot(this.storage)
+      if (!legacySnapshot.present) {
+        this.currentData = null
+        this.status = this.withMetrics('missing')
+        return this.status
+      }
+
+      writeMigrationBackup(this.storage, legacySnapshot)
+      writeCentralEnvelope(this.storage, legacySnapshot.data)
+      this.currentData = legacySnapshot.data
+      this.status = this.withMetrics('ready')
+      return this.status
+    } catch (error) {
+      if (legacySnapshot?.present) {
+        try {
+          restoreLegacySnapshot(this.storage, legacySnapshot)
+        } catch {
+          // Die ursprünglichen Daten bleiben durch die nicht destruktive
+          // Wiederherstellungslogik geschützt.
+        }
+      }
+      this.block(error)
+      return this.status
+    }
   }
 
-  saveTasks(tasks: Task[]): void {
-    saveArray(TASK_STORAGE_KEY, tasks, 'Aufgaben')
-  }
-
-  loadCategories(): TaskCategory[] {
-    return loadArray<TaskCategory>(
-      CATEGORY_STORAGE_KEY,
-      'Kategorien',
-    )
-  }
-
-  saveCategories(categories: TaskCategory[]): void {
-    saveArray(CATEGORY_STORAGE_KEY, categories, 'Kategorien')
-  }
-
-  loadSportCategories(): SportCategory[] {
-    return loadArray<SportCategory>(
-      SPORT_CATEGORY_STORAGE_KEY,
-      'Sportarten',
-    )
-  }
-
-  saveSportCategories(categories: SportCategory[]): void {
-    saveArray(SPORT_CATEGORY_STORAGE_KEY, categories, 'Sportarten')
-  }
-
-  loadSportActivities(): SportActivity[] {
-    return loadArray<SportActivity>(
-      SPORT_ACTIVITY_STORAGE_KEY,
-      'Sporteinheiten',
-    )
-  }
-
-  saveSportActivities(activities: SportActivity[]): void {
-    saveArray(SPORT_ACTIVITY_STORAGE_KEY, activities, 'Sporteinheiten')
-  }
-
-  loadSchool(): SchoolData | null {
-    return loadObject<SchoolData>(SCHOOL_STORAGE_KEY, 'Schul-Daten')
-  }
-
-  saveSchool(data: SchoolData): void {
-    saveObject(SCHOOL_STORAGE_KEY, data, 'Schul-Daten')
-  }
-
-  loadReading(): ReadingData | null {
-    return loadObject<ReadingData>(READING_STORAGE_KEY, 'Lese-Daten')
-  }
-
-  saveReading(data: ReadingData): void {
-    saveObject(READING_STORAGE_KEY, data, 'Lese-Daten')
+  getStatus(): StorageStatus {
+    if (!this.initialized) return this.initialize()
+    return this.withMetrics(this.status.state)
   }
 
   isBlocked(): boolean {
-    return isStorageBlocked()
+    const state = this.getStatus().state
+    return (
+      state === 'blocked' ||
+      state === 'invalid' ||
+      state === 'unknown-version'
+    )
+  }
+
+  loadData(): AppData | null {
+    this.initialize()
+    return this.isBlocked() ? null : this.currentData
+  }
+
+  saveData(data: AppData): void {
+    this.initialize()
+    if (this.isBlocked()) {
+      throw new StorageUnavailableError(
+        this.status.issue?.message ??
+          'Lokale Daten sind wegen eines Speicherfehlers gesperrt.',
+      )
+    }
+
+    try {
+      const parsed = parseAppData(data)
+      writeCentralEnvelope(this.storage, parsed)
+      this.currentData = parsed
+      this.status = this.withMetrics('ready')
+    } catch (error) {
+      this.block(error)
+      throw error
+    }
+  }
+
+  loadHabits(): AppData['habits'] | null {
+    return this.loadData()?.habits ?? null
+  }
+
+  saveHabits(habits: AppData['habits']): void {
+    this.updateData((current) => ({ ...current, habits }))
+  }
+
+  loadTasks(): AppData['tasks'] | null {
+    return this.loadData()?.tasks ?? null
+  }
+
+  saveTasks(tasks: AppData['tasks']): void {
+    this.updateData((current) => ({ ...current, tasks }))
+  }
+
+  loadCategories(): AppData['taskCategories'] | null {
+    return this.loadData()?.taskCategories ?? null
+  }
+
+  saveCategories(categories: AppData['taskCategories']): void {
+    this.updateData((current) => ({
+      ...current,
+      taskCategories: categories,
+    }))
+  }
+
+  loadSportCategories(): AppData['sportCategories'] | null {
+    return this.loadData()?.sportCategories ?? null
+  }
+
+  saveSportCategories(categories: AppData['sportCategories']): void {
+    this.updateData((current) => ({
+      ...current,
+      sportCategories: categories,
+    }))
+  }
+
+  loadSportActivities(): AppData['sportActivities'] | null {
+    return this.loadData()?.sportActivities ?? null
+  }
+
+  saveSportActivities(activities: AppData['sportActivities']): void {
+    this.updateData((current) => ({
+      ...current,
+      sportActivities: activities,
+    }))
+  }
+
+  loadSchool(): AppData['school'] | null {
+    return this.loadData()?.school ?? null
+  }
+
+  saveSchool(data: AppData['school']): void {
+    this.updateData((current) => ({ ...current, school: data }))
+  }
+
+  loadReading(): AppData['reading'] | null {
+    return this.loadData()?.reading ?? null
+  }
+
+  saveReading(data: AppData['reading']): void {
+    this.updateData((current) => ({ ...current, reading: data }))
+  }
+
+  exportData(): string {
+    this.initialize()
+    if (this.isBlocked()) {
+      throw new StorageUnavailableError(
+        this.status.issue?.message ??
+          'Lokale Daten sind wegen eines Speicherfehlers gesperrt.',
+      )
+    }
+
+    const data = this.loadData() ?? emptyAppData()
+    const text = serializeBackup(data)
+    try {
+      writeBackup(this.storage, EXPORT_BACKUP_PREFIX, text)
+      this.status = this.withMetrics('ready')
+      return text
+    } catch (error) {
+      this.block(error, 'backup-failed')
+      throw error
+    }
+  }
+
+  previewImport(text: string): BackupPreview {
+    return parseBackupText(text)
+  }
+
+  importData(text: string): void {
+    const preview = this.previewImport(text)
+    this.initialize()
+    if (this.isBlocked()) {
+      throw new StorageUnavailableError(
+        this.status.issue?.message ??
+          'Lokale Daten sind wegen eines Speicherfehlers gesperrt.',
+      )
+    }
+
+    const currentRaw = this.readCurrentRaw()
+    try {
+      writeBackup(
+        this.storage,
+        IMPORT_BACKUP_PREFIX,
+        serializeBackup(this.loadData() ?? emptyAppData()),
+      )
+      writeCentralEnvelope(this.storage, preview.data)
+      this.currentData = preview.data
+      this.status = this.withMetrics('ready')
+    } catch (error) {
+      this.restoreCurrentRaw(currentRaw)
+      this.block(error, 'import-failed')
+      throw error
+    }
+  }
+
+  resetData(): void {
+    this.initialize()
+    if (this.isBlocked()) {
+      throw new StorageUnavailableError(
+        this.status.issue?.message ??
+          'Lokale Daten sind wegen eines Speicherfehlers gesperrt.',
+      )
+    }
+
+    const currentRaw = this.readCurrentRaw()
+    try {
+      writeBackup(
+        this.storage,
+        IMPORT_BACKUP_PREFIX,
+        serializeBackup(this.loadData() ?? emptyAppData()),
+      )
+      writeCentralEnvelope(this.storage, emptyAppData())
+      this.currentData = emptyAppData()
+      this.status = this.withMetrics('ready')
+    } catch (error) {
+      this.restoreCurrentRaw(currentRaw)
+      this.block(error, 'backup-failed')
+      throw error
+    }
+  }
+
+  getEstimatedStorageBytes(): number {
+    try {
+      return estimatedStorageBytes(this.storage)
+    } catch (error) {
+      this.block(error)
+      return 0
+    }
+  }
+
+  getLastBackupAt(): string | null {
+    try {
+      return readLastBackupAt(this.storage)
+    } catch (error) {
+      this.block(error)
+      return null
+    }
+  }
+
+  private updateData(
+    updater: (current: AppData) => AppData,
+  ): void {
+    try {
+      const current = this.loadData() ?? emptyAppData()
+      this.saveData(updater(current))
+    } catch (error) {
+      this.block(error)
+    }
+  }
+
+  private withMetrics(state: StorageState): StorageStatus {
+    const estimatedBytes = this.getEstimatedStorageBytes()
+    const lastBackupAt = this.getLastBackupAt()
+    if (
+      this.status.state === 'blocked' ||
+      this.status.state === 'invalid' ||
+      this.status.state === 'unknown-version'
+    ) {
+      return this.status
+    }
+    return {
+      state,
+      schemaVersion:
+        state === 'missing' || state === 'legacy'
+          ? undefined
+          : CURRENT_SCHEMA_VERSION,
+      estimatedBytes,
+      lastBackupAt: lastBackupAt ?? undefined,
+    }
+  }
+
+  private block(
+    error: unknown,
+    codeOverride?: StorageIssue['code'],
+  ): void {
+    const issue = issueFromError(error, codeOverride)
+    const state =
+      issue.code === 'unknown-schema-version'
+        ? 'unknown-version'
+        : issue.code === 'invalid-json' ||
+            issue.code === 'invalid-data' ||
+            issue.code === 'migration-failed'
+          ? 'invalid'
+          : 'blocked'
+    this.status = {
+      state,
+      schemaVersion:
+        state === 'unknown-version'
+          ? undefined
+          : CURRENT_SCHEMA_VERSION,
+      estimatedBytes: 0,
+      issue,
+    }
+  }
+
+  private readCurrentRaw(): string | null {
+    try {
+      return this.storage.getItem('life-2027.data.v2')
+    } catch {
+      return null
+    }
+  }
+
+  private restoreCurrentRaw(raw: string | null): void {
+    try {
+      if (raw === null) this.storage.removeItem('life-2027.data.v2')
+      else this.storage.setItem('life-2027.data.v2', raw)
+    } catch {
+      // Die ursprüngliche Datei bleibt unverändert, wenn die Wiederherstellung
+      // ebenfalls wegen eines Speicherfehlers nicht möglich ist.
+    }
   }
 }
 
-export const appStorage: AppStorage = new LocalStorageAdapter()
+export function createLocalStorageAdapter(
+  storage: StorageLike,
+): LocalStorageAdapter {
+  return new LocalStorageAdapter(storage)
+}
+
+function browserStorage(): StorageLike {
+  if (typeof window === 'undefined') return new UnavailableStorage()
+  try {
+    return window.localStorage
+  } catch {
+    return new UnavailableStorage()
+  }
+}
+
+export const appStorage: AppStorage =
+  createLocalStorageAdapter(browserStorage())

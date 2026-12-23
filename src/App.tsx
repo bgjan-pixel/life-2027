@@ -9,6 +9,7 @@ import { Dashboard } from './pages/Dashboard'
 import { HabitsPage } from './pages/HabitsPage'
 import { TasksPage } from './pages/TasksPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+import { SettingsPage } from './pages/SettingsPage'
 import type { Habit } from './types/habit'
 import type { Task, TaskCategory } from './types/task'
 import type { SportActivity, SportCategory } from './types/sport'
@@ -262,13 +263,15 @@ function App() {
           />
         </Suspense>
       )}
+      {page === 'settings' && <SettingsPage />}
       {page !== 'dashboard' &&
         page !== 'habits' &&
         page !== 'tasks' &&
         page !== 'sport' &&
         page !== 'school' &&
         page !== 'reading' &&
-        page !== 'statistics' && (
+        page !== 'statistics' &&
+        page !== 'settings' && (
         <PlaceholderPage page={page} />
       )}
     </AppLayout>

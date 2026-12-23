@@ -109,28 +109,32 @@ Handlungsschritten bleibt ausdrücklich zurückgestellt.
 
 ## Phase 7.1 — Technische Stabilisierung und GitHub
 
-Status: technisch umgesetzt; manuelle GitHub-/Vercel-Einrichtung offen
+Status: vorherige Phase; GitHub- und Vercel-Einrichtung bleibt manuell
 
-- Initialer Git-Commit und Hauptbranch `main`
-- `.gitignore` für Secrets, lokale Backups und Build-Ausgaben
-- React Error Boundary mit verständlicher Fehleranzeige
-- Sichtbare lokale Speicherfehler und Schutz vor automatischer Überschreibung
-- Relative Vite-Asset-Pfade für statische Builds und spätere Capacitor-Nutzung
-- Deutsche HTML-Sprache, App-Titel und native-taugliche Viewport-Metadaten
-- GitHub-Actions-Workflow für Build, Linter und Tests
-- Vercel-Konfiguration für Vite und `dist`
-- Manuelle GitHub-/Vercel-Einrichtung in der README dokumentiert
+- Technische Stabilisierung des bestehenden Projektstands
+- Versionsverwaltung und Hauptbranch `main`
+- Build-, Lint- und Testvorbereitung
+- GitHub-Actions- und Vercel-Vorbereitung
+- Keine Veröffentlichung ohne ausdrückliche Zustimmung
 
 ## Phase 7.2 — Datenspeicherung, Backup und Migration
 
-Status: offen
+Status: technisch umgesetzt; manuelle Prüfung der Einstellungsseite offen
 
-- Schema-Versionierung und Runtime-Validierung
-- Datenexport und Import
-- Automatische, idempotente lokale Migration
-- Backup vor Datenänderungen
-- Recovery- und Fehlerzustände
-- Tests für beschädigte, leere und veraltete Daten
+- Zentrale Schema-Versionierung und Zod-Runtime-Validierung
+- Validierung aller Trackerdaten einschließlich verschachtelter Historien
+- Unterscheidung zwischen fehlenden, leeren, beschädigten und unbekannten Daten
+- Zentrale Migration-Registry für bisherige LocalStorage-Formate
+- Sicherung vor Migration, Import und Zurücksetzen
+- Idempotente Migration und Deduplizierung bekannter Eintrags-IDs
+- Wiederherstellung bei fehlgeschlagenen Migrationen und Importen
+- Vollständiger JSON-Datenexport mit Schema-Version und Exportzeitpunkt
+- Import-Vorschau, Validierung und ausdrückliche Bestätigung
+- Einstellungsbereich „Daten und Speicher“
+- Speicherstatus, geschätzter Verbrauch und letzte erfolgreiche Sicherung
+- Asynchrone Repository-Schnittstelle als Vorbereitung für Supabase
+- Tests für Migration, leere Daten, beschädigte Daten, unbekannte Versionen,
+  Speicherfehler, Export/Import, Rollback und historische Beziehungen
 
 ## Phase 7.3 — Supabase und Benutzerkonten
 

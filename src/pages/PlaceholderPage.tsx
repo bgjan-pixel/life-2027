@@ -1,7 +1,10 @@
 import type { AppPage } from '../components/AppLayout'
 
 const pageContent: Record<
-  Exclude<AppPage, 'dashboard' | 'habits' | 'tasks' | 'sport' | 'reading'>,
+  Exclude<
+    AppPage,
+    'dashboard' | 'habits' | 'tasks' | 'sport' | 'reading' | 'settings'
+  >,
   { title: string; description: string; features: string[] }
 > = {
   school: {
@@ -19,11 +22,6 @@ const pageContent: Record<
     description: 'Ein späterer zentraler Überblick über alle Bereiche.',
     features: ['Jahresansicht', 'Trends', 'Vergleiche', 'Export'],
   },
-  settings: {
-    title: 'Einstellungen',
-    description: 'Darstellung und spätere Synchronisierung.',
-    features: ['Lokale Daten', 'Design', 'Supabase', 'Datenexport'],
-  },
 }
 
 export function PlaceholderPage({ page }: { page: AppPage }) {
@@ -33,6 +31,7 @@ export function PlaceholderPage({ page }: { page: AppPage }) {
     page === 'tasks' ||
     page === 'sport'
     || page === 'reading'
+    || page === 'settings'
   )
     return null
   const content = pageContent[page]

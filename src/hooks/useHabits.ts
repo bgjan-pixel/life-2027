@@ -6,9 +6,8 @@ import type { Habit } from '../types/habit'
 export function useHabits() {
   const [habits, setHabits] = useState<Habit[]>(() => {
     const stored = appStorage.loadHabits()
-    return stored.length > 0 || appStorage.isBlocked()
-      ? stored
-      : exampleHabits
+    if (stored !== null) return stored
+    return appStorage.isBlocked() ? [] : exampleHabits
   })
 
   useEffect(() => {

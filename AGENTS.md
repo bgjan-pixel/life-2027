@@ -16,7 +16,6 @@ optimiert.
 - Zunächst lokale Speicherung über einen austauschbaren Storage-Adapter
 - Später Supabase für Login, Datenbank und Synchronisierung
 - Später PWA-Unterstützung
-- Später Capacitor für Android und iOS
 
 ## Arbeitsregeln
 
@@ -95,14 +94,16 @@ Statistiken sind bereits umgesetzt.
 
 ## Aktueller Entwicklungsstand
 
-Phase 7.1 umfasst die technische Stabilisierung und GitHub-Vorbereitung:
+Phase 7.2 ist technisch umgesetzt:
 
-- React Error Boundary und verständliche Fehleranzeigen
-- Sichtbare lokale Speicherfehler ohne automatische Datenüberschreibung
-- Relative Vite-Asset-Pfade für statische Builds
-- GitHub-Actions-Workflow für Build, Linter und Tests
-- Vercel-Konfiguration und manuelle Einrichtungsschritte
+- Zentrale Schema-Versionierung und Zod-Validierung
+- Zentrale Migration-Registry für bisherige LocalStorage-Daten
+- Sichere Sicherung vor Migration, Import und Zurücksetzen
+- Vollständiger JSON-Export und validierter Import
+- Einstellungsbereich „Daten und Speicher“
+- Bewusst leere Daten werden nicht durch Beispiele ersetzt
+- Beschädigte oder unbekannte Daten werden nicht automatisch überschrieben
+- Asynchrone Repository-Schnittstelle als Vorbereitung auf Supabase
 
-Phase 7.2, Supabase, Geräte-Synchronisierung und Capacitor beginnen erst nach
-Abschluss und Prüfung von Phase 7.1. Die weitere Reihenfolge ist in der
-ROADMAP.md dokumentiert.
+Phase 7.3, Supabase, Geräte-Synchronisierung und Capacitor bleiben ausdrücklich
+ausgeschlossen, bis Phase 7.2 geprüft und abgeschlossen ist.

@@ -47,21 +47,24 @@ Wenn der Port bereits belegt ist, zeigt Vite automatisch eine andere Adresse an.
 - `npm run test`: Aufgaben-, Sport-, Schul-, Lese- und Statistikberechnungen testen
 - `npm run preview`: Produktionsversion lokal anzeigen
 
-## Entwicklungsstand: Phase 7.1
+## Entwicklungsstand: Phase 7.2
 
-Die technische Stabilisierung für den öffentlichen Web- und späteren
-Native-Deploy ist vorbereitet:
+Die robuste lokale Datenspeicherung ist umgesetzt:
 
-- React Error Boundary mit verständlicher Fehleranzeige
-- Sichtbare Hinweise bei Lesefehlern oder Schreibfehlern des lokalen Speichers
-- Keine automatische Überschreibung beschädigter lokaler Daten
-- Relativer Vite-Base-Pfad für Vercel und spätere Capacitor-Builds
-- Deutsche HTML-Sprache, App-Titel und native-taugliche Viewport-Metadaten
-- GitHub-Actions-Workflow für Build, Linter und Tests
-- Vercel-Konfiguration für `npm run build` und `dist`
+- Zentrale Schema-Version `2`
+- Zod-Validierung aller Trackerdaten und verschachtelten Historien
+- Zentrale Migration-Registry für bisherige LocalStorage-Daten
+- Sicherung vor Migration, Import und Zurücksetzen
+- Idempotente Migration und Deduplizierung bekannter Eintrags-IDs
+- Vollständiger JSON-Export mit Schema-Version und Exportzeitpunkt
+- Import-Vorschau und ausdrückliche Bestätigung
+- Einstellungsbereich „Daten und Speicher“
+- Anzeige von Schema-Version, Speicherstatus, Verbrauch und letzter Sicherung
+- Bewusst leere Daten werden nicht durch Beispiele ersetzt
+- Beschädigte oder unbekannte Daten werden nicht automatisch repariert
 
-In Phase 7.1 werden noch keine Supabase-, Capacitor-, PWA- oder
-Store-Funktionen ergänzt.
+Supabase, Benutzerkonten, Geräte-Synchronisierung und Capacitor sind in dieser
+Phase noch nicht integriert.
 
 ## Daten
 
@@ -73,9 +76,10 @@ diesem Gerät verfügbar.
 Beim ersten Start werden drei klar gekennzeichnete Beispieldaten angelegt.
 Bestehende gespeicherte Daten werden nicht automatisch überschrieben.
 
-Wenn lokale Daten nicht gelesen oder geschrieben werden können, zeigt die App
-einen sichtbaren Hinweis. Schreibvorgänge werden in diesem Fall gestoppt,
-damit beschädigte oder nicht lesbare Daten nicht automatisch ersetzt werden.
+Wenn ein bisheriges LocalStorage-Format erkannt wird, erstellt die App vor der
+Migration automatisch eine Sicherung. Die bisherigen v1-Daten bleiben erhalten.
+Bei beschädigten Daten oder einer unbekannten Schema-Version werden keine
+Schreibvorgänge vorgenommen.
 
 ## Technische Entscheidungen
 
@@ -87,6 +91,15 @@ damit beschädigte oder nicht lesbare Daten nicht automatisch ersetzt werden.
 - **Lucide:** Einheitliche, schlanke Icons.
 - **Storage-Adapter:** `src/lib/storage.ts` trennt Speicherung und Oberfläche.
   Dadurch kann später ein Supabase-Adapter eingebunden werden.
+- **Schema und Migration:** `src/lib/storage/schema.ts` validiert alle
+  Datentypen mit Zod. `src/lib/storage/migrations.ts` enthält die zentrale
+  Migration-Registry.
+- **Persistierung:** `src/lib/storage/persistence.ts` kapselt LocalStorage-
+  Zugriffe, Sicherungen und Wiederherstellung.
+- **Backup:** `src/lib/storage/backup.ts` erstellt und validiert vollständige
+  JSON-Backups.
+- **Repository-Vorbereitung:** `src/lib/storage/repository.ts` beschreibt eine
+  spätere asynchrone Repository-Schnittstelle für Supabase.
 - **Aufgaben-Wiederholungen:** `src/lib/taskRecurrence.ts` berechnet Termine
   immer vom ursprünglichen Fälligkeitsdatum aus. Monatsenden werden auf den
   letzten Tag des Zielmonats begrenzt. Jede erledigte Wiederholung erhält einen
@@ -108,40 +121,6 @@ damit beschädigte oder nicht lesbare Daten nicht automatisch ersetzt werden.
 - **Hash-Navigation:** Ohne zusätzliche Router-Abhängigkeit funktionieren
   Navigation und direkte Browser-URLs bereits.
 
-## GitHub und Vercel manuell einrichten
-
-Die folgenden Schritte werden bewusst nicht automatisch ausgeführt:
-
-### Privates GitHub-Repository
-
-1. Auf GitHub ein neues privates Repository erstellen.
-2. Dieses Projekt als Remote hinzufügen:
-
-   ```text
-   git remote add origin <REPOSITORY-URL>
-   ```
-
-3. Den lokalen `main`-Branch veröffentlichen:
-
-   ```text
-   git push -u origin main
-   ```
-
-4. In den GitHub-Einstellungen Branch Protection für `main` aktivieren.
-5. Den CI-Workflow `CI` als erforderlichen Statuscheck auswählen.
-
-### Vercel
-
-1. Das private GitHub-Repository in Vercel importieren.
-2. Das Framework auf Vite setzen.
-3. Build-Befehl `npm run build` und Ausgabeordner `dist` verwenden.
-4. `main` als Production Branch auswählen.
-5. Keine Environment-Variablen oder kostenpflichtigen Dienste hinzufügen.
-6. Erst nach ausdrücklicher Zustimmung veröffentlichen oder eine Domain verbinden.
-
-Der Workflow läuft bei Pushes auf `main` und bei Pull Requests gegen `main`.
-Er führt Linter, Tests und Produktionsbuild aus.
-
 ## Ordnerstruktur
 
 ```text
@@ -154,7 +133,17 @@ src/
   types/         Gemeinsame TypeScript-Typen
 ```
 
-## Nächste Entwicklungsschritte
+## Manuelle Schritte für Phase 7.2
 
-Die weitere Reihenfolge ist in [ROADMAP.md](ROADMAP.md) dokumentiert. Phase 7.2
-beginnt erst nach Abschluss und Prüfung von Phase 7.1.
+Für die lokale Nutzung sind keine externen Dienste erforderlich:
+
+1. Die App öffnen und unter „Einstellungen“ den Abschnitt „Daten und Speicher“
+   prüfen.
+2. Vor einem Zurücksetzen über „Daten exportieren“ eine JSON-Sicherung erstellen.
+3. Für einen Import eine zuvor exportierte Datei auswählen und die Vorschau
+   prüfen.
+4. Den Import erst nach der ausdrücklichen Bestätigung durchführen.
+5. Bei einer ungültigen oder unbekannten Datei keine Daten ändern lassen.
+
+Die erste lokale Migration erstellt automatisch eine Sicherung der bisherigen
+LocalStorage-Daten. Die ursprünglichen v1-Keys bleiben erhalten.

@@ -1,0 +1,333 @@
+import { useRef, useState } from 'react'
+import {
+  appStorage,
+  CURRENT_SCHEMA_VERSION,
+  type BackupPreview,
+  type StorageStatus,
+} from '../lib/storage'
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function formatDate(value?: string): string {
+  if (!value) return 'Noch keine Sicherung'
+  return new Intl.DateTimeFormat('de-DE', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(value))
+}
+
+function statusLabel(status: StorageStatus): string {
+  if (status.state === 'ready') return 'Bereit'
+  if (status.state === 'missing') return 'Noch keine lokalen Daten'
+  if (status.state === 'unknown-version') return 'Unbekannte Schema-Version'
+  if (status.state === 'invalid') return 'Ungültige lokale Daten'
+  if (status.state === 'blocked') return 'Speicher gesperrt'
+  return 'Migration erforderlich'
+}
+
+function downloadName(): string {
+  const now = new Date()
+  const date = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-')
+  return `life-2027-backup-${date}.json`
+}
+
+function previewRows(preview: BackupPreview): [string, number][] {
+  return [
+    ['Habits', preview.counts.habits],
+    ['Aufgaben', preview.counts.tasks],
+    ['Aufgabenkategorien', preview.counts.taskCategories],
+    ['Sportarten', preview.counts.sportCategories],
+    ['Sporteinheiten', preview.counts.sportActivities],
+    ['Schulfächer', preview.counts.schoolSubjects],
+    ['Schulnoten', preview.counts.schoolGrades],
+    ['Prüfungen', preview.counts.schoolExams],
+    ['Lernzeiten', preview.counts.learningSessions],
+    ['Stundenplan-Einträge', preview.counts.timetableEntries],
+    ['Ferien', preview.counts.holidays],
+    ['Bücher', preview.counts.books],
+    ['Leseziele', preview.counts.readingGoals],
+  ]
+}
+
+export function SettingsPage() {
+  const [status, setStatus] = useState<StorageStatus>(() =>
+    appStorage.getStatus(),
+  )
+  const [preview, setPreview] = useState<BackupPreview>()
+  const [importText, setImportText] = useState('')
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  function refreshStatus() {
+    setStatus(appStorage.getStatus())
+  }
+
+  function exportData() {
+    setError('')
+    setSuccess('')
+    try {
+      const text = appStorage.exportData()
+      const blob = new Blob([text], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = downloadName()
+      link.click()
+      URL.revokeObjectURL(url)
+      setSuccess('Der Datenexport wurde erstellt.')
+      refreshStatus()
+    } catch (exportError) {
+      setError(
+        exportError instanceof Error
+          ? exportError.message
+          : 'Der Datenexport ist fehlgeschlagen.',
+      )
+    }
+  }
+
+  async function selectImportFile(file?: File) {
+    if (!file) return
+    setError('')
+    setSuccess('')
+    setPreview(undefined)
+    setImportText('')
+
+    try {
+      const text = await file.text()
+      const nextPreview = appStorage.previewImport(text)
+      setImportText(text)
+      setPreview(nextPreview)
+    } catch (importError) {
+      setError(
+        importError instanceof Error
+          ? importError.message
+          : 'Die Backup-Datei konnte nicht gelesen werden.',
+      )
+    }
+  }
+
+  function importData() {
+    if (!preview || !importText) return
+    setError('')
+    setSuccess('')
+
+    if (
+      !window.confirm(
+        'Bestehende lokale Daten werden durch diese Backup-Datei ersetzt. Möchtest du fortfahren?',
+      )
+    ) {
+      return
+    }
+
+    try {
+      appStorage.importData(importText)
+      setSuccess('Der Import war erfolgreich. Die App wird neu geladen.')
+      window.location.reload()
+    } catch (importError) {
+      setError(
+        importError instanceof Error
+          ? importError.message
+          : 'Der Import ist fehlgeschlagen.',
+      )
+      refreshStatus()
+    }
+  }
+
+  function resetData() {
+    setError('')
+    setSuccess('')
+
+    if (
+      !window.confirm(
+        'Alle lokalen Daten werden unwiderruflich zurückgesetzt. Hast du vorher einen Datenexport erstellt?',
+      )
+    ) {
+      return
+    }
+
+    if (
+      !window.confirm(
+        'Letzte Bestätigung: Sämtliche lokalen Daten wirklich zurücksetzen?',
+      )
+    ) {
+      return
+    }
+
+    try {
+      appStorage.resetData()
+      setSuccess('Die lokalen Daten wurden zurückgesetzt.')
+      window.location.reload()
+    } catch (resetError) {
+      setError(
+        resetError instanceof Error
+          ? resetError.message
+          : 'Das Zurücksetzen ist fehlgeschlagen.',
+      )
+      refreshStatus()
+    }
+  }
+
+  return (
+    <div className="page settings-page">
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Einstellungen</p>
+          <h1>Daten und Speicher</h1>
+          <p className="page-subtitle">
+            Lokale Daten sichern, wiederherstellen oder zurücksetzen.
+          </p>
+        </div>
+      </header>
+
+      <section className="card settings-card">
+        <div className="card-heading">
+          <div>
+            <p className="eyebrow">Speicherstatus</p>
+            <h2>Aktuelle lokale Daten</h2>
+          </div>
+        </div>
+        <div className="settings-status-grid">
+          <div>
+            <span>Schema-Version</span>
+            <strong>{CURRENT_SCHEMA_VERSION}</strong>
+          </div>
+          <div>
+            <span>Status</span>
+            <strong>{statusLabel(status)}</strong>
+          </div>
+          <div>
+            <span>Geschätzter Verbrauch</span>
+            <strong>{formatBytes(status.estimatedBytes)}</strong>
+          </div>
+          <div>
+            <span>Letzte erfolgreiche Sicherung</span>
+            <strong>{formatDate(status.lastBackupAt)}</strong>
+          </div>
+        </div>
+        {status.issue && (
+          <p className="settings-error" role="alert">
+            {status.issue.message}
+          </p>
+        )}
+      </section>
+
+      <section className="card settings-card">
+        <div>
+          <p className="eyebrow">Sicherung</p>
+          <h2>Daten exportieren</h2>
+          <p>
+            Erstellt eine vollständige JSON-Datei aller lokalen
+            Anwendungsdaten inklusive Schema-Version und Exportzeitpunkt.
+          </p>
+        </div>
+        <button type="button" className="button primary" onClick={exportData}>
+          Daten exportieren
+        </button>
+      </section>
+
+      <section className="card settings-card">
+        <div>
+          <p className="eyebrow">Wiederherstellung</p>
+          <h2>Daten importieren</h2>
+          <p>
+            Eine zuvor exportierte JSON-Datei wird vollständig geprüft.
+            Bestehende Daten werden erst nach deiner Bestätigung ersetzt.
+          </p>
+        </div>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(event) =>
+            void selectImportFile(event.target.files?.[0])
+          }
+        />
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => fileInput.current?.click()}
+        >
+          Backup-Datei auswählen
+        </button>
+
+        {preview && (
+          <div className="settings-import-preview">
+            <div>
+              <strong>Vorschau</strong>
+              <span>
+                Schema-Version {preview.schemaVersion}
+                {preview.exportedAt
+                  ? ` · Export ${formatDate(preview.exportedAt)}`
+                  : ''}
+              </span>
+            </div>
+            <div className="settings-preview-grid">
+              {previewRows(preview).map(([label, count]) => (
+                <span key={label}>
+                  {label}: <strong>{count}</strong>
+                </span>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="button primary"
+              onClick={importData}
+            >
+              Import bestätigen
+            </button>
+          </div>
+        )}
+      </section>
+
+      <section className="card settings-card settings-danger-card">
+        <div>
+          <p className="eyebrow">Zurücksetzen</p>
+          <h2>Lokale Daten zurücksetzen</h2>
+          <p>
+            Exportiere zuerst deine Daten. Das Zurücksetzen verlangt zwei
+            ausdrückliche Bestätigungen und erstellt vorher eine lokale Sicherung.
+          </p>
+        </div>
+        <div className="settings-actions">
+          <button
+            type="button"
+            className="button secondary"
+            onClick={exportData}
+          >
+            Zuerst Daten exportieren
+          </button>
+          <button
+            type="button"
+            className="button danger"
+            onClick={resetData}
+          >
+            Alle lokalen Daten zurücksetzen
+          </button>
+        </div>
+      </section>
+
+      {error && (
+        <p className="settings-error" role="alert">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p className="settings-success" role="status">
+          {success}
+        </p>
+      )}
+    </div>
+  )
+}
