@@ -83,10 +83,12 @@ Phase noch nicht integriert.
 Die Supabase-Authentifizierung und Datenbankvorbereitung sind technisch
 implementiert. Die folgenden Punkte bleiben manuell zu prüfen:
 
-- SQL-Migrationen im Supabase-Projekt ausführen
-- Auth-Redirects und E-Mail-Einstellungen prüfen
-- Registrierung, E-Mail-Bestätigung und Passwort-Reset real testen
-- Profile und RLS mit echten Supabase-Sitzungen prüfen
+- Zwei synthetische Testkonten bereitstellen
+- RLS-Integrationstest mit echten Supabase-Sitzungen ausführen
+
+Die SQL-Migrationen, Auth-Redirects, Registrierung, E-Mail-Bestätigung,
+Anmeldung, Sitzungswiederherstellung, Anzeigenamenänderung, Abmelden und
+Passwort-Reset wurden bereits manuell erfolgreich geprüft.
 
 Die Anwendung enthält:
 
@@ -247,6 +249,41 @@ Nach der SQL-Einrichtung sind real zu testen:
 6. Passwort ändern
 7. Abmelden
 8. Bestehende lokale Trackerdaten bleiben unverändert
+
+Für den sicheren Supabase-Integrationstest sind zwei bereits bestätigte,
+synthetische Testkonten erforderlich. Diese Konten dürfen keine persönlichen
+oder echten Tracker-Daten enthalten.
+
+Die Testzugänge werden ausschließlich lokal in `.env.local` hinterlegt:
+
+```text
+SUPABASE_TEST_EMAIL_A=test-a@example.invalid
+SUPABASE_TEST_PASSWORD_A=...
+SUPABASE_TEST_EMAIL_B=test-b@example.invalid
+SUPABASE_TEST_PASSWORD_B=...
+```
+
+Danach ausführen:
+
+```text
+npm run test:supabase-integration
+```
+
+Der Test verwendet ausschließlich den öffentlichen Publishable Key und keinen
+Service-Role-Key. Er prüft:
+
+- anonyme Abfragen auf sämtlichen benutzerbezogenen Tabellen
+- Benutzerisolation zwischen Konto A und Konto B
+- manipulierte `user_id`-Werte
+- Fremdschlüssel zwischen Benutzern
+- Profile und automatische Profilerstellung
+- Passwortänderung und anschließende Wiederherstellung
+- synthetische Daten werden nach dem Test gelöscht
+
+Der Test ist in der normalen Testsuite enthalten. Ohne Testkonten wird er
+verständlich übersprungen. Ein tatsächlicher Supabase-Integrationstest wurde
+noch nicht ausgeführt, weil hierfür die synthetischen Testkonten und deren
+Passwörter manuell bereitgestellt werden müssen.
 
 Die Migrationen wurden zusätzlich in einer isolierten PGlite-PostgreSQL-
 Umgebung ausgeführt. Dabei wurden Tabellen, RLS, Benutzerisolation und

@@ -125,8 +125,13 @@ Phase 7.3 ist technisch umgesetzt:
 - Korrekte Fremdschlüssel-Löschregeln und RLS bereits in Migration 2
 - Vollständige lokale Datenstruktur einschließlich Lerntimer
 - Keine automatische Übernahme lokaler Trackerdaten
+- Synthetischer Supabase-Integrationstest für RLS und Benutzerisolation
+- Kein Service-Role-Key in Integrationstests
+- Echter Supabase-Integrationstest bleibt bis zur Bereitstellung zweier
+  synthetischer Testkonten offen
 - Keine Geräte-Synchronisierung
 
-Die erforderlichen manuellen Supabase-Einstellungen und realen
-Authentifizierungstests bleiben offen. Phase 7.4, Geräte-Synchronisierung,
-Capacitor und öffentliche Veröffentlichung beginnen erst danach.
+Die manuellen Authentifizierungstests wurden erfolgreich durchgeführt.
+Der echte RLS-Integrationstest bleibt bis zur Bereitstellung zweier
+synthetischer Testkonten offen. Phase 7.4, Geräte-Synchronisierung, Capacitor
+und öffentliche Veröffentlichung beginnen erst danach.

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import type { Session } from '@supabase/supabase-js'
 import {
@@ -83,4 +84,27 @@ test('Session-Zustände unterscheiden Anmeldung und Verbindung', () => {
   assert.equal(authStatusFromSession(session), 'signed-in')
   assert.equal(connectionStatusFromSession(null), 'configured')
   assert.equal(connectionStatusFromSession(session), 'connected')
+})
+
+test('Authentifizierung berührt keine lokalen Tracker-Daten', () => {
+  const authContext = readFileSync(
+    new URL('../src/lib/auth/AuthContext.tsx', import.meta.url),
+    'utf8',
+  )
+  const authAdapter = readFileSync(
+    new URL('../src/lib/auth/authAdapter.ts', import.meta.url),
+    'utf8',
+  )
+
+  assert.doesNotMatch(authContext, /appStorage|life-2027\.data\.v2/)
+  assert.doesNotMatch(authAdapter, /appStorage|life-2027\.data\.v2/)
+})
+
+test('Kontoeinstellungen verwenden die Auth-Password-Update-Methode', () => {
+  const accountSettings = readFileSync(
+    new URL('../src/components/AccountSettings.tsx', import.meta.url),
+    'utf8',
+  )
+
+  assert.match(accountSettings, /auth\.updatePassword/)
 })

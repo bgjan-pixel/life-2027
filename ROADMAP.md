@@ -141,7 +141,7 @@ Status: technisch umgesetzt; manuelle Prüfung der Einstellungsseite offen
 
 ## Phase 7.3 — Supabase und Benutzerkonten
 
-Status: technisch umgesetzt; manuelle Supabase-Einrichtung und reale Auth-Tests offen
+Status: technisch umgesetzt; echter RLS-Integrationstest mit zwei Testkonten offen
 
 - Zentraler, typisierte Supabase-Client und Umgebungsvalidierung
 - Öffentlicher Publishable Key ausschließlich im Frontend
@@ -166,7 +166,8 @@ Status: technisch umgesetzt; manuelle Supabase-Einrichtung und reale Auth-Tests 
 - Lokaler Modus bleibt getrennt; keine automatische Cloud-Übernahme
 - Mock- und statische Tests für Konfiguration, Auth-Validierung, Callbacks,
   Session-Zustände und RLS-Migration
-- Manuelle SQL-Einrichtung und reale Authentifizierungstests bleiben offen
+- Manuelle Authentifizierungstests wurden erfolgreich durchgeführt
+- Echter RLS-Integrationstest mit zwei synthetischen Testkonten bleibt offen
 - Account-Löschung bleibt ausdrücklich Phase 7.5 vorbehalten
 
 ## Phase 7.4 — Geräteübergreifende Synchronisierung
@@ -200,6 +201,13 @@ Status: offen
 - Touch Targets und Tastaturverhalten
 - Fokus-Management und Accessibility
 - Responsive-, Native- und Accessibility-Tests
+- Authentifizierungsformulare vollständig überarbeiten:
+  - sichtbare Umrandungen und Kontrast
+  - klare Fokuszustände
+  - Eingabefelder auf Registrierung, Login und Passwort-Ansichten
+  - responsive Darstellung auf Smartphone und Desktop
+- Bekannter Fehler: Eingabefelder der Registrierungsseite sind optisch kaum
+  sichtbar, obwohl sie bedienbar sind
 
 ## Phase 8.2 — Vercel und öffentliche Webapp
 
