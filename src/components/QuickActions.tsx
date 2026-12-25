@@ -14,7 +14,6 @@ export function QuickActions({
   const [picked, pick] = useState<Action>()
   const trigger = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
-  const overlay = useRef<HTMLDialogElement>(null)
   function close() {
     pick(undefined)
   }
@@ -26,10 +25,7 @@ export function QuickActions({
     }
   }, [picked])
   useEffect(() => {
-    if (picked) {
-      overlay.current?.showModal()
-      return
-    }
+
     if (!open) return
     menu.current?.querySelector('button')?.focus()
     function outside(e: Event) {
@@ -80,22 +76,7 @@ export function QuickActions({
           {open ? <X /> : <Plus />}
         </button>
       </div>
-      {(picked === 'note' || picked === 'timer') && children(picked, close)}
-      {picked && picked !== 'note' && picked !== 'timer' && (
-        <dialog
-          className="quick-dialog"
-          aria-label={actions[picked][0]}
-          ref={overlay}
-          onCancel={(e) => {
-            e.preventDefault()
-            close()
-          }}
-        >
-          <Suspense fallback={<p>Lädt …</p>}>
-            {children(picked, close)}
-          </Suspense>
-        </dialog>
-      )}
+      {picked&&<Suspense fallback={<p role="status">Lädt …</p>}>{children(picked,close)}</Suspense>}
     </>
   )
 }

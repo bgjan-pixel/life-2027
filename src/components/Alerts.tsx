@@ -213,14 +213,13 @@ export function Alerts({
     function dispatch() {
       if (cancelled) return
       const sent = Date.now()
-      const ok = update((s) =>
-        mark(
-          s,
-          fresh.map((v) => v.key),
-          { sent },
-        ),
-      )
-      if (ok && !quiet(prefs, new Date(sent))) signal(prefs, fresh.length)
+      let count=0
+ const ok=update(s=>{
+ const keys=fresh.filter(v=>{const state=s.notices?.[v.key];return !state?.sent&&!state?.read&&!state?.removed&&(!state?.snooze||state.snooze<=sent)}).map(v=>v.key)
+ count=keys.length
+ return count?mark(s,keys,{sent}):s
+ })
+ if(ok&&count&&!quiet(prefs,new Date(sent)))signal(prefs,count)
     }
     if (navigator.locks)
       void navigator.locks.request('life-reminders-' + owner, dispatch)

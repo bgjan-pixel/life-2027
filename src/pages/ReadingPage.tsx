@@ -1,3 +1,4 @@
+import {Batch} from '../components/Batch'
 import {useSpace} from '../hooks/useSpace'
 import { ManagerDialog } from '../components/ManagerDialog'
 import { Discover } from '../components/BookDiscovery'
@@ -97,7 +98,7 @@ export function ReadingPage({
   }
 
   const goalStats = calculateReadingGoal(data.books, goal)
-  const stats = readingStatistics(data.books, today)
+  const stats = useMemo(()=>readingStatistics(data.books,today),[data.books])
 
   const filteredBooks = useMemo(() => {
     let result = data.books.filter((book) => !book.isArchived)
@@ -293,7 +294,7 @@ const entryForm=<BookForm
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Titel oder Autor suchen..."
+              aria-label="Titel oder Autor suchen..." placeholder="Titel oder Autor suchen..."
             />
             <select
               value={statusFilter}
@@ -374,14 +375,14 @@ const entryForm=<BookForm
             <button
               type="button"
               className={layout === 'grid' ? 'active' : ''}
-              onClick={() => setLayout('grid')}
+              aria-label="Kartenansicht" aria-pressed={layout==='grid'} onClick={() => setLayout('grid')}
             >
               <Grid2X2 size={17} />
             </button>
             <button
               type="button"
               className={layout === 'list' ? 'active' : ''}
-              onClick={() => setLayout('list')}
+              aria-label="Listenansicht" aria-pressed={layout==='list'} onClick={() => setLayout('list')}
             >
               <List size={17} />
             </button>
@@ -479,7 +480,7 @@ const entryForm=<BookForm
 
       {view !== 'statistics' ? (
         <section className={`book-collection ${layout}`}>
-          {filteredBooks.map((book) => (
+          <Batch rows={filteredBooks} key={view+search}>{(book) => (
             <BookCard
               key={book.id}
               book={book}
@@ -493,7 +494,7 @@ const entryForm=<BookForm
               onProgress={() => setProgressBook(book)}
               onMarkRead={() => markRead(book)}
             />
-          ))}
+          )}</Batch>
           {filteredBooks.length === 0 && (
             <div className="empty-state">Keine Bücher in dieser Ansicht.</div>
           )}

@@ -1,3 +1,4 @@
+import {ModalLayer} from '../components/ModalLayer'
 import { Search } from './BookDiscovery'
 import { GenrePicker } from './Genres'
 import { bookGenres } from '../lib/readingCalculations'
@@ -120,19 +121,17 @@ export function BookForm({ options, book, onSave, onClose }: BookFormProps) {
   }
 
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
+    <ModalLayer title="Buch" close={onClose}>
       <section
         className="modal book-modal"
-        role="dialog"
-        aria-modal="true"
-        onMouseDown={(event) => event.stopPropagation()}
+                        onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="modal-heading">
           <div>
             <p className="eyebrow">{book ? 'Buch bearbeiten' : 'Neues Buch'}</p>
             <h2>{book ? book.title : 'Buch hinzufügen'}</h2>
           </div>
-          <button type="button" className="icon-button" onClick={onClose}>
+          <button type="button" className="icon-button" aria-label="Schließen" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
@@ -333,6 +332,6 @@ export function BookForm({ options, book, onSave, onClose }: BookFormProps) {
           </div>
         </form>
       </section>
-    </div>
+    </ModalLayer>
   )
 }

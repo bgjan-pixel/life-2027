@@ -36,9 +36,10 @@ function addYearsClamped(anchor: Date, yearCount: number): Date {
   return new Date(targetYear, anchor.getMonth(), day)
 }
 
-export function recurrenceStep(
-  recurrence: TaskRecurrence,
-): { unit: 'days' | 'months'; amount: number } {
+export function recurrenceStep(recurrence: TaskRecurrence): {
+  unit: 'days' | 'months'
+  amount: number
+} {
   switch (recurrence.type) {
     case 'daily':
       return { unit: 'days', amount: 1 }
@@ -63,8 +64,7 @@ export function recurrenceStep(
         unit: 'days',
         amount: Math.max(
           1,
-          (recurrence.interval ?? 1) *
-            (recurrence.unit === 'weeks' ? 7 : 1),
+          (recurrence.interval ?? 1) * (recurrence.unit === 'weeks' ? 7 : 1),
         ),
       }
     default:
@@ -90,28 +90,24 @@ export function addRecurrenceStep(
   return addMonthsClamped(anchor, step.amount * stepCount)
 }
 
-export function isOccurrenceScheduled(
-  task: Task,
-  occurrenceDate: string,
-): boolean {
-  const anchor = parseDateKey(task.dueDate)
-  const target = parseDateKey(occurrenceDate)
-  if (target < anchor) return false
-  if (task.recurrence.type === 'once') return target.getTime() === anchor.getTime()
-  if (recurrenceStep(task.recurrence).amount <= 0) return false
-
-  let step = 0
-  let candidate = anchor
-  while (candidate <= target) {
-    if (candidate.getTime() === target.getTime()) return true
-    step += 1
-    candidate = addRecurrenceStep(anchor, task.recurrence, step)
-  }
-  return false
+// Seek from the original anchor so month-end clamping and local DST changes
+// never shift the schedule of later occurrences.
+function near(anchor: Date, target: Date, rule: TaskRecurrence) {
+  const { unit, amount } = recurrenceStep(rule)
+  const span =
+    unit === 'months'
+      ? (target.getFullYear() - anchor.getFullYear()) * 12 +
+        target.getMonth() -
+        anchor.getMonth()
+      : Math.round((target.getTime() - anchor.getTime()) / 86400000)
+  return Math.max(0, Math.floor(span / amount) - 1)
+}
+export function isOccurrenceScheduled(task: Task, occurrenceDate: string) {
+  return getScheduledDates(task, occurrenceDate, occurrenceDate).length === 1
 }
 
 export function getScheduledDates(
-  task: Pick<Task,'dueDate'|'recurrence'>,
+  task: Pick<Task, 'dueDate' | 'recurrence'>,
   rangeStart: string,
   rangeEnd: string,
 ): string[] {
@@ -125,8 +121,8 @@ export function getScheduledDates(
   if (recurrenceStep(task.recurrence).amount <= 0) return []
 
   const result: string[] = []
-  let step = 0
-  let candidate = anchor
+  let step = near(anchor, start, task.recurrence)
+  let candidate = addRecurrenceStep(anchor, task.recurrence, step)
   while (candidate <= end) {
     if (candidate >= start) result.push(toDateKey(candidate))
     step += 1
@@ -179,8 +175,8 @@ export function getNextOccurrence(
   }
   if (recurrenceStep(task.recurrence).amount <= 0) return undefined
 
-  let step = 0
-  let candidate = anchor
+  let step = near(anchor, reference, task.recurrence)
+  let candidate = addRecurrenceStep(anchor, task.recurrence, step)
   while (candidate <= reference) {
     step += 1
     candidate = addRecurrenceStep(anchor, task.recurrence, step)
@@ -192,10 +188,7 @@ export function getNextOccurrence(
   return toDateKey(candidate)
 }
 
-export function toggleTaskOccurrence(
-  task: Task,
-  occurrenceDate: string,
-): Task {
+export function toggleTaskOccurrence(task: Task, occurrenceDate: string): Task {
   const completed = task.completionHistory.some(
     (item) => item.occurrenceDate === occurrenceDate,
   )

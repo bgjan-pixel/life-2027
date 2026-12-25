@@ -197,7 +197,7 @@ export function Dashboard({
         })),
     ),
   ]
-const events=space.hidden.includes('calendar')?[]:project({habits,tasks,taskCategories:categories,school:schoolData,sportCategories,sportActivities,reading:readingData},space,{start:toDateKey(startOfWeek(today)),end:toDateKey(addDays(today,7))})
+const events=space.hidden.includes('calendar')||!space.layout?.some(v=>v.id==='calendar'||v.id==='week')?[]:project({habits,tasks,taskCategories:categories,school:schoolData,sportCategories,sportActivities,reading:readingData},space,{start:toDateKey(startOfWeek(today)),end:toDateKey(addDays(today,7))})
 const describe=(e:typeof events[number])=>e.date+' · '+e.title
   return (
     <div className="page">

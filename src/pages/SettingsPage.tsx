@@ -263,6 +263,7 @@ export function SettingsPage({
             <strong>{formatDate(status.lastBackupAt)}</strong>
           </div>
         </div>
+        <p>Der Speicherplatz hängt vom Browser ab. Lokale Sicherungen brauchen ebenfalls Platz. Exportiere regelmäßig eine Datei, besonders vor einem Gerätewechsel oder dem Löschen von Browserdaten.</p>
         {status.issue && (
           <p className="settings-error" role="alert">
             {status.issue.message}

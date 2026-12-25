@@ -138,8 +138,8 @@ Ergänzung zu F01–F08. Aufwand wie oben in Personentagen. Prüfungen und Einsc
 | H1–H2 | Sechs Farbthemen mit Hell/Dunkel/System und Kontrastprüfung | P2 | 3–6 | B1 | 5 | lokal umgesetzt, Geräteabnahme offen |
 | E1–E4 | Suche, Kalender, Wochenplan und Rückblick aus aktiven Originaldaten ohne Dubletten | P1 | 12–20 | B1, D1 | 6 | lokal umgesetzt, Geräteabnahme offen |
 | F1–F2 | Papierkorb und Rücknahme mit Referenzprüfung und Bestätigung vor endgültiger Löschung | P1 | 6–10 | T74 | 7 | lokal umgesetzt, Geräteabnahme offen |
-| G1–G3 | Erinnerungen und Zentrale nur nach Zustimmung, aufgabenbezogener Fokus mit Timer | P2 | 7–12 | B1, A11 | 8 | Timer-Fokus vorhanden, Rest offen |
-| H3–H6 | Formulare, sichere mobile Ränder, Tastatur, Statistik und Leistung je Modul prüfen | P1 | 5–10 | B1 | 9 | teilweise, Dialoghöhe und Fokus verbessert |
+| G1–G3 | Erinnerungen und Zentrale nur nach Zustimmung, aufgabenbezogener Fokus mit Timer | P2 | 7–12 | B1, A11 | 8 | lokal umgesetzt, Geräteabnahme offen |
+| H3–H6 | Formulare, sichere mobile Ränder, Tastatur, Statistik und Leistung je Modul prüfen | P1 | 5–10 | B1 | 9 | lokale Browserprüfung, reale Geräte und Screenreader offen |
 | I1–I2 | Eigene Lebensbereiche mit konfigurierbaren Vorlagen und persönlicher Sichtbarkeit | P2 | separat schätzen | B1, T74 | später | vorgemerkt |
 
 ## Nachprüfung · Lesen und Personalisierung
@@ -163,3 +163,7 @@ Für weitere Datentypen sind eigene Abhängigkeitsregeln erforderlich. Kategorie
 ## Abschnitt 8
 
 Offen bleiben Tests an echten Geräten mit Gerätesperre, Browserberechtigungen und Hintergrunddrosselung sowie ein späterer plattformspezifischer Zustelladapter. Keine externen Push-Dienste eingerichtet.
+
+## Abschnitt 9
+
+Erledigt sind die schrittweise Anzeige langer Listen, die gemeinsame Dialogsteuerung und Korrekturen für Notenverweise und Habit-Verläufe. Offen bleiben die vollständige Kontrastprüfung, echte Mobilgeräte mit Bildschirmtastatur, Screenreader und der Lasttest auf langsamer Hardware. Besonders die erste Anzeige von Aufgaben, Büchern und Statistiken dauert im großen Testbestand noch rund 0,9 Sekunden.

@@ -1,3 +1,4 @@
+import {ModalLayer} from '../components/ModalLayer'
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import type { SportActivity, SportCategory } from '../types/sport'
@@ -73,12 +74,10 @@ export function SportForm({
   }
 
   return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+    <ModalLayer title="Training" close={onClose}>
       <section
         className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="sport-form-title"
+                        aria-labelledby="sport-form-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="modal-heading">
@@ -90,7 +89,7 @@ export function SportForm({
               {activity ? 'Sporteinheit bearbeiten' : 'Sporteinheit hinzufügen'}
             </h2>
           </div>
-          <button type="button" className="icon-button" onClick={onClose}>
+          <button type="button" className="icon-button" aria-label="Schließen" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
@@ -230,6 +229,6 @@ export function SportForm({
           </div>
         </form>
       </section>
-    </div>
+    </ModalLayer>
   )
 }

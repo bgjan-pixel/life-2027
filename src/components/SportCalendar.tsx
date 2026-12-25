@@ -63,7 +63,7 @@ export function SportCalendar({
           <h2>{monthLabel}</h2>
         </div>
         <div className="calendar-navigation">
-          <button type="button" onClick={() => changeMonth(-1)}>
+          <button type="button" aria-label="Vorheriger Monat" onClick={() => changeMonth(-1)}>
             <ChevronLeft size={19} />
           </button>
           <button
@@ -76,7 +76,7 @@ export function SportCalendar({
           >
             Heute
           </button>
-          <button type="button" onClick={() => changeMonth(1)}>
+          <button type="button" aria-label="Nächster Monat" onClick={() => changeMonth(1)}>
             <ChevronRight size={19} />
           </button>
         </div>

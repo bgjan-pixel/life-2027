@@ -200,3 +200,7 @@ Zusätzliche lokale Browserprüfungen stehen unter .local-checks. Vorher Produkt
 ## Abschnitt 8
 
 Lokales Schema 8 ergänzt profilbezogene Regeln, Zustellstände, Fokus und Sitzungen. Änderungen mit der Quelle zusammen speichern. Keine Berechtigungsabfrage ohne Benutzeraktion. Der vorhandene Lerntimer ist die einzige Zeitbasis. SQL 008 ausschließlich isoliert testen. Keine Freigabe zur Veröffentlichung.
+
+## Abschnitt 9
+
+Bei Änderungen an Formularen ModalLayer und bei langen Listen Batch wiederverwenden. Vor einer Freigabe den Produktionsbuild mit den isolierten Edge-Skripten in .local-checks prüfen. Die Leistungsmessung separat ohne parallele Browserläufe starten. Lokale SQL-Tests sind keine Freigabe für eine Live-Migration.

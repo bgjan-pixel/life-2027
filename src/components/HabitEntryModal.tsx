@@ -1,3 +1,4 @@
+import {ModalLayer} from '../components/ModalLayer'
 import { useState } from 'react'
 import { Check, X } from 'lucide-react'
 import type { Habit } from '../types/habit'
@@ -19,12 +20,10 @@ export function HabitEntryModal({
   const [date, setDate] = useState(todayKey)
 
   return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+    <ModalLayer title="Habit-Eintrag" close={onClose}>
       <section
         className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="entry-title"
+                        aria-labelledby="entry-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="modal-heading">
@@ -32,7 +31,7 @@ export function HabitEntryModal({
             <p className="eyebrow">Einträge</p>
             <h2 id="entry-title">{habit.name}</h2>
           </div>
-          <button type="button" className="icon-button" onClick={onClose}>
+          <button type="button" className="icon-button" aria-label="Schließen" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
@@ -78,6 +77,6 @@ export function HabitEntryModal({
           )}
         </div>
       </section>
-    </div>
+    </ModalLayer>
   )
 }

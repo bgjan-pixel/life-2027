@@ -12,8 +12,8 @@ import { pageFromHash } from './lib/auth/authCallback'
 import { lazy, Suspense, useState } from 'react'
 import { AppLayout, type AppPage } from './components/AppLayout'
 import { Dashboard } from './pages/Dashboard'
-import { HabitsPage } from './pages/HabitsPage'
-import { TasksPage } from './pages/TasksPage'
+
+
 import { useAuth } from './lib/auth/useAuth'
 import { PersonalContext, usePersonalSpace } from './hooks/useSpace'
 import { resolvePage } from './lib/modules'
@@ -34,6 +34,8 @@ import { authPages } from './lib/auth/pages'
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 )
+const TasksPage=lazy(()=>import('./pages/TasksPage').then(m=>({default:m.TasksPage})))
+const HabitsPage=lazy(()=>import('./pages/HabitsPage').then(m=>({default:m.HabitsPage})))
 const StatisticsPage = lazy(() => import('./pages/StatisticsPage'))
 const SportPage = lazy(() => import('./pages/SportPage'))
 const SchoolPage = lazy(() => import('./pages/SchoolPage'))
@@ -364,7 +366,7 @@ function ProfileApp({ owner }: { owner: string }) {
               onNavigate={navigate}
             />
           )}
-          {page === 'habits' && (
+          <Suspense fallback={<p role="status">Bereich wird geladen …</p>}>{page === 'habits' && (
             <HabitsPage
               habits={habits}
               onSave={saveHabit}
@@ -389,7 +391,7 @@ function ProfileApp({ owner }: { owner: string }) {
               onNavigate={navigate}
             />
           )}
-          {page === 'sport' && (
+          </Suspense>{page === 'sport' && (
             <Suspense
               fallback={
                 <div className="page">

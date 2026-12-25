@@ -288,7 +288,7 @@ export function NotesPage() {
       <div className="note-tools">
         <input
           type="search"
-          placeholder="Notizen durchsuchen"
+          aria-label="Notizen durchsuchen" placeholder="Notizen durchsuchen"
           value={query}
           onChange={(e) => search(e.target.value)}
         />

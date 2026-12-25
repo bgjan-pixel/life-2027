@@ -556,7 +556,9 @@ function relationshipIssues(data: AppData): string[] {
 }
 
 export function parseAppData(input: unknown): AppData {
-  const data = appDataSchema.parse(input)
+  return checkRelationships(appDataSchema.parse(input))
+}
+function checkRelationships(data:AppData):AppData{
   const issues = relationshipIssues(data)
   if (issues.length > 0) {
     throw new DataValidationError(issues.join('; '))
@@ -584,7 +586,7 @@ export function parseStorageEnvelope(input: unknown): StorageEnvelope {
   const envelope = storageEnvelopeSchema.parse(input)
   return {
     ...envelope,
-    data: parseAppData(envelope.data),
+    data: checkRelationships(envelope.data),
   }
 }
 

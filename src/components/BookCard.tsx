@@ -30,7 +30,7 @@ export function BookCard({
     <article className={`book-card ${layout}`}>
       <div className="book-cover">
         {book.coverUrl ? (
-          <img
+          <img loading="lazy" decoding="async"
             referrerPolicy="no-referrer"
             src={book.coverUrl}
             alt={`Cover von ${book.title}`}

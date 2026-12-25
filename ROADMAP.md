@@ -370,7 +370,7 @@ Der erweiterte Jahresziel-Tracker bleibt ausdrücklich zurückgestellt.
 8. Erinnerungen, Benachrichtigungszentrale und aufgabenbezogener Fokus.
 9. Geräte-, Bedienungs-, Statistik- und Performanceabnahme über alle Module.
 
-Abschnitte 8 und 9 bleiben offen. Die technischen Freigabeschritte 7.3.5–7.5 bleiben erforderlich. Individuell definierte Tracker sind eine spätere eigenständige Erweiterung.
+Abschnitte 8 und 9 sind lokal integriert. Die technischen Freigabeschritte 7.3.5–7.5 bleiben erforderlich. Individuell definierte Tracker sind eine spätere eigenständige Erweiterung.
 
 ## Abschnitt 5
 
@@ -382,8 +382,12 @@ Abschnitt 6 lokal umgesetzt. Die Anschlussarbeit am Papierkorb ist in Abschnitt 
 
 ## Abschnitt 7
 
-Lokale Abschnitte 5, 6 und 7 sind integriert. Der nächste fachliche Schritt in Abschnitt 8 ist ein lokales, profilbezogenes Erinnerungsmodell mit stabilen Verweisen auf Aufgaben- und Kalendertermine. Zuerst das Ausblenden deaktivierter Bereiche und gelöschter Vorkommen mit synthetischen Daten prüfen. Vor Cloud-Synchronisierung und Veröffentlichung bleiben globale IDs, Kontotrennung und die ausstehende Geräteabnahme erforderlich.
+Lokale Abschnitte 5, 6 und 7 sind integriert.
 
 ## Abschnitt 8
 
-Lokale Erinnerungen und ein gemeinsamer Fokusmodus sind integriert. Der nächste Schritt ist die übergreifende Abnahme in Abschnitt 9. Native Zustellung, Live-Migrationen und Cloud-Synchronisierung bleiben ausstehend.
+Lokale Erinnerungen und ein gemeinsamer Fokusmodus sind integriert. Native Zustellung, Live-Migrationen und Cloud-Synchronisierung bleiben ausstehend.
+
+## Abschnitt 9
+
+Die lokale Prüfung umfasst Listen, Kalender, Statistiken, Formulare und Datenbeziehungen. Als Nächstes in 7.3.5 die ID-Erzeugung aller Module inventarisieren und eine kollisionsfreie Zuordnung alter IDs samt abhängigen Verweisen zunächst an synthetischen Exporten testen. Danach in 7.4 die Kontotrennung für ältere lokale Tracker absichern. Vor Veröffentlichung stehen reale Geräte, Screenreader, Hintergrundverhalten und die separat freizugebende Datenbankprüfung aus.

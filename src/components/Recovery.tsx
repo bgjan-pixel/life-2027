@@ -68,7 +68,7 @@ export function Trash() {
       <div className="note-tools">
         <input
           type="search"
-          placeholder="Papierkorb durchsuchen"
+          aria-label="Papierkorb durchsuchen" placeholder="Papierkorb durchsuchen"
           value={query}
           onChange={(e) => {
             search(e.target.value)

@@ -89,7 +89,7 @@ export function StatisticsPage({
     setCustomEnd(dates[dates.length - 1])
     setPeriod('custom')
   }
-  const range = getPeriodRange(
+  const range = useMemo(()=>getPeriodRange(
     period,
     reference,
     customStart && customEnd && customStart <= customEnd
@@ -98,7 +98,7 @@ export function StatisticsPage({
     customStart && customEnd && customStart <= customEnd
       ? customEnd
       : toDateKey(now),
-  )
+  ),[period,reference,customStart,customEnd,now])
   const habitStats = useMemo(
     () => habitStatistics(habits, range, now),
     [habits, range, now],
@@ -134,7 +134,7 @@ export function StatisticsPage({
     (day) => day.date === selectedDay,
   )
 
-  const previousRange = getPeriodRange(
+  const previousRange = useMemo(()=>getPeriodRange(
     period,
     shiftPeriod(period, reference, -1),
     customStart && customEnd && customStart <= customEnd
@@ -143,9 +143,9 @@ export function StatisticsPage({
     customStart && customEnd && customStart <= customEnd
       ? customEnd
       : toDateKey(now),
-  )
-  const previousHabits = habitStatistics(habits, previousRange, now)
-  const previousTasks = taskStatistics(tasks, taskCategories, previousRange)
+  ),[period,reference,customStart,customEnd,now])
+  const previousHabits = useMemo(()=>habitStatistics(habits, previousRange, now),[habits,previousRange,now])
+  const previousTasks = useMemo(()=>taskStatistics(tasks, taskCategories, previousRange),[tasks,taskCategories,previousRange])
   const previousSport = sportStatistics(
     sportActivities,
     sportCategories,
@@ -315,7 +315,7 @@ export function StatisticsPage({
                 <h2>Erfüllung und Aktivitäts-Heatmap</h2>
               </div>
               <select
-                value={selectedHabitId}
+                aria-label="Habit für Heatmap" value={selectedHabitId}
                 onChange={(event) => setSelectedHabitId(event.target.value)}
               >
                 <option value="">Alle Habits</option>

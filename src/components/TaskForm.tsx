@@ -1,3 +1,4 @@
+import {ModalLayer} from '../components/ModalLayer'
 import { useReminder } from './Reminder'
 import { CategoryPicker } from './CategoryPicker'
 import { useState } from 'react'
@@ -91,12 +92,10 @@ export function TaskForm({
   }
 
   return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+    <ModalLayer title="Aufgabe" close={onClose}>
       <section
         className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="task-form-title"
+                        aria-labelledby="task-form-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="modal-heading">
@@ -108,7 +107,7 @@ export function TaskForm({
               {task ? task.title : 'Aufgabe hinzufügen'}
             </h2>
           </div>
-          <button type="button" className="icon-button" onClick={onClose}>
+          <button type="button" className="icon-button" aria-label="Schließen" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
@@ -241,6 +240,6 @@ export function TaskForm({
           </div>
         </form>
       </section>
-    </div>
+    </ModalLayer>
   )
 }

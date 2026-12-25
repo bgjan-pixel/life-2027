@@ -603,3 +603,30 @@ Browserhinweise und Ton sind optional. Die [Notification API](https://developer.
 Fokus ist über Kopfzeile, Aufgaben, Hausaufgaben, Lernzeit, Widget oder konfigurierbares Plus erreichbar. Die vier Modi teilen sich timerState. Eine alte lokale Schulstoppuhr bleibt im Gastbestand bis zur bewussten Bedienung. Neue Sitzungen sind profilbezogen. Beenden friert die Zeit ein. Erst Sitzung speichern übernimmt Sekunden, automatische Pausenzeit, optionale Notiz und gegebenenfalls Aufgabenabschluss. Nur mit Fachzuordnung entstehen gerundete Lernminuten. Manuell angehaltene Zeit wird ausgeklammert.
 
 Schema 8 liest alte Sicherungen, sichert vor Migration und ergänzt optionale Profilfelder. SQL 008 bereitet reminder_rules und focus_sessions mit erzwungener RLS sowie notification_settings vor. Nur PGlite wurde verwendet. Lokaler Prüfstand mit 120 Tests und zusätzlichem Edge-Ablauf alerts.mjs für Verschieben, Neuladen und Fokus mit deaktivierter Schule.
+
+## Abschnitt 9
+
+Die App zeigt lange Aufgaben- und Bücherlisten in Schritten von 40 Einträgen und Suchtreffer in Gruppen von 25 an. Buchcover laden bei Bedarf. Kalender und Statistik verwenden bereits berechnete Ergebnisse erneut. Lange Aufgabenserien überspringen frühere Zeiträume. Formulare und das mobile Menü nutzen native Dialoge mit Tastatursteuerung und Fokusrückgabe. Für niedrige Fenster, sichere Bildschirmränder und reduzierte Bewegung gelten gemeinsame Darstellungsregeln.
+
+Beim Entfernen einer Note wird die Verknüpfung zur Prüfung gelöst. Verwendete Fächer sind vor endgültigem Löschen geschützt. Änderungen am Habit-Startdatum erhalten den Häufigkeitsverlauf. Für mehrere Änderungen am selben Tag gilt die letzte.
+
+### Messung im Produktionsbuild
+
+node .local-checks/performance.mjs misst in Edge bei 1280 × 850 Pixeln den Median von drei Durchläufen bis zum Zielelement plus zwei Animationsframes. Vergleich mit 85845fd auf demselben System. Nach dem leeren Start folgen 1.200 synthetische Aufgaben und 450 Bücher mit blockierten Coveranfragen, insgesamt 419.996 JSON-Zeichen. Die Suche beginnt mit der Eingabe. Die Werte für den JavaScript-Heap sind Momentaufnahmen und hängen von der Speicherbereinigung ab.
+
+| Ansicht | Millisekunden vorher → nachher | DOM-Elemente | Heap in MiB |
+|---|---:|---:|---:|
+| Start | 34 → 19 | 272 → 272 | 7 → 7 |
+| Aufgaben | 1034 → 908 | 30591 → 1594 | 50 → 25 |
+| Lesen | 1095 → 900 | 14714 → 1597 | 60 → 30 |
+| Kalender | 615 → 419 | 693 → 693 | 78 → 33 |
+| Statistik | 928 → 910 | 315 → 315 | 81 → 13 |
+| Suche | 240 → 40 | 23119 → 921 | 78 → 15 |
+
+Das Einstiegsskript sank komprimiert von 154,19 auf 151,80 kB. Der geringe Zeitunterschied bei der Statistik lässt keine belastbare Aussage über eine Beschleunigung zu.
+
+### Lokale Abnahme
+
+Lint, TypeScript, Produktionsbuild, Git-Diff-Prüfung, alle 124 lokalen Tests und die isolierten SQL-Migrationen in PGlite bestanden. Die Tests umfassen unter anderem ältere Speicherstände, Export und Import, Aufgabenserien, Papierkorb und Häufigkeitsverläufe.
+
+In Edge liefen alle zehn funktionalen Skripte unter .local-checks erfolgreich. Darunter waren das Leseziel mit zwei aufeinanderfolgenden Abschlüssen und Neuladen, die Buchsuche bei Open Library, die erneute Benotung nach Löschen einer Note, Rückgängig, Erinnerungen und Fokus. quality.mjs prüfte elf Seiten in je zwei Fensterformaten für 320, 375, 390, 430, 768, 1024, 1280 und 1920 Pixel. Alle 176 Ansichten bestanden die automatischen Prüfungen auf horizontalen Überlauf und erkennbare Namen sichtbarer Bedienelemente. Tastatur und Dialoge sowie Kontraststichproben in zwölf Designkombinationen bestanden. Diese Prüfungen ersetzen weder eine vollständige WCAG-Prüfung noch Tests mit Screenreadern und realen Mobilgeräten.

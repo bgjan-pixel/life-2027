@@ -1,3 +1,4 @@
+import {ModalLayer} from '../components/ModalLayer'
 import { pageFromHash } from '../lib/auth/authCallback'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Menu, X } from 'lucide-react'
@@ -50,7 +51,7 @@ export function AppLayout({
               <button
                 key={item.id}
                 type="button"
-                className={page === item.id ? 'active' : ''}
+                aria-current={page===item.id?'page':undefined} className={page === item.id ? 'active' : ''}
                 onClick={() => navigate(item.id)}
               >
                 <Icon size={19} />
@@ -74,7 +75,7 @@ export function AppLayout({
             <button
               key={item.id}
               type="button"
-              className={page === item.id ? 'active' : ''}
+              aria-current={page===item.id?'page':undefined} className={page === item.id ? 'active' : ''}
               onClick={() => navigate(item.id)}
             >
               <Icon size={20} />
@@ -84,7 +85,7 @@ export function AppLayout({
         })}
         <button
           type="button"
-          className={moreOpen ? 'active' : ''}
+          aria-expanded={moreOpen} aria-haspopup="dialog" className={moreOpen ? 'active' : ''}
           onClick={() => setMoreOpen(true)}
         >
           <Menu size={20} />
@@ -93,10 +94,7 @@ export function AppLayout({
       </nav>
 
       {moreOpen && (
-        <div
-          className="mobile-menu-backdrop"
-          onClick={() => setMoreOpen(false)}
-        >
+        <ModalLayer title="Weitere Bereiche" mobile close={()=>setMoreOpen(false)}>
           <section
             className="mobile-menu"
             onClick={(event) => event.stopPropagation()}
@@ -105,7 +103,7 @@ export function AppLayout({
               <h2>Weitere Bereiche</h2>
               <button
                 type="button"
-                className="icon-button"
+                className="icon-button" aria-label="Menü schließen"
                 onClick={() => setMoreOpen(false)}
               >
                 <X size={20} />
@@ -127,7 +125,7 @@ export function AppLayout({
                 )
               })}
           </section>
-        </div>
+        </ModalLayer>
       )}
     </div>
   )

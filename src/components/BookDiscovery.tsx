@@ -276,7 +276,7 @@ export function Discover({
             ))}
           </div>
           <input
-            placeholder="Interesse oder Autor"
+            aria-label="Interesse oder Autor" placeholder="Interesse oder Autor"
             value={query}
             onChange={(e) => set(e.target.value)}
           />

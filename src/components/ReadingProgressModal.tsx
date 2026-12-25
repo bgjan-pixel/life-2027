@@ -1,3 +1,4 @@
+import {ModalLayer} from '../components/ModalLayer'
 import { useState } from 'react'
 import { Check, X } from 'lucide-react'
 import type { Book } from '../types/reading'
@@ -27,14 +28,14 @@ export function ReadingProgressModal({
   }
 
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
+    <ModalLayer title="Lesefortschritt" close={onClose}>
       <section className="modal" onMouseDown={(event) => event.stopPropagation()}>
         <div className="modal-heading">
           <div>
             <p className="eyebrow">Lesefortschritt</p>
             <h2>{book.title}</h2>
           </div>
-          <button type="button" className="icon-button" onClick={onClose}><X size={20} /></button>
+          <button type="button" className="icon-button" aria-label="Schließen" onClick={onClose}><X size={20} /></button>
         </div>
         <p className="reading-modal-progress">
           Seite {book.currentPage}{book.totalPages ? ` von ${book.totalPages}` : ''}
@@ -55,6 +56,6 @@ export function ReadingProgressModal({
           <button type="button" className="button primary" onClick={() => save(Number(page))}><Check size={17} /> Speichern</button>
         </div>
       </section>
-    </div>
+    </ModalLayer>
   )
 }

@@ -88,6 +88,7 @@ export function usePersonalSpace(owner: string) {
     const before = current.current
     try {
       const result = change(before)
+      if(!staged.current&&result.data===before.data&&result.space===before.space)return true
       const rule = staged.current
       staged.current = undefined
       if (rule) result.space = withRule(result.space, rule)

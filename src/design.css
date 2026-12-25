@@ -5,7 +5,7 @@
   --soft: hsl(var(--h) var(--sat) 93%);
   --line: hsl(var(--h) var(--sat) 83%);
   --muted: hsl(var(--h) var(--sat) 65%);
-  --accent: hsl(var(--h) var(--sat) 43%);
+  --accent: hsl(var(--h) var(--sat) 35%);
   --ink: hsl(var(--h) var(--sat) 30%);
 }
 :root[data-theme='Pastell-Lila'] {
@@ -21,7 +21,7 @@
   --soft: hsl(var(--h) var(--sat) 26%);
   --line: hsl(var(--h) var(--sat) 46%);
   --ink: #f8f6fb;
-  --accent: hsl(var(--h) var(--sat) 43%);
+  --accent: hsl(var(--h) var(--sat) 35%);
 }
 :root[data-mode='dark'] body {
   background: var(--paper);
@@ -373,4 +373,46 @@ body:has(.modal-backdrop, dialog[open], .mobile-menu-backdrop) .undo {
   .global-tools {
     gap: 0.3rem;
   }
+}
+
+:root{--surface:white;--hint:hsl(var(--h) var(--sat) 35%)}
+:root[data-mode=dark]{--surface:hsl(var(--h) var(--sat) 21%);--hint:hsl(var(--h) var(--sat) 84%)}
+:root .app-shell :is(.page-subtitle,.sidebar-note,.eyebrow,.empty-state,.modal label,.modal fieldset,.brand span){color:var(--hint)}
+:root .app-shell :is(.empty-state,.modal-actions){background:var(--surface)}
+:root .app-shell :is(.sidebar,.bottom-nav) button[aria-current=page]{box-shadow:inset 0 -3px var(--hint);color:var(--ink);font-weight:750}
+:root .app-shell :is(.note-tools,.modes,.preferences,.study) button[aria-pressed=true]{color:white;background:var(--accent);font-weight:700}
+:root .app-shell :is(.note-tools,.choices,.task-card-actions,.modal-actions,.pref-row) button,.icon-button{min-height:40px;min-width:40px}
+:root .app-shell :is(input,textarea,select):not([type=checkbox],[type=radio],[type=color],[type=range]){min-width:0;max-width:100%;border:1px solid var(--muted);background-color:var(--surface);color:var(--ink);border-radius:12px}
+:root .app-shell :is(input,textarea)::placeholder{opacity:1;color:var(--hint)}
+:root .app-shell :is(input[type=checkbox],input[type=radio]){width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
+:root .app-shell :focus-visible{outline:3px solid var(--hint);outline-offset:3px;scroll-margin-block:6rem}
+:root .sidebar{overflow-y:auto}
+:root .bottom-nav{bottom:calc(12px + env(safe-area-inset-bottom))}
+:root .app-shell .modal-backdrop{grid-template-columns:minmax(0,1fr);padding:max(.55rem,env(safe-area-inset-top)) max(.55rem,env(safe-area-inset-right)) max(.55rem,env(safe-area-inset-bottom)) max(.55rem,env(safe-area-inset-left))}
+:root .modal{max-height:calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-width:0;overscroll-behavior:contain}
+:root .modal :is(form,label,fieldset,.form-grid,.modal-actions),.global-tools,.task-card-content,.task-card-title-row,.note-tools{min-width:0}
+:root .app-shell :is(.card,.modal,.task-card,.book-card,.mobile-menu,.page-header){overflow-wrap:anywhere}
+:root .modal-heading{align-items:center}
+:root .modal-actions{gap:.5rem}
+:root .modal-actions button{white-space:normal}
+:root .app-shell .modal form,.app-shell form.modal{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+:root dialog::backdrop{overscroll-behavior:contain}
+body:has(dialog[open]){overflow:hidden}
+:root .app-shell .modal .reminder label{display:flex}
+:root .app-shell .reminder input[type=checkbox]{padding:0}
+:root .app-shell .modal-heading h2{line-height:1.25}
+@media(max-width:620px){
+ :root .app-shell .modal{padding:1rem}
+ :root .app-shell :is(input,textarea,select){font-size:16px}
+ .task-card-actions{max-width:100%}
+ .app-shell .bottom-nav button{min-height:48px}
+ .app-shell .quick{bottom:calc(102px + env(safe-area-inset-bottom))}
+}
+@media(max-height:500px){
+ .quick{max-height:calc(100dvh - 115px);overflow-y:auto;overscroll-behavior:contain;padding:2px;max-width:90vw}
+ .quick .quick-toggle{position:sticky;bottom:0}
+ .modal .modal-actions{position:static}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }

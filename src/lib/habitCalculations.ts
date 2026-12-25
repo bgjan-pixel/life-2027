@@ -1,3 +1,4 @@
+import {frequencyForDate} from './frequency.ts'
 import type {
   Habit,
   HabitFrequency,
@@ -16,16 +17,6 @@ import {
   toDateKey,
 } from './date'
 
-function currentFrequency(habit: Habit, date: Date): HabitFrequency {
-  const dateKey = toDateKey(date)
-  const match = [...habit.frequencyHistory]
-    .sort((a, b) => b.fromDate.localeCompare(a.fromDate))
-    .find((history) => history.fromDate <= dateKey)
-
-  return match?.frequency ?? habit.frequencyHistory[0]?.frequency ?? {
-    type: 'daily',
-  }
-}
 function periodBounds(period: HabitPeriod, referenceDate: Date) {
   if (period === 'week') {
     return { start: startOfWeek(referenceDate), end: endOfWeek(referenceDate) }
@@ -74,7 +65,7 @@ export function calculateHabitProgress(
   let expected = 0
   let cursor = new Date(periodStart)
   while (cursor <= periodEnd) {
-    expected += frequencyExpectedForDay(currentFrequency(habit, cursor), cursor)
+    expected += frequencyExpectedForDay(frequencyForDate(habit,toDateKey(cursor)), cursor)
     cursor = addDays(cursor, 1)
   }
 

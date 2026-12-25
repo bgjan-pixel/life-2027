@@ -141,7 +141,7 @@ export class LocalStorageAdapter implements AppStorage {
       const central = readCentralEnvelope(this.storage)
       if (central) {
         const { schemaVersion, data } = central.envelope
-        const originalBooks = JSON.parse(central.raw).data.reading.books
+        const originalBooks = central.raw.includes('"completionDate"') ? JSON.parse(central.raw).data.reading.books : data.reading.books
         const corrected = data.reading.books.some(
           (book, i) => book.completionDate !== originalBooks[i].completionDate,
         )

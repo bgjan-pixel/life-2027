@@ -1,3 +1,4 @@
+import {Batch} from '../components/Batch'
 import {useSpace} from '../hooks/useSpace'
 import { iconInk } from '../lib/iconInk'
 import { ManagerDialog } from '../components/ManagerDialog'
@@ -114,7 +115,7 @@ export function TasksPage({
         <div className="task-tools">
           <input
             type="search"
-            placeholder="Aufgaben durchsuchen"
+            aria-label="Aufgaben durchsuchen" placeholder="Aufgaben durchsuchen"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -270,7 +271,7 @@ export function TasksPage({
         />
       ) : (
         <section className="task-list">
-          {filteredTasks.map(({ task, occurrenceDate, completedAt }) => {
+          <Batch rows={filteredTasks} key={view+query}>{({ task, occurrenceDate, completedAt }) => {
             return (
               <TaskCard
                 key={task.id + '-' + occurrenceDate}
@@ -283,7 +284,7 @@ export function TasksPage({
                 onDelete={() => onDelete(task.id)}
               />
             )
-          })}
+          }}</Batch>
           {filteredTasks.length === 0 && (
             <div className="empty-state">Keine Aufgaben in dieser Ansicht.</div>
           )}

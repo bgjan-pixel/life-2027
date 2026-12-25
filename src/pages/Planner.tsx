@@ -1,5 +1,7 @@
+import {ModalLayer} from '../components/ModalLayer'
+import {Batch} from '../components/Batch'
 import { useReminder } from '../components/Reminder'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect,useMemo, useRef, useState } from 'react'
 import { useClock } from '../hooks/useClock'
 import { Search, ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
 import {
@@ -151,7 +153,7 @@ export function Lookup({ data, open }: Props) {
             return group.length ? (
               <section key={m.id}>
                 <h2>{m.label}</h2>
-                {group.map((item) => (
+                <Batch rows={group} key={q} step={25}>{(item) => (
                   <Row
                     key={item.kind + item.id}
                     item={item}
@@ -161,7 +163,7 @@ export function Lookup({ data, open }: Props) {
                       open(v)
                     }}
                   />
-                ))}
+                )}</Batch>
               </section>
             ) : null
           })}
@@ -185,15 +187,8 @@ export function EventForm({
   const [end, until] = useState(item?.end ?? date)
   const [all, day] = useState(!item?.time)
   const [error, warn] = useState('')
-  useEffect(() => {
-    function escape(e: KeyboardEvent) {
-      if (e.key === 'Escape') close()
-    }
-    window.addEventListener('keydown', escape)
-    return () => window.removeEventListener('keydown', escape)
-  }, [close])
   return (
-    <div className="modal-backdrop">
+    <ModalLayer title="Kalendertermin" close={close}>
       <form
         className="modal"
         onSubmit={(e) => {
@@ -358,7 +353,7 @@ export function EventForm({
           </button>
         </div>
       </form>
-    </div>
+    </ModalLayer>
   )
 }
 const journal: Journal = {
@@ -392,10 +387,8 @@ export function Planner({ data, open }: Props) {
       : single
         ? cursor
         : addDays(cursor, 13)
-  const rows = project(data, space, {
-    start: toDateKey(start),
-    end: toDateKey(end),
-  })
+  const first=toDateKey(start),last=toDateKey(end)
+ const rows=useMemo(()=>project(data,space,{start:first,end:last}),[data,space,first,last])
   const days: string[] = []
   for (let d = start; toDateKey(d) <= toDateKey(end); d = addDays(d, 1))
     days.push(toDateKey(d))
@@ -571,9 +564,9 @@ export function Planner({ data, open }: Props) {
                   <CalendarDays size={16} />
                 </button>
               </div>
-              {items.slice(0, month ? 3 : undefined).map((v) => (
+              <Batch rows={month?items.slice(0,3):items}>{(v) => (
                 <Row key={v.kind + v.id} item={v} open={open} />
-              ))}
+              )}</Batch>
               {month && items.length > 3 && (
                 <button
                   onClick={() => {

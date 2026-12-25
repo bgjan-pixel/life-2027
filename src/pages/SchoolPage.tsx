@@ -1,3 +1,4 @@
+import {ModalLayer} from '../components/ModalLayer'
 import {useReminder} from '../components/Reminder'
 import {schoolWeek} from '../lib/planner'
 import {useSpace} from '../hooks/useSpace'
@@ -547,14 +548,11 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        setData((current) => ({
-                          ...current,
-                          subjects: current.subjects.filter(
-                            (item) => item.id !== subject.id,
-                          ),
-                        }))
-                      }
+                      onClick={()=>{
+ const linked=[...data.grades,...data.exams,...data.learningSessions,...data.timetable,...tasks].some(row=>row.subjectId===subject.id)||data.timer?.subjectId===subject.id||profile.focus?.subjectId===subject.id||profile.sessions?.some(v=>v.subjectId===subject.id)
+ if(linked){window.alert('Mit diesem Fach sind noch Daten verknüpft. Du kannst es archivieren.');return}
+ if(window.confirm('Fach endgültig löschen?'))setData(current=>({...current,subjects:current.subjects.filter(v=>v.id!==subject.id)}))
+ }}
                     >
                       Löschen
                     </button>
@@ -653,14 +651,10 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
                     </small>
                     <button
                       type="button"
-                      onClick={() =>
-                        setData((current) => ({
-                          ...current,
-                          grades: current.grades.filter(
-                            (item) => item.id !== grade.id,
-                          ),
-                        }))
-                      }
+                      aria-label="Note löschen"
+ onClick={()=>{
+ if(window.confirm('Note endgültig löschen? Die zugehörige Prüfung bleibt erhalten.'))setData(current=>({...current,grades:current.grades.filter(v=>v.id!==grade.id),exams:current.exams.map(e=>e.linkedGradeId===grade.id?{...e,linkedGradeId:undefined}:e)}))
+ }}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -732,7 +726,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
                   <button
                     type="button"
                     onClick={() => openForm('grade', exam.id)}
-                    title="Zugehörige Note eintragen"
+                    disabled={!!exam.linkedGradeId} title={exam.linkedGradeId?'Note bereits eingetragen':'Zugehörige Note eintragen'}
                   >
                     <GraduationCap size={18} />
                   </button>
@@ -1114,7 +1108,10 @@ function SchoolForm({continueAfterSubject,
     } else if (mode === 'grade') {
       const selected = data.subjects.find((item) => item.id === subjectId)
       const numeric = Number(value)
-      if (!selected || !validateGrade(numeric, selected.gradingSystem)) return
+      if (!selected || !validateGrade(numeric, selected.gradingSystem)) {
+ window.alert(selected?.gradingSystem==='points'?'Bitte eine Punktzahl von 0 bis 15 eintragen.':'Bitte eine Note von 1 bis 6 eintragen.')
+ return
+ }
       onSaveGrade({
         id: crypto.randomUUID(),
         subjectId,
@@ -1195,12 +1192,10 @@ function SchoolForm({continueAfterSubject,
   }
 
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
+    <ModalLayer title="Schule" close={onClose}>
       <section
         className="modal"
-        role="dialog"
-        aria-modal="true"
-        onMouseDown={(event) => event.stopPropagation()}
+                        onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="modal-heading">
           <h2>
@@ -1752,7 +1747,7 @@ function SchoolForm({continueAfterSubject,
           </div>
         </form>
       </section>
-    </div>
+    </ModalLayer>
   )
 }
 

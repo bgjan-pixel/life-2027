@@ -1,3 +1,4 @@
+import {frequencyForDate} from './frequency.ts'
 import type { Area, Space } from './personal.ts'
 import type { AppData } from './storage/schema.ts'
 import { addDays, fromDateKey, startOfWeek, toDateKey } from './date.ts'
@@ -204,9 +205,7 @@ export function project(
           })
     for (const h of d.habits) {
       if (h.isArchived || h.startDate > date) continue
-      const f = h.frequencyHistory
-        .filter((v) => v.fromDate <= date)
-        .sort((a, b) => b.fromDate.localeCompare(a.fromDate))[0]?.frequency
+      const f=frequencyForDate(h,date)
       const done = h.entries.includes(date)
       if (
         done ||

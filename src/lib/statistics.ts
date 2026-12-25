@@ -1,4 +1,5 @@
-import type { Habit, HabitFrequency } from '../types/habit'
+import {frequencyForDate} from './frequency.ts'
+import type { Habit } from '../types/habit'
 import type { Task, TaskCategory } from '../types/task'
 import type { SportActivity, SportCategory } from '../types/sport'
 import type { SchoolData } from '../types/school'
@@ -77,15 +78,6 @@ export function shiftPeriod(
     result.setMonth(result.getMonth() + offset * 3, 1)
   else if (period === 'year') result.setFullYear(result.getFullYear() + offset)
   return result
-}
-
-function frequencyForDate(habit: Habit, date: string): HabitFrequency {
-  return (
-    [...habit.frequencyHistory]
-      .sort((a, b) => b.fromDate.localeCompare(a.fromDate))
-      .find((item) => item.fromDate <= date)?.frequency ??
-    habit.frequencyHistory[0]?.frequency ?? { type: 'daily' }
-  )
 }
 
 function expectedForDate(habit: Habit, date: string): number {

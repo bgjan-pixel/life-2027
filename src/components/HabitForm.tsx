@@ -1,3 +1,5 @@
+import {editFrequency} from '../lib/frequency'
+import {ModalLayer} from '../components/ModalLayer'
 import { useReminder } from './Reminder'
 import { useState } from 'react'
 import { X } from 'lucide-react'
@@ -60,26 +62,7 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
             }
 
     const now = new Date().toISOString()
-    const previousFrequency = frequencyFromHabit(habit)
-    const frequencyChanged =
-      JSON.stringify(previousFrequency) !== JSON.stringify(frequency)
-    const startDateChanged = habit?.startDate !== startDate
-    const frequencyHistory = startDateChanged
-      ? [{ fromDate: startDate, frequency }]
-      : [...(habit?.frequencyHistory ?? [{ fromDate: startDate, frequency }])]
-
-    if (
-      habit &&
-      frequencyChanged &&
-      !startDateChanged &&
-      frequencyHistory.length > 0
-    ) {
-      frequencyHistory.push({
-        fromDate: toDateKey(new Date()),
-        frequency,
-      })
-    }
-
+    const frequencyHistory=editFrequency(habit,startDate,frequency,toDateKey(new Date()))
     reminder.save(() =>
       onSave({
         id: reminder.id,
@@ -99,12 +82,10 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
   }
 
   return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+    <ModalLayer title="Habit" close={onClose}>
       <section
         className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="habit-form-title"
+                        aria-labelledby="habit-form-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="modal-heading">
@@ -116,7 +97,7 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
               {habit ? habit.name : 'Habit hinzufügen'}
             </h2>
           </div>
-          <button type="button" className="icon-button" onClick={onClose}>
+          <button type="button" className="icon-button" aria-label="Schließen" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
@@ -234,6 +215,6 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
           </div>
         </form>
       </section>
-    </div>
+    </ModalLayer>
   )
 }

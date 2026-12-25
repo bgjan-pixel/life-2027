@@ -1,3 +1,4 @@
+import {frequencyForDate} from './frequency.ts'
 import {
   initialPrefs,
   type Rule,
@@ -41,6 +42,11 @@ export function withRule(s: Space, r: Rule): Space {
 export function schedule(data: Source, s: Space, now: number) {
   const p = s.alerts ?? initialPrefs
   const result = new Map<string, Alert>()
+ const index=<T extends {id:string}>(values:T[])=>new Map(values.map(v=>[v.id,v]))
+ const tasks=index(s.rules?.length?data.tasks:[])
+ const events=index(s.rules?.length?s.events??[]:[])
+ const habits=index(s.rules?.length?data.habits:[])
+ const exams=index(s.rules?.length?data.school.exams:[])
   const limit = toDateKey(addDays(new Date(now), 38))
   for (const r of s.rules ?? []) {
     if (p.blocked.includes(r.kind)) continue
@@ -75,7 +81,7 @@ export function schedule(data: Source, s: Space, now: number) {
       }
     }
     if (r.kind === 'task') {
-      const t = data.tasks.find((v) => v.id === r.id)
+      const t = tasks.get(r.id)
       if (!t) continue
       const entry: Entry = {
         kind: r.kind,
@@ -105,7 +111,7 @@ export function schedule(data: Source, s: Space, now: number) {
         emit(entry, target, completed.has(target), true)
       }
     } else if (r.kind === 'exam') {
-      const e = data.school.exams.find((v) => v.id === r.id)
+      const e = exams.get(r.id)
       if (!e || e.linkedGradeId) continue
       const entry: Entry = {
         kind: r.kind,
@@ -117,7 +123,7 @@ export function schedule(data: Source, s: Space, now: number) {
       emit(entry, e.date, false)
       if (r.custom) emit(entry, e.date, false, true)
     } else if (r.kind === 'event') {
-      const e = s.events?.find((v) => v.id === r.id)
+      const e = events.get(r.id)
       if (!e || e.deletedAt) continue
       const entry: Entry = {
         kind: r.kind,
@@ -136,7 +142,7 @@ export function schedule(data: Source, s: Space, now: number) {
         emit(entry, date, false)
       if (r.custom) emit(entry, e.date, false, true)
     } else {
-      const h = data.habits.find((v) => v.id === r.id)
+      const h = habits.get(r.id)
       if (!h || h.isArchived) continue
       const entry: Entry = {
         area: 'habits',
@@ -144,9 +150,6 @@ export function schedule(data: Source, s: Space, now: number) {
         id: r.id,
         title: h.name,
       }
-      const history = [...h.frequencyHistory].sort((a, b) =>
-        b.fromDate.localeCompare(a.fromDate),
-      )
       const completed = new Set(h.entries)
       for (
         let d = fromDateKey(start > h.startDate ? start : h.startDate);
@@ -154,7 +157,7 @@ export function schedule(data: Source, s: Space, now: number) {
         d = addDays(d, 1)
       ) {
         const date = toDateKey(d),
-          f = history.find((v) => v.fromDate <= date)?.frequency
+          f = frequencyForDate(h,date)
         if (
           f?.type === 'daily' ||
           (f?.type === 'weekdays' && f.weekdays?.includes(d.getDay()))

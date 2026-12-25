@@ -1,3 +1,5 @@
+import {editFrequency,frequencyForDate} from '../src/lib/frequency.ts'
+import {getScheduledDates} from '../src/lib/taskRecurrence.ts'
 import {schedule,mark,pending,quiet,before} from '../src/lib/alerts.ts'
 import {initialPrefs,type Rule,type Focus} from '../src/lib/personal.ts'
 import {completeFocus,pauseFocus} from '../src/lib/focusTimer.ts'
@@ -837,4 +839,47 @@ test('Zwei Tabs gleichen Zustellstatus ab und können keinen veralteten Stand ü
  assert.throws(()=>b.commitProfile('guest',{...data,spaces:{guest:space}}))
  const latest=b.refreshNotices('guest')!
  assert.equal(pending(schedule(data,latest,moment),moment).length,0)
+})
+
+test('Alte Serien springen zum sichtbaren Zeitraum und behalten Monatsende und Intervall',()=>{
+ assert.deepEqual(getScheduledDates({dueDate:'2000-01-31',recurrence:{type:'monthly'}},'2028-02-01','2028-03-31'),['2028-02-29','2028-03-31'])
+ assert.deepEqual(getScheduledDates({dueDate:'2000-02-29',recurrence:{type:'yearly'}},'2027-01-01','2028-12-31'),['2027-02-28','2028-02-29'])
+ assert.deepEqual(getScheduledDates({dueDate:'2027-03-21',recurrence:{type:'custom',unit:'days',interval:7}},'2027-03-27','2027-04-04'),['2027-03-28','2027-04-04'])
+})
+test('Alle lokalen Versionen 2 bis 8 erhalten Aufgaben, Habit-Historie, Noten und Lesefortschritt',()=>{
+ for(let schemaVersion=2;schemaVersion<=CURRENT_SCHEMA_VERSION;schemaVersion++){
+ const disk=new MemoryStorage(),data=syntheticData()
+ const raw=JSON.stringify({schemaVersion,updatedAt:removedAt,data})
+ disk.setItem(CURRENT_STORAGE_KEY,raw)
+ const adapter=createLocalStorageAdapter(disk)
+ const loaded=adapter.loadData()!
+ assert.deepEqual(loaded.tasks,data.tasks)
+ assert.deepEqual(loaded.habits,data.habits)
+ assert.deepEqual(loaded.school.grades,data.school.grades)
+ assert.deepEqual(loaded.reading,data.reading)
+ if(schemaVersion<CURRENT_SCHEMA_VERSION)assert.ok([...disk.values.values()].includes(raw))
+ }
+})
+test('Große Bibliothek und Aufgabenliste überstehen Export, Import und Papierkorb',()=>{
+ const data=syntheticData(),disk=new MemoryStorage(),repo=createLocalStorageAdapter(disk)
+ data.tasks=Array.from({length:1200},(_,i)=>({...data.tasks[0],id:'t'+i}))
+ data.reading.books=Array.from({length:450},(_,i)=>({...data.reading.books[0],id:'b'+i}))
+ const after={...data,tasks:data.tasks.slice(1)}
+ const space=capture(data,after,defaults(),removedAt)
+ repo.saveData({...after,spaces:{guest:space}})
+ const backup=repo.exportData()
+ repo.resetData()
+ repo.importData(backup)
+ const loaded=repo.loadData()!
+ assert.equal(loaded.reading.books.length,450)
+ assert.equal(loaded.tasks.length,1199)
+ assert.equal(recover({data:loaded,space:loaded.spaces!.guest},['task:t0'],false,removedAt).data.tasks.length,1200)
+})
+
+test('Geändertes Startdatum bewahrt die Historie, neueste Frequenz desselben Tages gilt überall',()=>{
+ const h=syntheticData().habits[0],original=structuredClone(h.frequencyHistory)
+ h.frequencyHistory=editFrequency(h,'2026-12-01',{type:'weekdays',weekdays:[2]},'2027-01-10')
+ assert.deepEqual(h.frequencyHistory.slice(0,2),original)
+ assert.equal(frequencyForDate(h,'2027-01-09').type,'daily')
+ assert.equal(frequencyForDate(h,'2027-01-10').type,'weekdays')
 })
