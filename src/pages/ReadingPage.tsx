@@ -1,3 +1,4 @@
+import {useSpace} from '../hooks/useSpace'
 import { ManagerDialog } from '../components/ManagerDialog'
 import { Discover } from '../components/BookDiscovery'
 import { known } from '../lib/books'
@@ -45,6 +46,8 @@ interface ReadingPageProps {
   setGoalYear: (year: number) => void
   data: ReadingData
   setData: React.Dispatch<React.SetStateAction<ReadingData>>
+  quick?:'book'
+  finish?:()=>void
   onNavigate: (page: 'statistics') => void
 }
 
@@ -65,8 +68,9 @@ export function ReadingPage({
   setGoalYear,
   data,
   setData,
-  onNavigate,
+  quick,finish,onNavigate,
 }: ReadingPageProps) {
+ const statsEnabled=!useSpace().space.hidden.includes('statistics')
   const [view, setView] = useState<ReadingView>('overview')
   const [layout, setLayout] = useState<'grid' | 'list'>('grid')
   const [formOpen, setFormOpen] = useState(false)
@@ -166,6 +170,7 @@ export function ReadingPage({
         ? current.books.map((item) => (item.id === book.id ? book : item))
         : [...current.books, book],
     }))
+    finish?.()
     setFormOpen(false)
     setEditing(undefined)
   }
@@ -230,6 +235,15 @@ export function ReadingPage({
     ),
   ]
 
+const entryForm=<BookForm
+          options={[...presets, ...(data.customGenres ?? []), ...genres].filter(
+            (g) => !data.hiddenGenres?.includes(g),
+          )}
+          book={editing}
+          onSave={saveBook}
+          onClose={()=>{finish?.();setFormOpen(false)}}
+        />
+ if(quick)return entryForm
   return (
     <div className="page reading-page">
       <header className="page-header">
@@ -250,13 +264,13 @@ export function ReadingPage({
         >
           <Plus size={18} /> Buch hinzufügen
         </button>
-        <button
+        {statsEnabled&&(<button
           type="button"
           className="button secondary"
           onClick={() => onNavigate('statistics')}
         >
           <BarChart3 size={18} /> Statistiken
-        </button>
+        </button>)}
       </header>
       <Discover data={data} save={setData} add={saveBook} />
       <div className="reading-tabs">
@@ -564,14 +578,7 @@ export function ReadingPage({
       )}
 
       {formOpen && (
-        <BookForm
-          options={[...presets, ...(data.customGenres ?? []), ...genres].filter(
-            (g) => !data.hiddenGenres?.includes(g),
-          )}
-          book={editing}
-          onSave={saveBook}
-          onClose={() => setFormOpen(false)}
-        />
+        entryForm
       )}
       {progressBook && (
         <ReadingProgressModal

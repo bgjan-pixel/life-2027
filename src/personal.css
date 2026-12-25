@@ -1,0 +1,206 @@
+.preferences details {
+  padding: 1rem 0;
+  border-top: 1px solid #aa96c155;
+}
+.preferences summary,
+.note-editor summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.pref-row,
+.note-tools,
+.note-line {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.pref-row {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #aa96c144;
+}
+.pref-row label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1;
+}
+.pref-row small {
+  flex-basis: 100%;
+}
+.app-shell :is(.pref-row, .note-line) input[type='checkbox'] {
+  width: 19px;
+  height: 19px;
+  accent-color: #78668e;
+}
+:is(.pref-row, .note-tools, .note-line, .note-editor) button {
+  padding: 0.45rem;
+  min-height: 36px;
+  border-radius: 12px;
+}
+:is(.pref-row, .note-tools) button[aria-pressed='true'] {
+  background: #78668e;
+  color: white;
+}
+.quick {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: end;
+  gap: 0.55rem;
+  z-index: 32;
+}
+.quick button {
+  background: white;
+  color: #51435f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border-radius: 30px;
+  box-shadow: 0 4px 20px #51435f30;
+  animation: appear 0.16s ease-out;
+}
+.quick .quick-toggle {
+  width: 54px;
+  height: 54px;
+  background: #78668e;
+  color: white;
+  padding: 0;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick button {
+    animation: none;
+  }
+}
+body:has(
+    .mobile-menu-backdrop,
+    .modal-backdrop,
+    dialog[open],
+    input:focus,
+    textarea:focus,
+    [contenteditable]:focus
+  )
+  .quick {
+  display: none;
+}
+.quick-dialog {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+.quick-dialog::backdrop {
+  background: transparent;
+}
+.app-shell .note-editor {
+  width: min(94vw, 540px);
+  margin: auto;
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 1.2rem;
+  color: inherit;
+}
+.note-editor[open],
+section.note-editor,
+.note-content {
+  display: grid;
+  gap: 0.8rem;
+}
+.note-editor::backdrop {
+  background: #33254270;
+}
+.note-line {
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.note-line input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 0;
+}
+.note-editor .note-tools:first-child {
+  justify-content: space-between;
+}
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 265px), 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.app-shell .notes article.card {
+  padding: 1rem;
+  color: #51435f;
+  overflow-wrap: anywhere;
+}
+.note-content {
+  text-align: left;
+  width: 100%;
+  white-space: pre-wrap;
+  padding-bottom: 0.8rem;
+}
+.notes .note-tools {
+  font-size: 0.85rem;
+  gap: 0.25rem;
+}
+.notes .note-content:disabled {
+  opacity: 1;
+}
+.note-tools :is(input, select),
+.note-editor :is(input, textarea) {
+  max-width: 100%;
+  border: 1px solid #aa96c1;
+  border-radius: 12px;
+  padding: 0.65rem;
+  background: white;
+  color: #51435f;
+}
+.app-shell main {
+  padding-bottom: calc(165px + env(safe-area-inset-bottom));
+}
+@media (max-width: 1024px) {
+  .quick {
+    bottom: calc(98px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav button {
+    min-width: 0;
+  }
+  .bottom-nav span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mobile-menu {
+    max-height: 85dvh;
+    overflow: auto;
+  }
+}
+
+.app-shell .notes article.card small {
+  color: #51435f;
+}
+@media (prefers-color-scheme: dark) {
+  .app-shell .notes article.card {
+    background: #342d40 !important;
+    border-left: 6px solid var(--note-color);
+    color: #f8f6fb;
+  }
+  .app-shell .notes article.card small {
+    color: #e5daef;
+  }
+  .app-shell .note-editor {
+    color: #f8f6fb;
+  }
+}

@@ -1,3 +1,4 @@
+import {useSpace} from '../hooks/useSpace'
 import { iconInk } from '../lib/iconInk'
 import { ManagerDialog } from '../components/ManagerDialog'
 import { CategoryPicker } from '../components/CategoryPicker'
@@ -49,6 +50,7 @@ export function TasksPage({
   onCreateCategory,
   onNavigate,
 }: TasksPageProps) {
+ const statsEnabled=!useSpace().space.hidden.includes('statistics')
   const [view, setView] = useState<TaskView>('today')
   const [categoryQuery, searchCategories] = useState('')
   const [filters, setFilters] = useState<TaskFilters>({})
@@ -87,13 +89,13 @@ export function TasksPage({
           <Plus size={18} />
           Aufgabe erstellen
         </button>
-        <button
+        {statsEnabled&&(<button
           type="button"
           className="button secondary"
           onClick={() => onNavigate('statistics')}
         >
           <BarChart3 size={18} /> Statistiken
-        </button>
+        </button>)}
       </header>
       <div className="task-view-tabs" aria-label="Aufgabenansichten">
         {views.map((item) => (

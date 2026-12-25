@@ -1,56 +1,10 @@
 import { pageFromHash } from '../lib/auth/authCallback'
 import { useEffect, useState, type ReactNode } from 'react'
-import {
-  BarChart3,
-  BookOpen,
-  CalendarCheck2,
-  Dumbbell,
-  GraduationCap,
-  LayoutDashboard,
-  Menu,
-  Settings,
-  Sparkles,
-  Target,
-  X,
-} from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { StorageErrorNotice } from './StorageErrorNotice'
-import {
-  authPages,
-  type AuthPageName,
-} from '../lib/auth/pages'
-
-export type AppPage =
-  | 'dashboard'
-  | 'school'
-  | 'sport'
-  | 'habits'
-  | 'goals'
-  | 'reading'
-  | 'tasks'
-  | 'statistics'
-  | 'settings'
-  | AuthPageName
-
-const navigationItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'school', label: 'Schule', icon: GraduationCap },
-  { id: 'sport', label: 'Sport', icon: Dumbbell },
-  { id: 'habits', label: 'Habits', icon: Sparkles },
-  { id: 'goals', label: 'Persönliche Ziele', icon: Target },
-  { id: 'reading', label: 'Lesen', icon: BookOpen },
-  { id: 'tasks', label: 'Aufgaben', icon: CalendarCheck2 },
-  { id: 'statistics', label: 'Statistiken', icon: BarChart3 },
-  { id: 'settings', label: 'Einstellungen', icon: Settings },
-] as const
-
-function readPage(): AppPage {
-  const hash = pageFromHash(window.location.hash)
-  return navigationItems.some((item) => item.id === hash) ||
-    authPages.includes(hash as AuthPageName)
-    ? (hash as AppPage)
-    : 'dashboard'
-}
-
+import { navigation, resolvePage, type AppPage } from '../lib/modules'
+import { useSpace } from '../hooks/useSpace'
+export type { AppPage }
 export function AppLayout({
   children,
   page,
@@ -60,13 +14,16 @@ export function AppLayout({
   page: AppPage
   onNavigate: (page: AppPage) => void
 }) {
+  const { space } = useSpace()
+  const navigationItems = navigation(space)
   const [moreOpen, setMoreOpen] = useState(false)
 
   useEffect(() => {
-    const handleHash = () => onNavigate(readPage())
+    const handleHash = () =>
+      onNavigate(resolvePage(pageFromHash(window.location.hash), space))
     window.addEventListener('hashchange', handleHash)
     return () => window.removeEventListener('hashchange', handleHash)
-  }, [onNavigate])
+  }, [onNavigate, space])
 
   function navigate(nextPage: AppPage) {
     window.location.hash = `/${nextPage}`
@@ -74,9 +31,7 @@ export function AppLayout({
     setMoreOpen(false)
   }
 
-  const mobileItems = navigationItems.filter((item) =>
-    ['dashboard', 'habits', 'tasks'].includes(item.id),
-  )
+  const mobileItems = navigationItems.slice(0, 3)
 
   return (
     <div className="app-shell">
@@ -138,7 +93,10 @@ export function AppLayout({
       </nav>
 
       {moreOpen && (
-        <div className="mobile-menu-backdrop" onClick={() => setMoreOpen(false)}>
+        <div
+          className="mobile-menu-backdrop"
+          onClick={() => setMoreOpen(false)}
+        >
           <section
             className="mobile-menu"
             onClick={(event) => event.stopPropagation()}

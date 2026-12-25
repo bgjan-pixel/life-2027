@@ -1,15 +1,10 @@
+import { registered } from '../lib/modules'
+import { useSpace } from '../hooks/useSpace'
 import { iconInk } from '../lib/iconInk'
 import { useClock } from '../hooks/useClock'
 import { schoolOverview } from '../lib/schoolOverview'
 import { lazy, Suspense, useState } from 'react'
-import {
-  CalendarCheck2,
-  GraduationCap,
-  Target,
-  BookOpen,
-  ChevronRight,
-  Plus,
-} from 'lucide-react'
+import { CalendarCheck2, GraduationCap, ChevronRight } from 'lucide-react'
 import type { AppPage } from '../components/AppLayout'
 import { HabitIcon } from '../components/HabitIcon'
 import {
@@ -24,8 +19,6 @@ import {
 } from '../lib/taskRecurrence'
 import type { Habit, HabitPeriod } from '../types/habit'
 import type { Task, TaskCategory } from '../types/task'
-import { TaskForm } from '../components/TaskForm'
-import { SportForm } from '../components/SportForm'
 import { calculateSportStats, getPeriodRange } from '../lib/sportStats'
 import type { SportActivity, SportCategory } from '../types/sport'
 import type { SchoolData } from '../types/school'
@@ -53,14 +46,6 @@ interface DashboardProps {
   readingData: ReadingData
   onToggleEntry: (habitId: string, date: string) => void
   onToggleTask: (task: Task, date: string) => void
-  onSaveTask: (task: Task) => void
-  onCreateCategory: (item: TaskCategory) => void
-  onSaveSportActivity: (activity: SportActivity) => void
-  onCreateSportCategory: (
-    name: string,
-    color: string,
-    icon: string,
-  ) => SportCategory
   onSaveReading: React.Dispatch<React.SetStateAction<ReadingData>>
   onNavigate: (page: AppPage) => void
 }
@@ -69,23 +54,20 @@ export function Dashboard({
   goalYear,
   habits,
   tasks,
-  categories,
+
   sportActivities,
   sportCategories,
   schoolData,
   readingData,
   onToggleEntry,
   onToggleTask,
-  onSaveTask,
-  onCreateCategory,
-  onSaveSportActivity,
-  onCreateSportCategory,
   onSaveReading,
   onNavigate,
 }: DashboardProps) {
+  const widgets = registered(useSpace().space)
+    .filter((entry) => entry.active)
+    .flatMap((entry) => entry.widgets)
   const [period, setPeriod] = useState<HabitPeriod>('week')
-  const [taskFormOpen, setTaskFormOpen] = useState(false)
-  const [sportFormOpen, setSportFormOpen] = useState(false)
   const [progressBookId, setProgressBookId] = useState<string>()
   const todayKey = getTodayKey()
   const activeHabits = habits.filter((habit) => !habit.isArchived)
@@ -164,113 +146,103 @@ export function Dashboard({
           <p className="page-subtitle">{formatGermanDate(today)}</p>
         </div>
 
-        <section className="dashboard-task-section card">
-          <div className="card-heading">
-            <div>
-              <p className="eyebrow">Aufgaben</p>
-              <h2>Deine Termine</h2>
-            </div>
-            <button
-              type="button"
-              className="button primary"
-              onClick={() => setTaskFormOpen(true)}
-            >
-              <Plus size={18} />
-              Schnell erstellen
-            </button>
-          </div>
-
-          <div className="task-dashboard-stats">
-            <div>
-              <strong>{taskCounts.today.length}</strong>
-              <span>Heute</span>
-            </div>
-            <div>
-              <strong>{taskCounts.overdue.length}</strong>
-              <span>Überfällig</span>
-            </div>
-            <div>
-              <strong>{taskCounts.upcoming.length}</strong>
-              <span>Anstehend</span>
-            </div>
-            <div>
-              <strong>{taskCounts.completed}</strong>
-              <span>Erledigt</span>
-            </div>
-          </div>
-
-          <div className="task-progress">
-            <div>
-              <span>Aufgabenfortschritt</span>
-              <strong>{taskCounts.progress}%</strong>
-            </div>
-            <div className="task-progress-track">
-              <span style={{ width: `${taskCounts.progress}%` }} />
-            </div>
-          </div>
-
-          <div className="dashboard-task-list">
-            {taskOverview.map(({ task, date, label }) => (
-              <button
-                key={`${task.id}-${date}`}
-                type="button"
-                onClick={() => onToggleTask(task, date)}
-              >
-                <span className="task-mini-check" />
-                <span>
-                  <strong>{task.title}</strong>
-                  <small>{label}</small>
-                </span>
-                <ChevronRight size={17} />
-              </button>
-            ))}
-            {taskOverview.length === 0 && (
-              <div className="empty-state">
-                Keine offenen Aufgaben. Alles erledigt!
+        {widgets.includes('tasks') && (
+          <section className="dashboard-task-section card">
+            <div className="card-heading">
+              <div>
+                <p className="eyebrow">Aufgaben</p>
+                <h2>Deine Termine</h2>
               </div>
-            )}
-          </div>
-        </section>
-        <button
-          type="button"
-          className="button secondary"
-          onClick={() => onNavigate('habits')}
-        >
-          Habits verwalten
-          <ChevronRight size={18} />
-        </button>
-      </header>
+            </div>
 
-      <section className="card dashboard-sport-section">
-        <div className="card-heading">
-          <div>
-            <p className="eyebrow">Sport</p>
-            <h2>Aktivität im Überblick</h2>
-          </div>
+            <div className="task-dashboard-stats">
+              <div>
+                <strong>{taskCounts.today.length}</strong>
+                <span>Heute</span>
+              </div>
+              <div>
+                <strong>{taskCounts.overdue.length}</strong>
+                <span>Überfällig</span>
+              </div>
+              <div>
+                <strong>{taskCounts.upcoming.length}</strong>
+                <span>Anstehend</span>
+              </div>
+              <div>
+                <strong>{taskCounts.completed}</strong>
+                <span>Erledigt</span>
+              </div>
+            </div>
+
+            <div className="task-progress">
+              <div>
+                <span>Aufgabenfortschritt</span>
+                <strong>{taskCounts.progress}%</strong>
+              </div>
+              <div className="task-progress-track">
+                <span style={{ width: `${taskCounts.progress}%` }} />
+              </div>
+            </div>
+
+            <div className="dashboard-task-list">
+              {taskOverview.map(({ task, date, label }) => (
+                <button
+                  key={`${task.id}-${date}`}
+                  type="button"
+                  onClick={() => onToggleTask(task, date)}
+                >
+                  <span className="task-mini-check" />
+                  <span>
+                    <strong>{task.title}</strong>
+                    <small>{label}</small>
+                  </span>
+                  <ChevronRight size={17} />
+                </button>
+              ))}
+              {taskOverview.length === 0 && (
+                <div className="empty-state">
+                  Keine offenen Aufgaben. Alles erledigt!
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+        {widgets.includes('today') && (
           <button
             type="button"
-            className="button primary"
-            onClick={() => setSportFormOpen(true)}
+            className="button secondary"
+            onClick={() => onNavigate('habits')}
           >
-            <Plus size={18} />
-            Einheit eintragen
+            Habits verwalten
+            <ChevronRight size={18} />
           </button>
-        </div>
-        <div className="dashboard-sport-stats">
-          <div>
-            <strong>{sportWeek.totalActivities}</strong>
-            <span>Diese Woche</span>
+        )}
+      </header>
+
+      {widgets.includes('sport') && (
+        <section className="card dashboard-sport-section">
+          <div className="card-heading">
+            <div>
+              <p className="eyebrow">Sport</p>
+              <h2>Aktivität im Überblick</h2>
+            </div>
           </div>
-          <div>
-            <strong>{sportMonth.totalActivities}</strong>
-            <span>Dieser Monat</span>
+          <div className="dashboard-sport-stats">
+            <div>
+              <strong>{sportWeek.totalActivities}</strong>
+              <span>Diese Woche</span>
+            </div>
+            <div>
+              <strong>{sportMonth.totalActivities}</strong>
+              <span>Dieser Monat</span>
+            </div>
+            <div>
+              <strong>{sportYear.totalActivities}</strong>
+              <span>Jahr 2027</span>
+            </div>
           </div>
-          <div>
-            <strong>{sportYear.totalActivities}</strong>
-            <span>Jahr 2027</span>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="year-progress card">
         <div>
@@ -291,163 +263,130 @@ export function Dashboard({
         </div>
       </section>
 
-      <div className="dashboard-grid">
-        <Suspense
-          fallback={
-            <section className="card radar-card">
-              <div className="empty-state">Diagramm wird geladen...</div>
-            </section>
-          }
-        >
-          <HabitRadar
-            data={mainProgress}
-            period={period}
-            onPeriodChange={setPeriod}
-          />
-        </Suspense>
+      {widgets.includes('today') && (
+        <div className="dashboard-grid">
+          <Suspense
+            fallback={
+              <section className="card radar-card">
+                <div className="empty-state">Diagramm wird geladen...</div>
+              </section>
+            }
+          >
+            <HabitRadar
+              data={mainProgress}
+              period={period}
+              onPeriodChange={setPeriod}
+            />
+          </Suspense>
 
-        <section className="card today-habits">
-          <div className="card-heading">
-            <div>
-              <p className="eyebrow">Heute</p>
-              <h2>Meine Habits</h2>
-            </div>
-          </div>
-          <div className="today-list">
-            {activeHabits.map((habit) => {
-              const done = habit.entries.includes(todayKey)
-              return (
-                <button
-                  key={habit.id}
-                  type="button"
-                  className={done ? 'done' : ''}
-                  onClick={() => onToggleEntry(habit.id, todayKey)}
-                >
-                  <span
-                    className="today-icon"
-                    style={{
-                      backgroundColor: habit.color,
-                      color: iconInk(habit.color),
-                    }}
-                  >
-                    <HabitIcon name={habit.icon} />
-                  </span>
-                  <span>
-                    <strong>{habit.name}</strong>
-                    <small>{done ? 'Erledigt' : 'Noch offen'}</small>
-                  </span>
-                  <span className="today-check">{done ? '✓' : ''}</span>
-                </button>
-              )
-            })}
-            {activeHabits.length === 0 && (
-              <div className="empty-state">
-                Noch keine Habits. Lege deinen ersten Habit an.
+          <section className="card today-habits">
+            <div className="card-heading">
+              <div>
+                <p className="eyebrow">Heute</p>
+                <h2>Meine Habits</h2>
               </div>
-            )}
+            </div>
+            <div className="today-list">
+              {activeHabits.map((habit) => {
+                const done = habit.entries.includes(todayKey)
+                return (
+                  <button
+                    key={habit.id}
+                    type="button"
+                    className={done ? 'done' : ''}
+                    onClick={() => onToggleEntry(habit.id, todayKey)}
+                  >
+                    <span
+                      className="today-icon"
+                      style={{
+                        backgroundColor: habit.color,
+                        color: iconInk(habit.color),
+                      }}
+                    >
+                      <HabitIcon name={habit.icon} />
+                    </span>
+                    <span>
+                      <strong>{habit.name}</strong>
+                      <small>{done ? 'Erledigt' : 'Noch offen'}</small>
+                    </span>
+                    <span className="today-check">{done ? '✓' : ''}</span>
+                  </button>
+                )
+              })}
+              {activeHabits.length === 0 && (
+                <div className="empty-state">
+                  Noch keine Habits. Lege deinen ersten Habit an.
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {(widgets.includes('reading') || widgets.includes('school')) && (
+        <section className="section-heading">
+          <div>
+            <p className="eyebrow">Überblick</p>
+            <h2>Dein Jahr auf einen Blick</h2>
           </div>
         </section>
-      </div>
-
-      <section className="section-heading">
-        <div>
-          <p className="eyebrow">Überblick</p>
-          <h2>Dein Jahr auf einen Blick</h2>
-        </div>
-        <span className="example-badge">Beispielübersichten</span>
-      </section>
+      )}
 
       <div className="summary-grid">
-        <section className="card dashboard-reading-card">
-          <div className="card-heading">
-            <div>
-              <p className="eyebrow">Lesen</p>
-              <h2>Jahresleseziel</h2>
+        {widgets.includes('reading') && (
+          <section className="card dashboard-reading-card">
+            <div className="card-heading">
+              <div>
+                <p className="eyebrow">Lesen</p>
+                <h2>Jahresleseziel</h2>
+              </div>
+              <button type="button" onClick={() => onNavigate('reading')}>
+                Öffnen
+              </button>
             </div>
-            <button type="button" onClick={() => onNavigate('reading')}>
-              Öffnen
-            </button>
-          </div>
-          <strong>
-            {readingGoalStats.completedBooks} / {readingGoal?.books ?? 12}{' '}
-            Bücher · {goalYear}
-          </strong>
-          <div className="reading-progress-track">
-            <i style={{ width: `${readingGoalStats.bookPercentage}%` }} />
-          </div>
-          <p>{readingBooks.length} aktuell am Lesen</p>
-          {readingBooks.slice(0, 2).map((book) => (
-            <button
-              key={book.id}
-              type="button"
-              onClick={() => setProgressBookId(book.id)}
-            >
-              {book.title} · Seite {book.currentPage}
-            </button>
-          ))}
-        </section>
-        <SummaryCard
-          icon={BookOpen}
-          title="Lesen"
-          value="0 Seiten"
-          detail="Ein Jahresleseziel kannst du später anlegen."
-          page="reading"
-          onNavigate={onNavigate}
-        />
-        <SummaryCard
-          icon={Target}
-          title="Persönliche Ziele"
-          value="0 Ziele"
-          detail="Teilziele und Meilensteine folgen später."
-          page="goals"
-          onNavigate={onNavigate}
-        />
-        <SummaryCard
-          icon={GraduationCap}
-          title="Schule"
-          value={summary}
-          detail={[
-            ...exams
-              .slice(0, 2)
-              .map((e) => e.name + ' in ' + e.days + ' Tagen'),
-            openHomework.length +
-              ' offen (' +
-              openHomework.filter((t) => t.late).length +
-              ' überfällig)',
-            ...openHomework.slice(0, 2).map((t) => t.title + ' bis ' + t.due),
-            schoolWeekMinutes + ' min gelernt',
-            next ? 'A-Woche · ' + next.startTime + ' Uhr' : '',
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-          page="school"
-          onNavigate={onNavigate}
-        />
+            <strong>
+              {readingGoalStats.completedBooks} / {readingGoal?.books ?? 12}{' '}
+              Bücher · {goalYear}
+            </strong>
+            <div className="reading-progress-track">
+              <i style={{ width: `${readingGoalStats.bookPercentage}%` }} />
+            </div>
+            <p>{readingBooks.length} aktuell am Lesen</p>
+            {readingBooks.slice(0, 2).map((book) => (
+              <button
+                key={book.id}
+                type="button"
+                onClick={() => setProgressBookId(book.id)}
+              >
+                {book.title} · Seite {book.currentPage}
+              </button>
+            ))}
+          </section>
+        )}
+        {widgets.includes('school') && (
+          <SummaryCard
+            icon={GraduationCap}
+            title="Schule"
+            value={summary}
+            detail={[
+              ...exams
+                .slice(0, 2)
+                .map((e) => e.name + ' in ' + e.days + ' Tagen'),
+              openHomework.length +
+                ' offen (' +
+                openHomework.filter((t) => t.late).length +
+                ' überfällig)',
+              ...openHomework.slice(0, 2).map((t) => t.title + ' bis ' + t.due),
+              schoolWeekMinutes + ' min gelernt',
+              next ? 'A-Woche · ' + next.startTime + ' Uhr' : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            page="school"
+            onNavigate={onNavigate}
+          />
+        )}
       </div>
-
-      {taskFormOpen && (
-        <TaskForm
-          categories={categories}
-          onSave={(task) => {
-            onSaveTask(task)
-            setTaskFormOpen(false)
-          }}
-          onCreateCategory={onCreateCategory}
-          onClose={() => setTaskFormOpen(false)}
-        />
-      )}
-
-      {sportFormOpen && (
-        <SportForm
-          categories={sportCategories}
-          onSave={(activity) => {
-            onSaveSportActivity(activity)
-            setSportFormOpen(false)
-          }}
-          onCreateCategory={onCreateSportCategory}
-          onClose={() => setSportFormOpen(false)}
-        />
-      )}
 
       {progressBook && (
         <ReadingProgressModal

@@ -1,3 +1,4 @@
+import {useSpace} from '../hooks/useSpace'
 import { iconInk } from '../lib/iconInk'
 import { taskRows } from '../lib/taskSelectors'
 import { useClock } from '../hooks/useClock'
@@ -61,6 +62,8 @@ interface SchoolPageProps {
   onSaveTask: (task: Task) => void
   onDeleteTask: (taskId: string) => void
   onToggleTask: (task: Task, date: string) => void
+  quick?:'exam'|'homework'|'learning'|'grade'|'timer'
+  finish?:()=>void
   onNavigate: (page: 'statistics') => void
 }
 
@@ -109,8 +112,9 @@ export function SchoolPage({
   onSaveTask,
   onDeleteTask,
   onToggleTask,
-  onNavigate,
+  quick,finish,onNavigate,
 }: SchoolPageProps) {
+ const statsEnabled=!useSpace().space.hidden.includes('statistics')
   const [view, setView] = useState<SchoolView>('overview')
   const [form, setForm] = useState<
     | 'subject'
@@ -202,6 +206,7 @@ export function SchoolPage({
   }
 
   function closeForm() {
+    finish?.()
     setForm(null)
     setEditingId(undefined)
   }
@@ -235,6 +240,22 @@ export function SchoolPage({
       (chartYear === 'all' || grade.schoolYear === chartYear),
   )
 
+const needsSubject=quick&&activeSubjects.length===0
+ if(!needsSubject&&quick==='timer')return <div className="modal-backdrop"><section className="card note-editor" role="dialog" aria-label="Lerntimer"><button onClick={finish}>Schließen</button><StudyTimer data={data} setData={setData}/></section></div>
+ const entryForm=<SchoolForm key={needsSubject?"setup":"entry"} continueAfterSubject={!!needsSubject}
+          mode={needsSubject?'subject':quick==='timer'?'subject':quick??form!}
+          data={data}
+          editingId={editingId}
+          onSaveSubject={saveSubject}
+          onSaveGrade={saveGrade}
+          onSaveExam={saveExam}
+          onSaveLearning={saveLearning}
+          onSaveTimetable={saveTimetable}
+          onSaveHoliday={saveHoliday}
+          onSaveHomework={(task) => onSaveTask(task)}
+          onClose={closeForm}
+        />
+ if(quick)return entryForm
   return (
     <div className="page school-page">
       <header className="page-header">
@@ -253,13 +274,13 @@ export function SchoolPage({
           <Plus size={18} />
           Fach hinzufügen
         </button>
-        <button
+        {statsEnabled&&(<button
           type="button"
           className="button secondary"
           onClick={() => onNavigate('statistics')}
         >
           <BarChart3 size={18} /> Statistiken
-        </button>
+        </button>)}
       </header>
 
       <div className="school-tabs">
@@ -949,19 +970,7 @@ export function SchoolPage({
       )}
 
       {form && (
-        <SchoolForm
-          mode={form}
-          data={data}
-          editingId={editingId}
-          onSaveSubject={saveSubject}
-          onSaveGrade={saveGrade}
-          onSaveExam={saveExam}
-          onSaveLearning={saveLearning}
-          onSaveTimetable={saveTimetable}
-          onSaveHoliday={saveHoliday}
-          onSaveHomework={(task) => onSaveTask(task)}
-          onClose={closeForm}
-        />
+        entryForm
       )}
     </div>
   )
@@ -987,7 +996,7 @@ function OverviewCard({
   )
 }
 
-function SchoolForm({
+function SchoolForm({continueAfterSubject,
   mode,
   data,
   editingId,
@@ -1009,6 +1018,7 @@ function SchoolForm({
     | 'holiday'
     | 'homework'
   data: SchoolData
+  continueAfterSubject?:boolean
   editingId?: string
   onSaveSubject: (subject: Subject) => void
   onSaveGrade: (grade: GradeEntry) => void
@@ -1029,7 +1039,7 @@ function SchoolForm({
       ? data.exams.find((exam) => exam.id === editingId)
       : undefined
   const [subjectId, setSubjectId] = useState(
-    linkedExam?.subjectId ?? data.subjects[0]?.id ?? '',
+    linkedExam?.subjectId ?? data.subjects.find(s=>!s.isArchived)?.id ?? '',
   )
   const [value, setValue] = useState('')
   const [date, setDate] = useState(today)
@@ -1175,7 +1185,7 @@ function SchoolForm({
         updatedAt: now,
       })
     }
-    onClose()
+    if(!continueAfterSubject)onClose()
   }
 
   return (

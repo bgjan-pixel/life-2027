@@ -1,3 +1,4 @@
+import {useSpace} from '../hooks/useSpace'
 import { useState } from 'react'
 import { BarChart3, Plus } from 'lucide-react'
 import { HabitCard } from '../components/HabitCard'
@@ -23,6 +24,7 @@ export function HabitsPage({
   onDelete,
   onNavigate,
 }: HabitsPageProps) {
+ const statsEnabled=!useSpace().space.hidden.includes('statistics')
   const [editing, setEditing] = useState<Habit | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [entryHabit, setEntryHabit] = useState<Habit | null>(null)
@@ -66,14 +68,14 @@ export function HabitsPage({
           <Plus size={18} />
           Habit hinzufügen
         </button>
-        <button
+        {statsEnabled&&(<button
           type="button"
           className="button secondary"
           onClick={() => onNavigate('statistics')}
         >
           <BarChart3 size={18} />
           Statistiken
-        </button>
+        </button>)}
       </header>
 
       <section className="habit-section">

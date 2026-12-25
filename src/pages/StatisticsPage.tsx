@@ -1,3 +1,5 @@
+import { registered } from '../lib/modules'
+import { useSpace } from '../hooks/useSpace'
 import { useMemo, useState } from 'react'
 import {
   Bar,
@@ -55,6 +57,9 @@ export function StatisticsPage({
   schoolData,
   readingData,
 }: StatisticsPageProps) {
+  const hidden = registered(useSpace().space)
+    .filter((entry) => !entry.active || !entry.statistics)
+    .map((entry) => entry.id)
   const [now] = useState(() => new Date())
   const [period, setPeriod] = useState<StatisticPeriod>('month')
   const [reference, setReference] = useState(() => new Date())
@@ -66,13 +71,17 @@ export function StatisticsPage({
   function selectAll() {
     const dates = [
       toDateKey(now),
-      ...habits.map((h) => h.startDate),
-      ...tasks.map((t) => t.dueDate),
-      ...sportActivities.map((a) => a.date),
-      ...schoolData.grades.map((g) => g.date),
-      ...schoolData.learningSessions.map((l) => l.date),
-      ...schoolData.exams.map((e) => e.date),
-      ...readingData.books.flatMap((b) =>
+      ...(hidden.includes('habits') ? [] : habits).map((h) => h.startDate),
+      ...(hidden.includes('tasks') ? [] : tasks).map((t) => t.dueDate),
+      ...(hidden.includes('sport') ? [] : sportActivities).map((a) => a.date),
+      ...(hidden.includes('school') ? [] : schoolData.grades).map(
+        (g) => g.date,
+      ),
+      ...(hidden.includes('school') ? [] : schoolData.learningSessions).map(
+        (l) => l.date,
+      ),
+      ...(hidden.includes('school') ? [] : schoolData.exams).map((e) => e.date),
+      ...(hidden.includes('reading') ? [] : readingData.books).flatMap((b) =>
         b.completionDate ? [b.completionDate] : [],
       ),
     ].sort()
@@ -161,7 +170,9 @@ export function StatisticsPage({
       previous: previousSport.count,
       suffix: '',
     },
-  ]
+  ].filter(
+    (_, i) => !hidden.includes((['habits', 'tasks', 'sport'] as const)[i]),
+  )
 
   const habitTrend = habitStats.perHabit.map((item) => ({
     name: item.habit.name,
@@ -256,218 +267,243 @@ export function StatisticsPage({
           </p>
         )}
       <section className="statistics-kpi-grid">
-        <Kpi label="Habit-Erfüllung" value={`${habitStats.average}%`} />
-        <Kpi label="Erledigte Aufgaben" value={taskStats.completed} />
-        <Kpi label="Offene Aufgaben" value={taskStats.open} />
-        <Kpi label="Sporteinheiten" value={sportStats.count} />
-        <Kpi
-          label="Lernminuten"
-          value={schoolStats.learningBySubject.reduce(
-            (n, i) => n + i.minutes,
-            0,
-          )}
-        />
-        <Kpi
-          label="Abgeschlossene Bücher"
-          value={readingStats.completedBooks}
-        />
+        {!hidden.includes('habits') && (
+          <Kpi label="Habit-Erfüllung" value={`${habitStats.average}%`} />
+        )}
+        {!hidden.includes('tasks') && (
+          <Kpi label="Erledigte Aufgaben" value={taskStats.completed} />
+        )}
+        {!hidden.includes('tasks') && (
+          <Kpi label="Offene Aufgaben" value={taskStats.open} />
+        )}
+        {!hidden.includes('sport') && (
+          <Kpi label="Sporteinheiten" value={sportStats.count} />
+        )}
+        {!hidden.includes('school') && (
+          <Kpi
+            label="Lernminuten"
+            value={schoolStats.learningBySubject.reduce(
+              (n, i) => n + i.minutes,
+              0,
+            )}
+          />
+        )}
+        {!hidden.includes('reading') && (
+          <Kpi
+            label="Abgeschlossene Bücher"
+            value={readingStats.completedBooks}
+          />
+        )}
       </section>
 
-      <details className="insight card" open={focus === 'habits'}>
-        <summary>
-          Habits<span>{habitStats.average + ' %'}</span>
-        </summary>
-        <section className="statistics-section">
-          <Timeline
-            dates={filteredHeatmap.flatMap((d) => Array(d.count).fill(d.date))}
-            start={range.start}
-            end={range.end}
-            label="Erledigungen"
-          />
-          <div className="card-heading">
-            <div>
-              <h2>Erfüllung und Aktivitäts-Heatmap</h2>
+      {!hidden.includes('habits') && (
+        <details className="insight card" open={focus === 'habits'}>
+          <summary>
+            Habits<span>{habitStats.average + ' %'}</span>
+          </summary>
+          <section className="statistics-section">
+            <Timeline
+              dates={filteredHeatmap.flatMap((d) =>
+                Array(d.count).fill(d.date),
+              )}
+              start={range.start}
+              end={range.end}
+              label="Erledigungen"
+            />
+            <div className="card-heading">
+              <div>
+                <h2>Erfüllung und Aktivitäts-Heatmap</h2>
+              </div>
+              <select
+                value={selectedHabitId}
+                onChange={(event) => setSelectedHabitId(event.target.value)}
+              >
+                <option value="">Alle Habits</option>
+                {habits
+                  .filter((habit) => !habit.isArchived)
+                  .map((habit) => (
+                    <option key={habit.id} value={habit.id}>
+                      {habit.name}
+                    </option>
+                  ))}
+              </select>
             </div>
-            <select
-              value={selectedHabitId}
-              onChange={(event) => setSelectedHabitId(event.target.value)}
-            >
-              <option value="">Alle Habits</option>
-              {habits
-                .filter((habit) => !habit.isArchived)
-                .map((habit) => (
-                  <option key={habit.id} value={habit.id}>
-                    {habit.name}
-                  </option>
-                ))}
-            </select>
-          </div>
-          <div className="heatmap" aria-label="Habit-Aktivität im Zeitraum">
-            {filteredHeatmap.map((day) => (
-              <button
-                key={day.date}
-                type="button"
-                title={day.date}
-                className={`heatmap-day level-${Math.min(4, day.count)} ${
-                  day.future ? 'future' : ''
-                } ${day.planned ? '' : 'not-planned'}`}
-                onClick={() => setSelectedDay(day.date)}
-              />
-            ))}
-          </div>
-          {selectedHeatmapDay && (
-            <div className="heatmap-detail">
-              <strong>{selectedHeatmapDay.date}</strong>
-              <span>
-                {selectedHeatmapDay.completedHabits.length
-                  ? selectedHeatmapDay.completedHabits.join(', ')
-                  : selectedHeatmapDay.future
-                    ? 'Zukünftiger Tag'
-                    : selectedHeatmapDay.planned
-                      ? 'Keine geplante Aktivität erfüllt'
-                      : 'Keine geplante Aktivität'}
-              </span>
+            <div className="heatmap" aria-label="Habit-Aktivität im Zeitraum">
+              {filteredHeatmap.map((day) => (
+                <button
+                  key={day.date}
+                  type="button"
+                  title={day.date}
+                  className={`heatmap-day level-${Math.min(4, day.count)} ${
+                    day.future ? 'future' : ''
+                  } ${day.planned ? '' : 'not-planned'}`}
+                  onClick={() => setSelectedDay(day.date)}
+                />
+              ))}
             </div>
-          )}
-          <Distribution label="Erfüllung (%)" data={habitTrend} />
-          <div className="habit-streak-grid">
-            {habitStats.perHabit.map((item) => (
-              <article key={item.habit.id} className="card">
-                <strong>{item.habit.name}</strong>
-                <span>Aktuelle Serie: {item.currentStreak}</span>
-                <span>Längste Serie: {item.longestStreak}</span>
-              </article>
-            ))}
-          </div>
-        </section>
-      </details>
+            {selectedHeatmapDay && (
+              <div className="heatmap-detail">
+                <strong>{selectedHeatmapDay.date}</strong>
+                <span>
+                  {selectedHeatmapDay.completedHabits.length
+                    ? selectedHeatmapDay.completedHabits.join(', ')
+                    : selectedHeatmapDay.future
+                      ? 'Zukünftiger Tag'
+                      : selectedHeatmapDay.planned
+                        ? 'Keine geplante Aktivität erfüllt'
+                        : 'Keine geplante Aktivität'}
+                </span>
+              </div>
+            )}
+            <Distribution label="Erfüllung (%)" data={habitTrend} />
+            <div className="habit-streak-grid">
+              {habitStats.perHabit.map((item) => (
+                <article key={item.habit.id} className="card">
+                  <strong>{item.habit.name}</strong>
+                  <span>Aktuelle Serie: {item.currentStreak}</span>
+                  <span>Längste Serie: {item.longestStreak}</span>
+                </article>
+              ))}
+            </div>
+          </section>
+        </details>
+      )}
 
-      <details className="insight card" open={focus === 'tasks'}>
-        <summary>
-          Aufgaben<span>{taskStats.quote + ' %'}</span>
-        </summary>
-        <section className="statistics-section">
-          <Timeline
-            dates={taskStats.datesDone}
-            start={range.start}
-            end={range.end}
-            label="Erledigte Termine"
-          />
+      {!hidden.includes('tasks') && (
+        <details className="insight card" open={focus === 'tasks'}>
+          <summary>
+            Aufgaben<span>{taskStats.quote + ' %'}</span>
+          </summary>
+          <section className="statistics-section">
+            <Timeline
+              dates={taskStats.datesDone}
+              start={range.start}
+              end={range.end}
+              label="Erledigte Termine"
+            />
 
-          <h2>Erledigungsquote {taskStats.quote}%</h2>
-          <p>
-            Überfällig: {taskStats.overdue} · Wiederkehrend:{' '}
-            {taskStats.recurring.completed}/{taskStats.recurring.scheduled}
-          </p>
-          <Distribution
-            label="Erledigt nach Kategorie"
-            data={taskStats.byCategory.map((i) => ({
-              name: i.category.name,
-              value: i.count,
-            }))}
-          />
-          <Distribution
-            label="Erledigt nach Priorität"
-            data={taskPriorityData}
-          />
-        </section>
-      </details>
-
-      <details className="insight card" open={focus === 'sport'}>
-        <summary>
-          Sport<span>{sportStats.count + ' Einheiten'}</span>
-        </summary>
-        <section className="statistics-section">
-          <Timeline
-            dates={sportActivities.map((a) => a.date)}
-            start={range.start}
-            end={range.end}
-            label="Trainingseinheiten"
-          />
-
-          <h2>
-            {sportStats.activeDays} aktive Tage · Ø {sportStats.mean ?? '–'} min
-          </h2>
-          <p>Häufigste Sportart · {sportStats.mostActive}</p>
-          <p>
-            Ø {sportStats.averagePerWeek} Einheiten/Woche · {sportStats.hours}{' '}
-            Stunden
-          </p>
-          <Distribution
-            label="Einheiten je Sportart"
-            data={sportStats.byCategory.map((item) => ({
-              name: item.category.name,
-              value: item.count,
-            }))}
-          />
-        </section>
-      </details>
-
-      <details className="insight card" open={focus === 'school'}>
-        <summary>
-          Schule<span>{schoolStats.exams + ' Prüfungen'}</span>
-        </summary>
-        <section className="statistics-section">
-          <Timeline
-            dates={schoolData.learningSessions.map((l) => l.date)}
-            start={range.start}
-            end={range.end}
-            label="Lerneinheiten"
-          />
-
-          <h2>Fachmittel und Lernzeit</h2>
-          <p>{schoolStats.exams} Prüfungen im Zeitraum</p>
-          {schoolStats.subjects.map(({ subject, average }) => (
-            <p key={subject.id}>
-              {subject.name} · {average ?? '–'}{' '}
-              {subject.gradingSystem === 'points' ? 'Punkte' : 'Note'} · Ziel{' '}
-              {subject.target ?? '–'}
+            <h2>Erledigungsquote {taskStats.quote}%</h2>
+            <p>
+              Überfällig: {taskStats.overdue} · Wiederkehrend:{' '}
+              {taskStats.recurring.completed}/{taskStats.recurring.scheduled}
             </p>
-          ))}
-          <Distribution
-            label="Lernminuten"
-            data={schoolStats.learningBySubject.map((i) => ({
-              name: i.subject.shortName,
-              value: i.minutes,
-            }))}
-          />
-        </section>
-      </details>
+            <Distribution
+              label="Erledigt nach Kategorie"
+              data={taskStats.byCategory.map((i) => ({
+                name: i.category.name,
+                value: i.count,
+              }))}
+            />
+            <Distribution
+              label="Erledigt nach Priorität"
+              data={taskPriorityData}
+            />
+          </section>
+        </details>
+      )}
 
-      <details className="insight card" open={focus === 'reading'}>
-        <summary>
-          Lesen<span>{readingStats.completedBooks + ' Bücher'}</span>
-        </summary>
-        <section className="statistics-section">
-          <Timeline
-            dates={readingStats.dates}
-            start={range.start}
-            end={range.end}
-            label="Buchabschlüsse"
-          />
+      {!hidden.includes('sport') && (
+        <details className="insight card" open={focus === 'sport'}>
+          <summary>
+            Sport<span>{sportStats.count + ' Einheiten'}</span>
+          </summary>
+          <section className="statistics-section">
+            <Timeline
+              dates={sportActivities.map((a) => a.date)}
+              start={range.start}
+              end={range.end}
+              label="Trainingseinheiten"
+            />
 
-          <h2>
-            {readingStats.completedBooks} Bücher · {readingStats.pages} Seiten
-          </h2>
-          <p>
-            Jahresziel {reference.getFullYear()} ·{' '}
-            {readingStats.goalStats.completedBooks} /{' '}
-            {readingStats.goalStats.remainingBooks +
-              readingStats.goalStats.completedBooks}
-          </p>
-          <p>
-            Ø Seiten {readingStats.averagePages ?? '–'} · Ø Bewertung{' '}
-            {readingStats.averageRating ?? '–'} · Häufige Autoren{' '}
-            {readingStats.authors
-              .slice(0, 3)
-              .map((a) => a.author)
-              .join(', ') || '–'}
-          </p>
-          <Distribution label="Bewertungen" data={readingStats.ratings} />
-          <Distribution label="Bücher je Genre" data={readingDataChart} />
-        </section>
-      </details>
-      {period !== 'custom' && (
+            <h2>
+              {sportStats.activeDays} aktive Tage · Ø {sportStats.mean ?? '–'}{' '}
+              min
+            </h2>
+            <p>Häufigste Sportart · {sportStats.mostActive}</p>
+            <p>
+              Ø {sportStats.averagePerWeek} Einheiten/Woche · {sportStats.hours}{' '}
+              Stunden
+            </p>
+            <Distribution
+              label="Einheiten je Sportart"
+              data={sportStats.byCategory.map((item) => ({
+                name: item.category.name,
+                value: item.count,
+              }))}
+            />
+          </section>
+        </details>
+      )}
+
+      {!hidden.includes('school') && (
+        <details className="insight card" open={focus === 'school'}>
+          <summary>
+            Schule<span>{schoolStats.exams + ' Prüfungen'}</span>
+          </summary>
+          <section className="statistics-section">
+            <Timeline
+              dates={schoolData.learningSessions.map((l) => l.date)}
+              start={range.start}
+              end={range.end}
+              label="Lerneinheiten"
+            />
+
+            <h2>Fachmittel und Lernzeit</h2>
+            <p>{schoolStats.exams} Prüfungen im Zeitraum</p>
+            {schoolStats.subjects.map(({ subject, average }) => (
+              <p key={subject.id}>
+                {subject.name} · {average ?? '–'}{' '}
+                {subject.gradingSystem === 'points' ? 'Punkte' : 'Note'} · Ziel{' '}
+                {subject.target ?? '–'}
+              </p>
+            ))}
+            <Distribution
+              label="Lernminuten"
+              data={schoolStats.learningBySubject.map((i) => ({
+                name: i.subject.shortName,
+                value: i.minutes,
+              }))}
+            />
+          </section>
+        </details>
+      )}
+
+      {!hidden.includes('reading') && (
+        <details className="insight card" open={focus === 'reading'}>
+          <summary>
+            Lesen<span>{readingStats.completedBooks + ' Bücher'}</span>
+          </summary>
+          <section className="statistics-section">
+            <Timeline
+              dates={readingStats.dates}
+              start={range.start}
+              end={range.end}
+              label="Buchabschlüsse"
+            />
+
+            <h2>
+              {readingStats.completedBooks} Bücher · {readingStats.pages} Seiten
+            </h2>
+            <p>
+              Jahresziel {reference.getFullYear()} ·{' '}
+              {readingStats.goalStats.completedBooks} /{' '}
+              {readingStats.goalStats.remainingBooks +
+                readingStats.goalStats.completedBooks}
+            </p>
+            <p>
+              Ø Seiten {readingStats.averagePages ?? '–'} · Ø Bewertung{' '}
+              {readingStats.averageRating ?? '–'} · Häufige Autoren{' '}
+              {readingStats.authors
+                .slice(0, 3)
+                .map((a) => a.author)
+                .join(', ') || '–'}
+            </p>
+            <Distribution label="Bewertungen" data={readingStats.ratings} />
+            <Distribution label="Bücher je Genre" data={readingDataChart} />
+          </section>
+        </details>
+      )}
+      {comparison.length > 0 && period !== 'custom' && (
         <details className="insight card" open={focus === 'comparison'}>
           <summary>
             Vergleich<span>{'Vorperiode'}</span>

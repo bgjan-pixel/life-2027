@@ -1,3 +1,5 @@
+import {Preferences} from '../components/Preferences'
+import {useSpace} from '../hooks/useSpace'
 import { useRef, useState } from 'react'
 import {
   appStorage,
@@ -45,6 +47,7 @@ function downloadName(): string {
 
 function previewRows(preview: BackupPreview): [string, number][] {
   return [
+    ['Notizen',Object.values(preview.data.spaces??{}).reduce((sum,s)=>sum+s.notes.length,0)],
     ['Habits', preview.counts.habits],
     ['Aufgaben', preview.counts.tasks],
     ['Aufgabenkategorien', preview.counts.taskCategories],
@@ -66,7 +69,8 @@ export function SettingsPage({
 }: {
   onNavigate: (page: AppPage) => void
 }) {
-  const [status, setStatus] = useState<StorageStatus>(() =>
+  const {owner}=useSpace()
+ const [status, setStatus] = useState<StorageStatus>(() =>
     appStorage.getStatus(),
   )
   const [preview, setPreview] = useState<BackupPreview>()
@@ -83,7 +87,7 @@ export function SettingsPage({
     setError('')
     setSuccess('')
     try {
-      const text = appStorage.exportData()
+      const text = appStorage.exportData(owner)
       const blob = new Blob([text], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
@@ -111,7 +115,7 @@ export function SettingsPage({
 
     try {
       const text = await file.text()
-      const nextPreview = appStorage.previewImport(text)
+      const nextPreview = appStorage.previewImport(text,owner)
       setImportText(text)
       setPreview(nextPreview)
     } catch (importError) {
@@ -137,7 +141,7 @@ export function SettingsPage({
     }
 
     try {
-      appStorage.importData(importText)
+      appStorage.importData(importText,owner)
       setSuccess('Der Import war erfolgreich. Die App wird neu geladen.')
       window.location.reload()
     } catch (importError) {
@@ -156,7 +160,7 @@ export function SettingsPage({
 
     if (
       !window.confirm(
-        'Alle lokalen Daten werden unwiderruflich zurückgesetzt. Hast du vorher einen Datenexport erstellt?',
+        'Gemeinsame lokale Tracker und die Notizen und Einstellungen dieses Profils werden zurückgesetzt. Hast du vorher einen Datenexport erstellt?',
       )
     ) {
       return
@@ -164,14 +168,14 @@ export function SettingsPage({
 
     if (
       !window.confirm(
-        'Letzte Bestätigung: Sämtliche lokalen Daten wirklich zurücksetzen?',
+        'Gemeinsame Tracker und aktuelles Profil wirklich lokal zurücksetzen?',
       )
     ) {
       return
     }
 
     try {
-      appStorage.resetData()
+      appStorage.resetData(owner)
       setSuccess('Die lokalen Daten wurden zurückgesetzt.')
       window.location.reload()
     } catch (resetError) {
@@ -191,12 +195,13 @@ export function SettingsPage({
           <p className="eyebrow">Einstellungen</p>
           <h1>Daten und Speicher</h1>
           <p className="page-subtitle">
-            Lokale Daten sichern, wiederherstellen oder zurücksetzen.
+            Sicherungen enthalten die gemeinsamen lokalen Tracker sowie Notizen und Einstellungen des aktuellen Profils. Andere Profile behalten ihre Notizen und Einstellungen.
           </p>
         </div>
       </header>
 
-      <AccountSettings onNavigate={onNavigate} />
+      <Preferences/>
+<AccountSettings onNavigate={onNavigate} />
 
       <section className="card settings-card">
         <div className="card-heading">
@@ -321,7 +326,7 @@ export function SettingsPage({
             className="button danger"
             onClick={resetData}
           >
-            Alle lokalen Daten zurücksetzen
+            Tracker und dieses Profil zurücksetzen
           </button>
         </div>
       </section>
