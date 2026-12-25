@@ -1,3 +1,5 @@
+import { SportManager } from '../components/SportManager'
+import { iconInk } from '../lib/iconInk'
 import { useState } from 'react'
 import { BarChart3, Plus, Pencil, Trash2 } from 'lucide-react'
 import {
@@ -20,28 +22,22 @@ import {
   getPeriodRange,
   parseDateKey,
 } from '../lib/sportStats'
-import type {
-  SportActivity,
-  SportCategory,
-  SportPeriod,
-} from '../types/sport'
+import type { SportActivity, SportCategory, SportPeriod } from '../types/sport'
 
 interface SportPageProps {
+  setCategories: (next: SportCategory[]) => void
   activities: SportActivity[]
   categories: SportCategory[]
   onSaveActivity: (activity: SportActivity) => void
   onDeleteActivity: (activityId: string) => void
-  onCreateCategory: (
-    name: string,
-    color: string,
-    icon: string,
-  ) => SportCategory
+  onCreateCategory: (name: string, color: string, icon: string) => SportCategory
   onNavigate: (page: 'statistics') => void
 }
 
 const referenceDate = new Date()
 
 export function SportPage({
+  setCategories,
   activities,
   categories,
   onSaveActivity,
@@ -53,14 +49,18 @@ export function SportPage({
   const [editing, setEditing] = useState<SportActivity>()
   const [formOpen, setFormOpen] = useState(false)
   const [initialDate, setInitialDate] = useState<string>()
+  const [filter, choose] = useState('')
+  const visible = filter
+    ? activities.filter((a) => a.categoryId === filter)
+    : activities
   const range = getPeriodRange(period, referenceDate)
   const stats = calculateSportStats(
-    activities,
-    categories,
+    visible,
+    categories.filter((c) => !filter || c.id === filter),
     range.start,
     range.end,
   )
-  const recent = [...activities]
+  const recent = [...visible]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 8)
 
@@ -76,7 +76,6 @@ export function SportPage({
     setEditing(undefined)
     setInitialDate(undefined)
   }
-
 
   return (
     <div className="page">
@@ -104,6 +103,31 @@ export function SportPage({
           <BarChart3 size={18} /> Statistiken
         </button>
       </header>
+      {!!categories.length && (
+        <div className="task-tools">
+          <select
+            aria-label="Sportart filtern"
+            value={filter}
+            onChange={(e) => choose(e.target.value)}
+          >
+            <option value="">Alle Sportarten</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+                {c.archived ? ' · Archiv' : ''}
+              </option>
+            ))}
+          </select>
+          <SportManager
+            items={categories}
+            activities={activities}
+            save={(next) => {
+              if (!next.some((c) => c.id === filter)) choose('')
+              setCategories(next)
+            }}
+          />
+        </div>
+      )}
 
       <div className="sport-period-tabs">
         {(['week', 'month', 'year'] as SportPeriod[]).map((item) => (
@@ -144,7 +168,10 @@ export function SportPage({
           >
             <span
               className="sport-category-icon"
-              style={{ backgroundColor: category.color }}
+              style={{
+                backgroundColor: category.color,
+                color: iconInk(category.color),
+              }}
             >
               <SportIcon name={category.icon} />
             </span>
@@ -161,67 +188,77 @@ export function SportPage({
         ))}
       </section>
 
-      <div className="sport-chart-grid">
-        <section className="card sport-chart-card">
-          <div className="card-heading">
-            <div>
-              <p className="eyebrow">Verteilung</p>
-              <h2>Sportarten</h2>
+      <details className="insight card">
+        <summary>Sportarten und Monatsverlauf</summary>
+        <div className="sport-chart-grid">
+          <section className="card sport-chart-card">
+            <div className="card-heading">
+              <div>
+                <p className="eyebrow">Verteilung</p>
+                <h2>Sportarten</h2>
+              </div>
             </div>
-          </div>
-          {stats.totalActivities > 0 ? (
-            <div className="sport-pie-chart">
+            {stats.totalActivities > 0 ? (
+              <div className="sport-pie-chart">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={stats.byCategory}
+                      dataKey="count"
+                      nameKey="category.name"
+                      innerRadius="58%"
+                      outerRadius="82%"
+                      paddingAngle={3}
+                    >
+                      {stats.byCategory.map((item) => (
+                        <Cell
+                          key={item.category.id}
+                          fill={item.category.color}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value) => [`${value} Einheit(en)`, 'Anzahl']}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="empty-state">
+                Noch keine Einheiten im Zeitraum.
+              </div>
+            )}
+          </section>
+
+          <section className="card sport-chart-card">
+            <div className="card-heading">
+              <div>
+                <p className="eyebrow">Monatsverlauf</p>
+                <h2>Einheiten pro Monat</h2>
+              </div>
+            </div>
+            <div className="sport-bar-chart">
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={stats.byCategory}
-                    dataKey="count"
-                    nameKey="category.name"
-                    innerRadius="58%"
-                    outerRadius="82%"
-                    paddingAngle={3}
-                  >
-                    {stats.byCategory.map((item) => (
-                      <Cell
-                        key={item.category.id}
-                        fill={item.category.color}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(value) => [`${value} Einheit(en)`, 'Anzahl']}
+                <BarChart data={stats.monthly}>
+                  <CartesianGrid vertical={false} stroke="#EBE5F3" />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fill: '#78668E', fontSize: 11 }}
                   />
-                </PieChart>
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fill: '#78668E', fontSize: 11 }}
+                  />
+                  <Tooltip />
+                  <Bar dataKey="count" fill="#AA96C1" radius={[8, 8, 0, 0]} />
+                </BarChart>
               </ResponsiveContainer>
             </div>
-          ) : (
-            <div className="empty-state">Noch keine Einheiten im Zeitraum.</div>
-          )}
-        </section>
-
-        <section className="card sport-chart-card">
-          <div className="card-heading">
-            <div>
-              <p className="eyebrow">Monatsverlauf</p>
-              <h2>Einheiten pro Monat</h2>
-            </div>
-          </div>
-          <div className="sport-bar-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats.monthly}>
-                <CartesianGrid vertical={false} stroke="#EBE5F3" />
-                <XAxis dataKey="label" tick={{ fill: '#78668E', fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fill: '#78668E', fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#AA96C1" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-      </div>
-
+          </section>
+        </div>
+      </details>
       <SportCalendar
-        activities={activities}
+        activities={visible}
         categories={categories}
         onAdd={(date) => openForm(undefined, date)}
         onEdit={(activity) => openForm(activity)}
@@ -243,7 +280,10 @@ export function SportPage({
               <article key={activity.id} className="card sport-recent-card">
                 <span
                   className="sport-category-icon"
-                  style={{ backgroundColor: category?.color ?? '#DADADA' }}
+                  style={{
+                    backgroundColor: category?.color ?? '#DADADA',
+                    color: iconInk(category?.color ?? '#DADADA'),
+                  }}
                 >
                   <SportIcon name={category?.icon ?? 'Sparkles'} />
                 </span>

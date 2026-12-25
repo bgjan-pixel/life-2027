@@ -1,3 +1,4 @@
+import {iconInk} from '../lib/iconInk'
 import { Archive, CalendarPlus, Pencil, Trash2 } from 'lucide-react'
 import type { Habit } from '../types/habit'
 import { HabitIcon } from './HabitIcon'
@@ -33,7 +34,7 @@ export function HabitCard({
             : `${habit.name} für heute erledigen`
         }
       >
-        <span style={{ backgroundColor: habit.color }}>
+        <span style={{ backgroundColor: habit.color,color:iconInk(habit.color) }}>
           <HabitIcon name={habit.icon} />
         </span>
         <span>

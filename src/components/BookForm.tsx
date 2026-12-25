@@ -1,9 +1,13 @@
+import { Search } from './BookDiscovery'
+import { GenrePicker } from './Genres'
+import { bookGenres } from '../lib/readingCalculations'
 import { useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import type { Book, ReadingStatus } from '../types/reading'
 import { toDateKey, validatePageValue } from '../lib/readingCalculations'
 
 interface BookFormProps {
+  options: string[]
   book?: Book
   onSave: (book: Book) => void
   onClose: () => void
@@ -18,9 +22,10 @@ const statusLabels: Record<ReadingStatus, string> = {
   abandoned: 'Abgebrochen',
 }
 
-const today = toDateKey(new Date())
-
-export function BookForm({ book, onSave, onClose }: BookFormProps) {
+export function BookForm({ options, book, onSave, onClose }: BookFormProps) {
+  const [metadata, update] = useState<Record<string, string>>(
+    book?.metadata ?? {},
+  )
   const [title, setTitle] = useState(book?.title ?? '')
   const [author, setAuthor] = useState(book?.author ?? '')
   const [totalPages, setTotalPages] = useState(
@@ -29,7 +34,7 @@ export function BookForm({ book, onSave, onClose }: BookFormProps) {
   const [currentPage, setCurrentPage] = useState(
     book?.currentPage.toString() ?? '0',
   )
-  const [genre, setGenre] = useState(book?.genre ?? '')
+  const [genres, setGenres] = useState(bookGenres(book))
   const [coverUrl, setCoverUrl] = useState(book?.coverUrl ?? '')
   const [language, setLanguage] = useState(book?.language ?? '')
   const [startDate, setStartDate] = useState(book?.startDate ?? '')
@@ -94,14 +99,12 @@ export function BookForm({ book, onSave, onClose }: BookFormProps) {
       author: author.trim(),
       totalPages: total,
       currentPage: current,
-      genre: genre.trim() || undefined,
+      genres,
+      metadata,
       coverUrl: coverUrl || undefined,
       language: language.trim() || undefined,
       startDate: startDate || undefined,
-      completionDate:
-        status === 'read'
-          ? completionDate || today
-          : completionDate || undefined,
+      completionDate: completionDate || undefined,
       rating: ratingValue,
       status,
       notes: notes.trim(),
@@ -133,87 +136,200 @@ export function BookForm({ book, onSave, onClose }: BookFormProps) {
             <X size={20} />
           </button>
         </div>
+        <Search
+          pick={(i) => {
+            setTitle(i.title)
+            setAuthor(i.author)
+            setLanguage(i.language ?? '')
+            setTotalPages(i.totalPages?.toString() ?? '')
+            setCoverUrl(i.coverUrl ?? '')
+            update(i.metadata)
+          }}
+        />
         <form onSubmit={save}>
           <div className="form-grid">
             <label>
               Titel
-              <input value={title} onChange={(event) => setTitle(event.target.value)} required />
+              <input
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                required
+              />
             </label>
             <label>
               Autor
-              <input value={author} onChange={(event) => setAuthor(event.target.value)} required />
+              <input
+                value={author}
+                onChange={(event) => setAuthor(event.target.value)}
+                required
+              />
             </label>
           </div>
           <div className="form-grid">
             <label>
               Gesamtseiten (optional)
-              <input type="number" min="1" value={totalPages} onChange={(event) => setTotalPages(event.target.value)} />
+              <input
+                type="number"
+                min="1"
+                value={totalPages}
+                onChange={(event) => setTotalPages(event.target.value)}
+              />
             </label>
             <label>
               Aktuelle Seite
-              <input type="number" min="0" value={currentPage} onChange={(event) => setCurrentPage(event.target.value)} required />
+              <input
+                type="number"
+                min="0"
+                value={currentPage}
+                onChange={(event) => setCurrentPage(event.target.value)}
+                required
+              />
             </label>
           </div>
           <div className="form-grid">
-            <label>
-              Genre
-              <input value={genre} onChange={(event) => setGenre(event.target.value)} />
-            </label>
+            <GenrePicker options={options} value={genres} set={setGenres} />
             <label>
               Sprache
-              <input value={language} onChange={(event) => setLanguage(event.target.value)} />
+              <input
+                value={language}
+                onChange={(event) => setLanguage(event.target.value)}
+              />
             </label>
           </div>
+          <details className="studio">
+            <summary>Ausgabe und Beschreibung</summary>
+            {Object.entries({
+              isbn: 'ISBN',
+              publisher: 'Verlag',
+              year: 'Erscheinungsdatum',
+              format: 'Format',
+              description: 'Beschreibung',
+            }).map(([key, label]) => (
+              <label key={key}>
+                {label}
+                <textarea
+                  value={metadata[key] ?? ''}
+                  onChange={(e) =>
+                    update({ ...metadata, [key]: e.target.value })
+                  }
+                />
+              </label>
+            ))}
+          </details>
           <label>
             Lesestatus
-            <select value={status} onChange={(event) => setStatus(event.target.value as ReadingStatus)}>
+            <select
+              value={status}
+              onChange={(event) => {
+                const next = event.target.value as ReadingStatus
+                if (next === 'read')
+                  setCompletionDate(completionDate || toDateKey(new Date()))
+                if (status === 'read' && next !== 'read') setCompletionDate(book?.completionDate??'')
+                setStatus(next)
+              }}
+            >
               {Object.entries(statusLabels).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>
+                  {label}
+                </option>
               ))}
             </select>
           </label>
           <div className="form-grid">
             <label>
               Startdatum
-              <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+              <input
+                type="date"
+                value={startDate}
+                onChange={(event) => setStartDate(event.target.value)}
+              />
             </label>
             <label>
               Abschlussdatum
-              <input type="date" value={completionDate} onChange={(event) => setCompletionDate(event.target.value)} />
+              <input
+                type="date"
+                required={
+                  status === 'read' &&
+                  !(book?.status === 'read' && !book.completionDate)
+                }
+                value={completionDate}
+                onChange={(event) => setCompletionDate(event.target.value)}
+              />
             </label>
           </div>
           <label>
             Bewertung (1–5, halbe Sterne möglich)
-            <input type="number" min="1" max="5" step="0.5" value={rating} onChange={(event) => setRating(event.target.value)} />
+            <input
+              type="number"
+              min="1"
+              max="5"
+              step="0.5"
+              value={rating}
+              onChange={(event) => setRating(event.target.value)}
+            />
           </label>
           <label>
             Buchcover URL
-            <input type="url" value={coverUrl.startsWith('data:') ? '' : coverUrl} onChange={(event) => setCoverUrl(event.target.value)} placeholder="https://..." />
+            <input
+              type="url"
+              value={coverUrl.startsWith('data:') ? '' : coverUrl}
+              onChange={(event) => setCoverUrl(event.target.value)}
+              placeholder="https://..."
+            />
           </label>
           <label>
             Lokales Cover (max. 1,5 MB)
-            <input ref={fileInput} type="file" accept="image/*" onChange={(event) => handleUpload(event.target.files?.[0])} />
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              onChange={(event) => handleUpload(event.target.files?.[0])}
+            />
           </label>
           <label>
             Persönliche Rezension
-            <textarea rows={3} value={review} onChange={(event) => setReview(event.target.value)} />
+            <textarea
+              rows={3}
+              value={review}
+              onChange={(event) => setReview(event.target.value)}
+            />
           </label>
           <label>
             Lieblingszitate
-            <textarea rows={2} value={favoriteQuotes} onChange={(event) => setFavoriteQuotes(event.target.value)} />
+            <textarea
+              rows={2}
+              value={favoriteQuotes}
+              onChange={(event) => setFavoriteQuotes(event.target.value)}
+            />
           </label>
           <label>
             Wichtige Erkenntnisse
-            <textarea rows={2} value={insights} onChange={(event) => setInsights(event.target.value)} />
+            <textarea
+              rows={2}
+              value={insights}
+              onChange={(event) => setInsights(event.target.value)}
+            />
           </label>
           <label>
             Allgemeine Notizen
-            <textarea rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} />
+            <textarea
+              rows={2}
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+            />
           </label>
           {error && <p className="form-error">{error}</p>}
           <div className="modal-actions">
-            <button type="button" className="button secondary" onClick={onClose}>Abbrechen</button>
-            <button type="submit" className="button primary">Speichern</button>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={onClose}
+            >
+              Abbrechen
+            </button>
+            <button type="submit" className="button primary">
+              Speichern
+            </button>
           </div>
         </form>
       </section>

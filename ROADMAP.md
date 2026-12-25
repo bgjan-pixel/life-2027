@@ -216,7 +216,7 @@ Realer RLS-Test bestanden. 7.3.4 ist lokal technisch abgeschlossen. 7.3.5 und di
 - 7.5 – Speicherverbrauch durch Cover und Sicherungen, Aufbewahrung,
   Datenschutz externer Bild-URLs und Abhängigkeitsprüfung berücksichtigen.
 - 8.1 – Fehlende Browser-End-to-End-Tests für Auth, Navigation, Import und
-  mobile Formulare ergänzen. Registrierungsfelder sind kaum sichtbar.
+  mobile Formulare ergänzen. Kontrastkorrektur der Registrierung auf Geräten abnehmen.
 - Der persönliche Jahresziel-Tracker bleibt zurückgestellt.
 
 ## Phase 7.4 — Geräteübergreifende Synchronisierung
@@ -245,7 +245,46 @@ Status: offen
 - App-Store-Datenschutzangaben
 - Monitoring, Crash-Reporting und Fehleranalyse
 
-## Phase 8.1 — Mobile Optimierung
+## Phase 8.1 — Funktionserweiterungen und mobile Optimierung
+
+Status: lokale Umsetzung nach Freigabe vorgezogen. 7.3.5–7.5 bleiben offen.
+Keine Freigabe für Cloud-Migration oder Veröffentlichung. [Prüfstand](README.md).
+
+- 8.1A – F07, F01, F05 und F02 lokal integriert. Migration 004 isoliert geprüft.
+- 8.1B – F06 mit getrennten Skalen und gemeinsamen Fristen. Trendhinweise offen.
+- 8.1C – F08 mit Bereichsdetails und Zeitraumkorrekturen. Restfälle im Backlog.
+- 8.1D/E – F03 und F04 mit Open Library und lokalem Ranking. Anbieterrechte vor Veröffentlichung prüfen.
+- 8.1F – Kontrast und responsive Dialoge in Edge geprüft. Geräteabnahme offen.
+
+Umfang und Abnahme im [Backlog](BACKLOG.md). UX02 gilt ab der ersten
+Teilphase. Das Risiko gemischter Notenskalen vor dem Ausbau absichern.
+
+### 8.1A — Kategorien, Genres und Vorlagen
+
+F07 zuerst für F01 und F05 nutzen. F02 mit eigener Datenmigration
+vor Genre-Auswertungen und Buchempfehlungen abschließen.
+
+### 8.1B — Schulübersichten
+
+F06 erweitert beide vorhandenen Ansichten mit gemeinsamen Berechnungen.
+
+### 8.1C — Statistiken
+
+F08 beginnt mit Regressionstests für Zeiträume und Notensysteme.
+Danach Fachansichten und zentrale Zusammenfassung vereinheitlichen.
+
+### 8.1D — Online-Buchsuche
+
+F03 erst nach Anbieter-, Datenschutz- und Rechteprüfung integrieren.
+
+### 8.1E — Empfehlungen
+
+F04 benötigt stabile Ausgabenkennungen und erlaubte Kandidatendaten.
+
+### 8.1F — Auth-Formulare und mobile Abnahme
+
+UX01 und UX02 abschließen, einschließlich Hell- und Dunkelmodus,
+Performance und automatisierter Browserprüfungen.
 
 Status: offen
 
@@ -259,8 +298,7 @@ Status: offen
   - klare Fokuszustände
   - Eingabefelder auf Registrierung, Login und Passwort-Ansichten
   - responsive Darstellung auf Smartphone und Desktop
-- Bekannter Fehler: Eingabefelder der Registrierungsseite sind optisch kaum
-  sichtbar, obwohl sie bedienbar sind
+- Registrierungsfelder lokal korrigiert. Kontrast auf echten Geräten prüfen.
 
 ## Phase 8.2 — Vercel und öffentliche Webapp
 
@@ -319,3 +357,17 @@ Status: offen
 - Release-, Rollback- und Monitoring-Prozess
 
 Der erweiterte Jahresziel-Tracker bleibt ausdrücklich zurückgestellt.
+
+## Lokale Erweiterung · Stand nach Abschnitt 2
+
+1. Lesen, Empfehlungen und offene bzw. erledigte Aufgaben lokal korrigiert.
+2. Gemeinsame Symbole, Sportverwaltung und vier Lernmodi lokal integriert. Schema 3, SQL 005 nur isoliert geprüft. Geräte- und Dialogabnahme offen.
+3. **Als Nächstes** die statische navigationItems-Liste in AppLayout.tsx und validPages in App.tsx durch eine typisierte Modulregistrierung ersetzen. Zunächst mit unveränderter Standardnavigation testen. Anschließend aktive Reihenfolge, Favoriten und Sichtbarkeit über die vorhandene Settings-/Repository-Schicht mit getrennter Gast- und Kontozuordnung implementieren. Deaktivieren darf weder Daten löschen noch die schulische Aufgabenquelle abschalten.
+4. Notizen und ein globales Plus mit drei Standardaktionen und maximal vier konfigurierbaren Einträgen.
+5. Widgets, Onboarding, Favoriten und Farbthemen.
+6. Globale Suche, Kalender, Wochenplanung und Rückblick.
+7. Papierkorb und konfliktbewusstes Rückgängigmachen.
+8. Erinnerungen, Benachrichtigungszentrale und aufgabenbezogener Fokus.
+9. Geräte-, Bedienungs-, Statistik- und Performanceabnahme über alle Module.
+
+Abschnitte 3–9 sind offen. Die technischen Freigabeschritte 7.3.5–7.5 bleiben erforderlich. Individuell definierte Tracker sind eine spätere eigenständige Erweiterung.

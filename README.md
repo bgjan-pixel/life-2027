@@ -62,7 +62,7 @@ Die technische Stabilisierung ist wieder vollständig integriert:
 
 Die robuste lokale Datenspeicherung ist umgesetzt:
 
-- Zentrale Schema-Version `2`
+- Zentrale Schema-Version `2` in 7.2, aktuell `3`
 - Zod-Validierung aller Trackerdaten und verschachtelten Historien
 - Zentrale Migration-Registry für bisherige LocalStorage-Daten
 - Sicherung vor Migration, Import und Zurücksetzen
@@ -509,3 +509,41 @@ Browser, Ergebnis und ggf. bereinigte Fehlermeldung festhalten.
 Vor der Veröffentlichung die offenen Nachweise dokumentieren. Falls ein
 Redirect abgewiesen wird, Befund ohne Link dokumentieren und vor Änderungen
 am Supabase-Dashboard die Zustimmung einholen.
+
+## Vorgezogene lokale Erweiterungen 8.1
+
+Die Tracker verwenden den bisherigen Storage-Adapter. Sie bleiben im gleichen Browserprofil kontoübergreifend sichtbar. Bis 7.4 getrennte Browserprofile für unterschiedliche Personen verwenden. Keine automatische Übernahme in die Cloud.
+
+- **Habits, Aufgaben und Schule** – Symbol über die Vorschau wählen. Kategorien direkt im Aufgabenformular erstellen und bearbeiten. Vorlagen werden bei Auswahl gespeichert, auch wenn das Formular anschließend geschlossen wird. Archivieren erhält Verknüpfungen. Löschen ist auf unbenutzte eigene Kategorien begrenzt. Fachvorlagen setzen Name, Kürzel, Icon und Farbe. Die Schulübersicht zeigt Fristen und getrennte Noten und Punkte. A/B manuell im Stundenplan wählen. Die Hauptkarte kennzeichnet ihren A-Wochen-Hinweis.
+- **Lesen** – Genres im Formular kombinieren und über das Zahnrad am Genrefilter verwalten. Lokales Schema 2 wurde um optionale Felder ergänzt. Der Leser berücksichtigt das frühere Einzelgenre inklusive Kommas unverändert. Beim Bearbeiten wird es als Liste gespeichert. JSON-Import und Export berücksichtigen Katalog, Archiv, Präferenzen und Metadaten. Ältere App-Versionen können neue Felder ablehnen. Vor einem Downgrade Sicherung behalten.
+- **Online suchen** – Im Buchformular die optionale Suche öffnen. Ab drei Zeichen sendet sie nach 550 ms den Suchbegriff an [Open Library](https://openlibrary.org/dev/docs/api/search). Die Ausgabe liefert verfügbare Seitenzahlen und Beschreibungen. Bis zu 50 Varianten pro Werk. Keine Zugangsdaten nötig. Suchantworten für fünf Minuten im Arbeitsspeicher, maximal 30 Einträge und mindestens 1,05 Sekunden zwischen API-Starts je Tab. Cover können auch beim späteren Anzeigen IP-Adresse und Buchinteresse offenlegen. Gespeicherte Texte sind lokal verfügbar, externe Bilder brauchen ggf. Internet.
+- **Bücher entdecken** – Interessen oder Vorschläge auswählen und den angezeigten Begriff ausdrücklich abrufen. Bis zu 30 Kandidaten werden lokal nach Genre, Autor, Bewertung, Sprache, Wunschliste und Feedback gewichtet. Nur passende Reihen erscheinen. Ohne Übereinstimmung gibt es allgemeine Treffer. Keine Übertragung der gesamten Bibliothek. Der Dienst eignet sich für kleine interaktive Abfragen. [Nutzungsgrenzen](https://openlibrary.org/developers/api), Bild- und Textrechte, Datenschutz und Last vor Veröffentlichung erneut prüfen.
+- **Statistiken** – Der Statistikbutton einer Fachseite öffnet die zugehörigen Details. Zentral gelten gemeinsame Zeiträume einschließlich freier Grenzen. Vergleich nur bei festen Perioden. Die Jahreszielanzeige nennt ihr Bezugsjahr. Lese-Seitenzahlen beziehen sich auf abgeschlossene Bücher. Die bisherigen Fachansichten behalten teils eigene Filter.
+
+### Prüfstand und Grenzen
+
+Lokal bestanden sind Lint, 101 Node-Tests, TypeScript und Vite-Build. Zusätzliche Prüfskripte sind außerhalb der CI und benötigen keine Produktionsabhängigkeiten. Bei Bedarf einmalig im Projekt mit `npm.cmd install --prefix .local-checks --ignore-scripts --no-save @electric-sql/pglite playwright-core` bereitstellen.
+
+- `node .local-checks/verify.mjs` führt 001–005 in einem flüchtigen PGlite mit simulierter Auth-Umgebung aus. Prüft ein Altgenre mit Komma, eigenen Lesezugriff sowie fremdes Lesen und Ändern am Buch. Das ersetzt keine reale RLS-Matrix. **004 und 005 sind nicht auf Supabase angewendet.** Sie ergänzen bestehende Tabellen ohne Policy-Änderung. Vor realer Ausführung Freigabe einholen.
+- `node .local-checks/browser.mjs` nach Build mit installiertem Edge. Separates Testprofil, 375 px hell und 1280 px dunkel, Registrierungsrahmen, Icon- und Vorlagenauswahl, Aufgabenformular, Statistikdetails und Buchformular. Verwendet die echte Tolkien-Suche und Ausgabendaten, speichert zwei Genres, lädt neu und betätigt die Wunschlistenaktion. Andere externe Anfragen einschließlich Cover und Supabase sind gesperrt.
+- Offen bleiben vollständige Abnahme auf echten Geräten, visuelle Prüfung der Kontraste und Cover, seltene Ausgaben, vollständige Trend- und Serienauswertungen sowie die bisherigen offenen Auth-Fälle.
+
+## Lokale Korrekturen und Tracker · Abschnitte 1 und 2
+
+### Abschnitt 1 · Lesen und Aufgaben
+
+- Der Filter benutzte bisher eine Mindestbewertung. Die Auswahl gruppiert jetzt nach ganzzahligem Anteil inklusive halber Sterne und kombiniert Status, Genre und Abschlussjahr. Ohne Bewertung ist separat wählbar.
+- Leseseite und Dashboard waren fest auf 2027 eingestellt. Die Schnellaktion verwendete ein UTC-Datum vom Laden der Seite. Das konnte vom lokalen Abschlussdatum abweichen. Welcher Fall ein bestimmtes persönliches Buch betraf, wurde nicht anhand privater Daten überprüft. Beide Ansichten verwenden jetzt dasselbe Zieljahr. Die Auswahl wird lokal gespeichert. Ohne Auswahl gilt das lokale Kalenderjahr. Gespeicherte Zielwerte bleiben jahresbezogen. Nur gelesene Bücher mit bekanntem Abschlussdatum zählen pro ID einmal. Datum über Bearbeiten korrigieren. Historische undatierte Bücher bleiben undatiert.
+- Genre-Chips umbrechen einzeln. Verwaltung über die Einstellungen am jeweiligen Filter. Empfehlungen verwenden gemeinsame Werk-, ISBN- und Titel/Autor-Prüfung über alle Reihen. Die bisher unabhängigen Filter lieferten Überschneidungen. Nur Sprachübereinstimmung reicht nicht für persönliche Vorschläge. Bei explizitem Abruf werden bekannte Autoren und Genres als entsprechende Suchfelder an Open Library geschickt, optional mit Sprachfilter. Unvollständige Metadaten begrenzen die Zuordnung.
+- Zuvor wählte die Aufgabenkarte teils den ältesten offenen statt des angezeigten Termins und zeigte nur den letzten Abschluss. Aktive Listen zeigen jeweils das passende offene Vorkommen pro Aufgabe. Erledigt zeigt alle gespeicherten Abschlüsse, filtert nach lokalem Erledigungsdatum und erlaubt die Einzelrücknahme. Hausaufgaben verwenden dieselben Einträge und Schaltflächen für offen und erledigt.
+
+### Abschnitt 2 · Sport und Lernzeit
+
+- 43 optionale Sportvorlagen, gemeinsame Symbolauswahl und kontrastabhängige Symbolfarbe. Die Sportverwaltung hält Referenzen über die ID stabil. Archivierte Sportarten bleiben in der Historie. Direkte Löschung ist nur ohne verknüpfte Einheiten möglich. Lokal bestimmt die Listenposition die Reihenfolge, für Sync ist sort_order vorgesehen.
+- Pomodoro, Deep Focus, individuelle Dauer und Stoppuhr unter Schule → Lernzeit. Für die Speicherung wird ein Fach benötigt. Zeitstempel und akkumulierte Sekunden überstehen Navigation und Neuladen. Nach einer Lernphase läuft die Pause automatisch. Der nächste Zyklus wird bewusst gestartet, damit im Hintergrund keine fiktiven weiteren Lernphasen entstehen. Erst beim Speichern entsteht ein Eintrag mit gerundeten Minuten und lokalem Speicherdatum. Keine Aufteilung über Mitternacht. Ton und Browserhinweis sind optional, nur in der geöffneten Timeransicht möglich und bei Gerätesperre nicht garantiert.
+- Lokales Schema 3 nutzt den bisherigen zentralen Schlüssel. Vor dem Upgrade wird der validierte v2-Originaltext unter life-2027.migration-backup.v2. mit Zeitstempel gesichert. Bei fehlgeschlagener Sicherung bleibt die Quelle unverändert und der Adapter sperrt Schreibzugriffe. Bestehende Timer erhalten Stoppuhr als Modus. Alte Exporte bleiben importierbar. SQL 005 ergänzt Timer und Sportarten ohne neue Policies. Der isolierte Test prüft auch Altwerte und fremde Lese- und Änderungsversuche.
+- Prüfungen nach Abschnitt 1 mit 97, nach Abschnitt 2 mit 101 lokalen Tests. Jeweils Lint, TypeScript, Build und Diff-Prüfung. `node .local-checks/workflows.mjs` prüft nach Build offline in Edge bei 375 und 1280 px den Jahreswechsel im Filter, Genre-Chips, Hausaufgaben, Wiederöffnung über Aufgaben, Timer-Neuladen und Sportarchiv. Echte Benachrichtigungsberechtigungen und physische Geräte sind nicht Teil dieser Tests.
+
+### Nachprüfung des Jahresleseziels
+
+Der Vorher-Test mit zwei regulären Abschlüssen für 2026 ergab bereits 0 → 1 → 2. Reproduzierbar scheiterte die zentrale Validierung bei einem synthetischen v2-Buch mit deutschem Datum. Ein fehlendes Datum schloss einzelne Bücher aus. Das gewählte Zieljahr ging beim Neuladen verloren. Der konkrete Inhalt persönlicher Bücher wurde nicht ausgelesen. Eindeutige deutsche Datumswerte und ISO-Zeitstempel werden nun vor der Validierung auf den angegebenen Kalendertag abgebildet. Vor einer Korrektur im zentralen Speicher bleibt der Originaltext gesichert. Unbekannte Abschlussdaten lassen sich über „Welche Bücher zählen?“ ergänzen. Unter „Lesen“ und auf dem Dashboard gilt dieselbe Berechnung. Der Test `node .local-checks/goal.mjs` prüft beide Breiten, Schnellaktion, Formular, Wechsel 2026/27, Neuladen, Dashboard, Altbestand und Nachtrag. Der Browser-Test mit Open Library prüft außerdem ein übernommenes Buch mit Abschlussdatum.

@@ -2,18 +2,15 @@ import { useState } from 'react'
 import { X } from 'lucide-react'
 import type { SportActivity, SportCategory } from '../types/sport'
 import { toDateKey } from '../lib/sportStats'
-import { sportIconNames } from './sportIconNames'
+import { IconPicker, HabitIcon } from './HabitIcon'
+import { sports } from '../data/templates'
 
 interface SportFormProps {
   activity?: SportActivity
   categories: SportCategory[]
   initialDate?: string
   onSave: (activity: SportActivity) => void
-  onCreateCategory: (
-    name: string,
-    color: string,
-    icon: string,
-  ) => SportCategory
+  onCreateCategory: (name: string, color: string, icon: string) => SportCategory
   onClose: () => void
 }
 
@@ -28,15 +25,14 @@ export function SportForm({
   onClose,
 }: SportFormProps) {
   const [categoryId, setCategoryId] = useState(
-    activity?.categoryId ?? categories[0]?.id ?? '',
+    activity?.categoryId ?? categories.find((c) => !c.archived)?.id ?? '',
   )
-  const [date, setDate] = useState(
-    activity?.date ?? initialDate ?? defaultDate,
-  )
+  const [date, setDate] = useState(activity?.date ?? initialDate ?? defaultDate)
   const [duration, setDuration] = useState(
     activity?.durationMinutes?.toString() ?? '',
   )
   const [notes, setNotes] = useState(activity?.notes ?? '')
+  const [query, search] = useState('')
   const [newCategoryName, setNewCategoryName] = useState('')
   const [newCategoryColor, setNewCategoryColor] = useState('#D4C5E2')
   const [newCategoryIcon, setNewCategoryIcon] = useState('Sparkles')
@@ -45,11 +41,22 @@ export function SportForm({
     event.preventDefault()
     let selectedCategory = categoryId
     if (newCategoryName.trim()) {
-      selectedCategory = onCreateCategory(
-        newCategoryName.trim(),
-        newCategoryColor,
-        newCategoryIcon,
-      ).id
+      const existing = categories.find(
+        (c) => c.name.toLowerCase() === newCategoryName.trim().toLowerCase(),
+      )
+      if (existing?.archived) {
+        alert(
+          'Bitte die vorhandene Sportart zuerst im Sportbereich wiederherstellen.',
+        )
+        return
+      }
+      selectedCategory =
+        existing?.id ??
+        onCreateCategory(
+          newCategoryName.trim(),
+          newCategoryColor,
+          newCategoryIcon,
+        ).id
     }
     if (!selectedCategory) return
 
@@ -93,14 +100,20 @@ export function SportForm({
             Sportart
             <select
               value={categoryId}
-              onChange={(event) => setCategoryId(event.target.value)}
-              required
+              onChange={(event) => {
+                setCategoryId(event.target.value)
+                setNewCategoryName('')
+              }}
+              required={!newCategoryName.trim()}
             >
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
+              <option value="">Vorlage oder eigene Sportart wählen</option>
+              {categories
+                .filter((c) => !c.archived || c.id === activity?.categoryId)
+                .map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
             </select>
           </label>
 
@@ -138,13 +151,52 @@ export function SportForm({
           </label>
 
           <fieldset className="sport-category-fieldset">
-            <legend>Eigene Sportart erstellen (optional)</legend>
+            <legend>Neue Sportart</legend>
+            <details className="studio">
+              <summary>Aus Vorlagen wählen</summary>
+              <input
+                placeholder="Sportart oder Gruppe suchen"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+              <div className="choices">
+                {sports
+                  .filter(
+                    (t) =>
+                      (t.group + ' ' + t.name)
+                        .toLowerCase()
+                        .includes(query.toLowerCase()) &&
+                      !categories.some(
+                        (c) => c.name.toLowerCase() === t.name.toLowerCase(),
+                      ),
+                  )
+                  .map((t) => (
+                    <button
+                      type="button"
+                      key={t.name}
+                      aria-pressed={newCategoryName === t.name}
+                      onClick={() => {
+                        setCategoryId('')
+                        setNewCategoryName(t.name)
+                        setNewCategoryColor(t.color)
+                        setNewCategoryIcon(t.icon)
+                      }}
+                    >
+                      <HabitIcon name={t.icon} />
+                      {t.name}
+                    </button>
+                  ))}
+              </div>
+            </details>
             <div className="form-grid sport-category-grid">
               <label>
                 Name
                 <input
                   value={newCategoryName}
-                  onChange={(event) => setNewCategoryName(event.target.value)}
+                  onChange={(event) => {
+                    setNewCategoryName(event.target.value)
+                    setCategoryId('')
+                  }}
                   placeholder="z. B. Kletterhalle"
                 />
               </label>
@@ -153,29 +205,23 @@ export function SportForm({
                 <input
                   type="color"
                   value={newCategoryColor}
-                  onChange={(event) =>
-                    setNewCategoryColor(event.target.value)
-                  }
+                  onChange={(event) => setNewCategoryColor(event.target.value)}
                 />
               </label>
             </div>
-            <label>
-              Icon
-              <select
-                value={newCategoryIcon}
-                onChange={(event) => setNewCategoryIcon(event.target.value)}
-              >
-                {sportIconNames.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <IconPicker
+              color={newCategoryColor}
+              value={newCategoryIcon}
+              onChange={setNewCategoryIcon}
+            />
           </fieldset>
 
           <div className="modal-actions">
-            <button type="button" className="button secondary" onClick={onClose}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={onClose}
+            >
               Abbrechen
             </button>
             <button type="submit" className="button primary">

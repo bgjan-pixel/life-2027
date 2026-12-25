@@ -1,3 +1,4 @@
+import {iconInk} from '../lib/iconInk'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import type { SportActivity, SportCategory } from '../types/sport'
@@ -110,7 +111,7 @@ export function SportCalendar({
                   return (
                     <i
                       key={activity.id}
-                      style={{ backgroundColor: category?.color ?? '#DADADA' }}
+                      style={{ backgroundColor: category?.color ?? '#DADADA',color:iconInk(category?.color??'#DADADA') }}
                       title={category?.name}
                     />
                   )
@@ -151,7 +152,7 @@ export function SportCalendar({
                 className="calendar-activity"
                 onClick={() => onEdit(activity)}
               >
-                <span style={{ backgroundColor: category?.color }}>
+                <span style={{ backgroundColor: category?.color,color:iconInk(category?.color??'#DADADA') }}>
                   <SportIcon name={category?.icon ?? 'Sparkles'} />
                 </span>
                 <strong>{category?.name ?? 'Sport'}</strong>

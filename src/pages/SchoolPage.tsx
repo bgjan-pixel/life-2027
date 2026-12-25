@@ -1,11 +1,17 @@
-import { useEffect, useState } from 'react'
+import { iconInk } from '../lib/iconInk'
+import { taskRows } from '../lib/taskSelectors'
+import { useClock } from '../hooks/useClock'
+import { schoolOverview } from '../lib/schoolOverview'
+import { subjects as templates } from '../data/templates'
+import { IconPicker, HabitIcon } from '../components/HabitIcon'
+import { useState } from 'react'
+import { StudyTimer } from '../components/StudyTimer'
 import {
   BookOpen,
   CalendarDays,
   Clock,
   GraduationCap,
   Plus,
-  Timer,
   Trash2,
   BarChart3,
 } from 'lucide-react'
@@ -32,7 +38,6 @@ import {
   calculateSubjectAverage,
   daysUntil,
   getNextHoliday,
-  getWeekPlan,
   learningMinutes,
   startOfWeek,
   targetStatus,
@@ -108,26 +113,31 @@ export function SchoolPage({
 }: SchoolPageProps) {
   const [view, setView] = useState<SchoolView>('overview')
   const [form, setForm] = useState<
-    'subject' | 'grade' | 'exam' | 'learning' | 'timetable' | 'holiday' | 'homework' | null
+    | 'subject'
+    | 'grade'
+    | 'exam'
+    | 'learning'
+    | 'timetable'
+    | 'holiday'
+    | 'homework'
+    | null
   >(null)
   const [editingId, setEditingId] = useState<string>()
   const [weekType, setWeekType] = useState<'A' | 'B'>('A')
-  const [chartSubjectId, setChartSubjectId] = useState('')
+  const [chartSubjectId, setChartSubjectId] = useState(
+    data.subjects.find((s) => !s.isArchived)?.id ?? '',
+  )
   const [chartTerm, setChartTerm] = useState<'all' | '1' | '2'>('all')
   const [chartYear, setChartYear] = useState('all')
-  const [timerTick, setTimerTick] = useState(0)
-  const today = currentDateKey
+  const clockDate = useClock()
+  const today = toDateKey(clockDate)
+  const [done, setDone] = useState(false)
   const activeSubjects = data.subjects.filter((subject) => !subject.isArchived)
-  const homework = tasks.filter((task) => task.source === 'school')
-
-  useEffect(() => {
-    if (!data.timer?.running) return
-    const interval = window.setInterval(
-      () => setTimerTick(Date.now()),
-      1000,
-    )
-    return () => window.clearInterval(interval)
-  }, [data.timer?.running])
+  const homework = taskRows(
+    tasks.filter((t) => t.source === 'school'),
+    done ? 'completed' : 'all',
+    today,
+  )
 
   function saveSubject(subject: Subject) {
     setData((current) => ({
@@ -155,7 +165,6 @@ export function SchoolPage({
         : current.exams,
     }))
   }
-
 
   function saveExam(exam: Exam) {
     setData((current) => ({
@@ -198,15 +207,17 @@ export function SchoolPage({
   }
 
   const nextHoliday = getNextHoliday(data.holidays, today)
-  const nextExam = [...data.exams]
-    .filter((exam) => exam.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date))[0]
-  const todayPlan = getWeekPlan(data.timetable, currentDate, weekType)
-  const learningToday = learningMinutes(
-    data.learningSessions,
-    today,
-    today,
-  )
+  const {
+    summary,
+    grades,
+    exams,
+    homework: pending,
+    plan: todayPlan,
+    next,
+    clock,
+  } = schoolOverview(data, tasks, clockDate, weekType)
+  const nextExam = exams[0]
+  const learningToday = learningMinutes(data.learningSessions, today, today)
   const weekStart = startOfWeek(currentDate)
   const learningWeek = learningMinutes(
     data.learningSessions,
@@ -214,41 +225,15 @@ export function SchoolPage({
     currentDateKey,
   )
 
-  const averages = activeSubjects
-    .map((subject) => ({
-      subject,
-      average: calculateSubjectAverage(subject, data.grades),
-    }))
-    .filter((item) => item.average !== null)
-  const gradeAverage =
-    averages.length === 0
-      ? null
-      : Math.round(
-          (averages.reduce(
-            (sum, item) => sum + (item.average ?? 0),
-            0,
-          ) /
-            averages.length) *
-            100,
-        ) / 100
   const chartSubject = data.subjects.find(
     (subject) => subject.id === chartSubjectId,
   )
   const chartGrades = data.grades.filter(
     (grade) =>
-      (!chartSubjectId || grade.subjectId === chartSubjectId) &&
+      grade.subjectId === chartSubjectId &&
       (chartTerm === 'all' || grade.term === chartTerm) &&
       (chartYear === 'all' || grade.schoolYear === chartYear),
   )
-
-  const timerSeconds = data.timer
-    ? data.timer.accumulatedSeconds +
-      (data.timer.running && data.timer.startedAt && timerTick > 0
-        ? Math.floor(
-            (timerTick - new Date(data.timer.startedAt).getTime()) / 1000,
-          )
-        : 0)
-    : 0
 
   return (
     <div className="page school-page">
@@ -256,7 +241,9 @@ export function SchoolPage({
         <div>
           <p className="eyebrow">Schultracker</p>
           <h1>Meine Schule</h1>
-          <p className="page-subtitle">Noten, Prüfungen, Hausaufgaben und Lernzeit.</p>
+          <p className="page-subtitle">
+            Noten, Prüfungen, Hausaufgaben und Lernzeit.
+          </p>
         </div>
         <button
           type="button"
@@ -293,8 +280,8 @@ export function SchoolPage({
           <section className="school-overview-grid">
             <OverviewCard
               icon={GraduationCap}
-              label="Gesamtnotendurchschnitt"
-              value={gradeAverage?.toLocaleString('de-DE') ?? '—'}
+              label="Fachmittel nach System"
+              value={summary}
             />
             <OverviewCard
               icon={CalendarDays}
@@ -308,28 +295,87 @@ export function SchoolPage({
             <OverviewCard
               icon={BookOpen}
               label="Offene Hausaufgaben"
-              value={String(
-                homework.filter(
-                  (task) =>
-                    !task.completionHistory.some(
-                      (entry) => entry.occurrenceDate === task.dueDate,
-                    ),
-                ).length,
-              )}
+              value={String(pending.length)}
             />
             <OverviewCard
               icon={Clock}
               label="Lernzeit diese Woche"
-              value={`${Math.round(learningWeek / 60 * 10) / 10} Std.`}
+              value={`${Math.round((learningWeek / 60) * 10) / 10} Std.`}
             />
           </section>
 
+          <div className="school-dashboard-grid">
+            <section className="studio">
+              <h2>Prüfungen</h2>
+              {!exams.length && 'Keine Termine'}
+              {exams.slice(0, 5).map((e) => (
+                <article key={e.id}>
+                  <strong>
+                    {e.name} ·{' '}
+                    {e.days === 0 ? 'Heute' : 'In ' + e.days + ' Tagen'}
+                  </strong>
+                  <p>
+                    {e.type} · {e.topic}
+                  </p>
+                  {e.date} {e.time}
+                </article>
+              ))}
+            </section>
+            <section className="studio">
+              <h2>
+                Hausaufgaben · {pending.filter((t) => t.late).length} überfällig
+              </h2>
+              {!pending.length && 'Alles erledigt'}
+              {pending.slice(0, 5).map((t) => (
+                <article key={t.id}>
+                  <strong>
+                    {t.name} · {t.title}
+                  </strong>
+                  <p>
+                    {t.late ? 'Überfällig · ' : ''}
+                    {t.due} {t.dueTime} · Priorität{' '}
+                    {
+                      { low: 'niedrig', medium: 'mittel', high: 'hoch' }[
+                        t.priority
+                      ]
+                    }
+                  </p>
+                </article>
+              ))}
+              <button type="button" onClick={() => setView('homework')}>
+                Aufgaben öffnen
+              </button>
+            </section>
+          </div>
+          <details className="studio">
+            <summary>
+              Fachnoten und Lernzeiten · heute {learningToday} min
+            </summary>
+            {grades.map(({ s, value }) => (
+              <p key={s.id}>
+                {s.name} · {value}{' '}
+                {s.gradingSystem === 'points' ? 'Punkte' : 'Note'} · Ziel{' '}
+                {s.target ?? '–'}
+              </p>
+            ))}
+            {activeSubjects.map((s) => (
+              <p key={s.id}>
+                {s.name} ·{' '}
+                {learningMinutes(
+                  data.learningSessions.filter((l) => l.subjectId === s.id),
+                  toDateKey(weekStart),
+                  today,
+                )}{' '}
+                min diese Woche
+              </p>
+            ))}
+          </details>
           <div className="school-dashboard-grid">
             <section className="card school-panel">
               <div className="card-heading">
                 <div>
                   <p className="eyebrow">Heute</p>
-                  <h2>Stundenplan</h2>
+                  <h2>Stundenplan · Woche {weekType}</h2>
                 </div>
                 <button type="button" onClick={() => setView('timetable')}>
                   Öffnen
@@ -347,7 +393,18 @@ export function SchoolPage({
                   >
                     <strong>{subject?.name ?? 'Fach'}</strong>
                     <span>
-                      {entry.startTime}–{entry.endTime}
+                      {entry.id === next?.id
+                        ? entry.startTime <= clock
+                          ? 'Jetzt · '
+                          : 'Als Nächstes · '
+                        : ''}
+                      {entry.exception === 'cancelled'
+                        ? 'Entfällt · '
+                        : entry.exception === 'changed'
+                          ? 'Geändert · '
+                          : ''}
+                      {entry.startTime}–{entry.endTime}{' '}
+                      {entry.teacher ?? subject?.teacher}
                       {entry.room ? ` · Raum ${entry.room}` : ''}
                     </span>
                   </div>
@@ -383,6 +440,9 @@ export function SchoolPage({
           </div>
 
           <section className="school-actions">
+            <button type="button" onClick={() => setView('learning')}>
+              Lerntimer öffnen
+            </button>
             <button type="button" onClick={() => openForm('grade')}>
               <Plus size={18} /> Note hinzufügen
             </button>
@@ -428,7 +488,9 @@ export function SchoolPage({
                   className="subject-average-card"
                   style={{ borderTopColor: subject.color }}
                 >
-                  <strong>{subject.name}</strong>
+                  <strong>
+                    <HabitIcon name={subject.icon} /> {subject.name}
+                  </strong>
                   <span>
                     {average?.toLocaleString('de-DE') ?? 'Noch keine Noten'}
                   </span>
@@ -437,7 +499,10 @@ export function SchoolPage({
                     <p>Ziel: {subject.target.toLocaleString('de-DE')}</p>
                   )}
                   <div className="subject-actions">
-                    <button type="button" onClick={() => openForm('subject', subject.id)}>
+                    <button
+                      type="button"
+                      onClick={() => openForm('subject', subject.id)}
+                    >
                       Bearbeiten
                     </button>
                     <button
@@ -479,7 +544,7 @@ export function SchoolPage({
                 value={chartSubjectId}
                 onChange={(event) => setChartSubjectId(event.target.value)}
               >
-                <option value="">Alle Fächer</option>
+                <option value="">Fach wählen</option>
                 {activeSubjects.map((subject) => (
                   <option key={subject.id} value={subject.id}>
                     {subject.name}
@@ -521,7 +586,12 @@ export function SchoolPage({
                   }))}
               >
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-                <YAxis domain={[0, 15]} reversed />
+                <YAxis
+                  domain={
+                    chartSubject?.gradingSystem === 'points' ? [0, 15] : [1, 6]
+                  }
+                  reversed={chartSubject?.gradingSystem !== 'points'}
+                />
                 <Tooltip />
                 <Line
                   type="monotone"
@@ -596,9 +666,7 @@ export function SchoolPage({
               const dateKey = `${currentDate.getFullYear()}-${String(
                 currentDate.getMonth() + 1,
               ).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-              const exams = data.exams.filter(
-                (exam) => exam.date === dateKey,
-              )
+              const exams = data.exams.filter((exam) => exam.date === dateKey)
               return (
                 <div key={dateKey} className={exams.length ? 'has-exam' : ''}>
                   <strong>{day}</strong>
@@ -667,30 +735,57 @@ export function SchoolPage({
               <Plus size={17} /> Hausaufgabe
             </button>
           </div>
-          {homework.map((task) => (
-            <article key={task.id} className="school-list-row">
+          <div className="school-tabs">
+            {[false, true].map((value) => (
               <button
                 type="button"
-                className="task-check"
-                onClick={() => onToggleTask(task, task.dueDate)}
+                key={String(value)}
+                aria-pressed={done === value}
+                className={done === value ? 'active' : ''}
+                onClick={() => setDone(value)}
               >
-                {task.completionHistory.some(
-                  (entry) => entry.occurrenceDate === task.dueDate,
-                )
-                  ? '✓'
-                  : ''}
+                {value ? 'Erledigt' : 'Offen'}
               </button>
+            ))}
+          </div>
+          {homework.map(({ task, occurrenceDate, completedAt }) => (
+            <article className="school-list-row" key={task.id + occurrenceDate}>
               <div>
-                <strong>{task.title}</strong>
-                <small>
-                  {task.dueDate} ·{' '}
-                  {data.subjects.find(
-                    (subject) => subject.id === task.subjectId,
-                  )?.name ?? 'Fach'}
-                </small>
+                <strong>
+                  {task.title} ·{' '}
+                  {data.subjects.find((s) => s.id === task.subjectId)?.name}
+                </strong>
+                <p>
+                  {!completedAt && occurrenceDate < today
+                    ? 'Überfällig · '
+                    : ''}
+                  Fällig {occurrenceDate} {task.dueTime} · Priorität{' '}
+                  {
+                    { low: 'niedrig', medium: 'mittel', high: 'hoch' }[
+                      task.priority
+                    ]
+                  }
+                </p>
+                {completedAt && (
+                  <small>
+                    Erledigt am{' '}
+                    {new Date(completedAt).toLocaleDateString('de-DE')}
+                  </small>
+                )}
                 {task.description && <p>{task.description}</p>}
               </div>
-              <button type="button" onClick={() => onDeleteTask(task.id)}>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => onToggleTask(task, occurrenceDate)}
+              >
+                {completedAt ? 'Wieder öffnen' : 'Erledigen'}
+              </button>
+              <button
+                type="button"
+                aria-label="Hausaufgabe löschen"
+                onClick={() => onDeleteTask(task.id)}
+              >
                 <Trash2 size={17} />
               </button>
             </article>
@@ -716,94 +811,7 @@ export function SchoolPage({
               <Plus size={17} /> Manuell erfassen
             </button>
           </div>
-          <div className="learning-timer">
-            <Timer size={24} />
-            <strong>
-              {String(Math.floor(timerSeconds / 3600)).padStart(2, '0')}:
-              {String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, '0')}:
-              {String(timerSeconds % 60).padStart(2, '0')}
-            </strong>
-            <select
-              value={data.timer?.subjectId ?? activeSubjects[0]?.id ?? ''}
-              onChange={(event) =>
-                setData((current) => ({
-                  ...current,
-                  timer: current.timer
-                    ? { ...current.timer, subjectId: event.target.value }
-                    : {
-                        subjectId: event.target.value,
-                        running: false,
-                        accumulatedSeconds: 0,
-                      },
-                }))
-              }
-            >
-              {activeSubjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {subject.name}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() =>
-                setData((current) => {
-                  if (!current.timer) {
-                    return {
-                      ...current,
-                      timer: {
-                        subjectId: activeSubjects[0]?.id ?? '',
-                        running: true,
-                        startedAt: new Date().toISOString(),
-                        accumulatedSeconds: 0,
-                      },
-                    }
-                  }
-                  const elapsed = current.timer.startedAt
-                    ? Math.floor(
-                        (Date.now() -
-                          new Date(current.timer.startedAt).getTime()) /
-                          1000,
-                      )
-                    : 0
-                  return {
-                    ...current,
-                    timer: current.timer.running
-                      ? {
-                          ...current.timer,
-                          running: false,
-                          startedAt: undefined,
-                          accumulatedSeconds:
-                            current.timer.accumulatedSeconds + elapsed,
-                        }
-                      : {
-                          ...current.timer,
-                          running: true,
-                          startedAt: new Date().toISOString(),
-                        },
-                  }
-                })
-              }
-            >
-              {data.timer?.running ? 'Pause' : 'Start'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (!data.timer) return
-                saveLearning({
-                  id: crypto.randomUUID(),
-                  subjectId: data.timer.subjectId,
-                  date: today,
-                  durationMinutes: Math.max(1, Math.round(timerSeconds / 60)),
-                  createdAt: new Date().toISOString(),
-                })
-                setData((current) => ({ ...current, timer: null }))
-              }}
-            >
-              Stopp & speichern
-            </button>
-          </div>
+          <StudyTimer data={data} setData={setData} />
           <div className="learning-stats">
             <div>
               <strong>{learningMinutes(data.learningSessions)} Min.</strong>
@@ -852,7 +860,18 @@ export function SchoolPage({
             {[1, 2, 3, 4, 5, 6, 7].map((weekday) => (
               <div key={weekday}>
                 <strong>
-                  {['', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'][weekday]}
+                  {
+                    [
+                      '',
+                      'Montag',
+                      'Dienstag',
+                      'Mittwoch',
+                      'Donnerstag',
+                      'Freitag',
+                      'Samstag',
+                      'Sonntag',
+                    ][weekday]
+                  }
                 </strong>
                 {data.timetable
                   .filter(
@@ -869,7 +888,19 @@ export function SchoolPage({
                         key={entry.id}
                         style={{ backgroundColor: subject?.color }}
                       >
-                        {subject?.name} · {entry.startTime}–{entry.endTime}
+                        {subject?.name} ·{' '}
+                        {entry.id === next?.id
+                          ? entry.startTime <= clock
+                            ? 'Jetzt · '
+                            : 'Als Nächstes · '
+                          : ''}
+                        {entry.exception === 'cancelled'
+                          ? 'Entfällt · '
+                          : entry.exception === 'changed'
+                            ? 'Geändert · '
+                            : ''}
+                        {entry.startTime}–{entry.endTime}{' '}
+                        {entry.teacher ?? subject?.teacher}
                       </span>
                     )
                   })}
@@ -969,7 +1000,14 @@ function SchoolForm({
   onSaveHomework,
   onClose,
 }: {
-  mode: 'subject' | 'grade' | 'exam' | 'learning' | 'timetable' | 'holiday' | 'homework'
+  mode:
+    | 'subject'
+    | 'grade'
+    | 'exam'
+    | 'learning'
+    | 'timetable'
+    | 'holiday'
+    | 'homework'
   data: SchoolData
   editingId?: string
   onSaveSubject: (subject: Subject) => void
@@ -982,13 +1020,14 @@ function SchoolForm({
   onClose: () => void
 }) {
   const today = formToday
+  const [query, search] = useState('')
   const [subject, setSubject] = useState(
-    data.subjects.find((item) => item.id === editingId) ??
-      defaultSubject(),
+    data.subjects.find((item) => item.id === editingId) ?? defaultSubject(),
   )
-  const linkedExam = mode === 'grade'
-    ? data.exams.find((exam) => exam.id === editingId)
-    : undefined
+  const linkedExam =
+    mode === 'grade'
+      ? data.exams.find((exam) => exam.id === editingId)
+      : undefined
   const [subjectId, setSubjectId] = useState(
     linkedExam?.subjectId ?? data.subjects[0]?.id ?? '',
   )
@@ -1021,6 +1060,17 @@ function SchoolForm({
     const now = new Date().toISOString()
     if (mode === 'subject') {
       const typed = subject as Subject
+      if (
+        data.subjects.some(
+          (s) =>
+            s.id !== editingId &&
+            s.name.toLowerCase() === typed.name.trim().toLowerCase() &&
+            s.schoolYear === typed.schoolYear &&
+            s.term === typed.term,
+        ) &&
+        !confirm('Dieses Fach existiert bereits. Trotzdem anlegen?')
+      )
+        return
       onSaveSubject({
         ...typed,
         weightingGroups:
@@ -1035,13 +1085,10 @@ function SchoolForm({
                     name: name.trim(),
                     percentage: Number(percentage),
                   }
-
                 })
                 .filter(
                   (item) =>
-                    item.name &&
-                    item.percentage > 0 &&
-                    item.percentage <= 100,
+                    item.name && item.percentage > 0 && item.percentage <= 100,
                 )
             : undefined,
         id: typed.id ?? crypto.randomUUID(),
@@ -1051,11 +1098,7 @@ function SchoolForm({
     } else if (mode === 'grade') {
       const selected = data.subjects.find((item) => item.id === subjectId)
       const numeric = Number(value)
-      if (
-        !selected ||
-        !validateGrade(numeric, selected.gradingSystem)
-      )
-        return
+      if (!selected || !validateGrade(numeric, selected.gradingSystem)) return
       onSaveGrade({
         id: crypto.randomUUID(),
         subjectId,
@@ -1139,6 +1182,8 @@ function SchoolForm({
     <div className="modal-backdrop" onMouseDown={onClose}>
       <section
         className="modal"
+        role="dialog"
+        aria-modal="true"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="modal-heading">
@@ -1161,92 +1206,533 @@ function SchoolForm({
         <form onSubmit={submit}>
           {mode === 'subject' && (
             <>
-              <label>Name<input value={(subject as Subject).name ?? ''} onChange={(event) => setSubject({ ...subject, name: event.target.value })} required /></label>
-              <label>Kürzel<input value={(subject as Subject).shortName ?? ''} onChange={(event) => setSubject({ ...subject, shortName: event.target.value })} required /></label>
-              <label>Farbe<input type="color" value={(subject as Subject).color ?? '#D4DDF0'} onChange={(event) => setSubject({ ...subject, color: event.target.value })} /></label>
-              <label>Lehrkraft<input value={(subject as Subject).teacher ?? ''} onChange={(event) => setSubject({ ...subject, teacher: event.target.value })} /></label>
-              <label>Icon<input value={(subject as Subject).icon ?? 'Book'} onChange={(event) => setSubject({ ...subject, icon: event.target.value })} /></label>
-              <label>Notenziel<input type="number" step="0.01" value={(subject as Subject).target ?? ''} onChange={(event) => setSubject({ ...subject, target: event.target.value ? Number(event.target.value) : undefined })} /></label>
-              <label>Notensystem<select value={(subject as Subject).gradingSystem} onChange={(event) => setSubject({ ...subject, gradingSystem: event.target.value as 'grades' | 'points' })}><option value="grades">Schulnoten 1–6</option><option value="points">Oberstufenpunkte 0–15</option></select></label>
-              <label>Gewichtung<select value={(subject as Subject).weightingMode} onChange={(event) => setSubject({ ...subject, weightingMode: event.target.value as 'equal' | 'factor' | 'groups' })}><option value="equal">Gleichgewichtung</option><option value="factor">Individuelle Faktoren</option><option value="groups">Prozentuale Gruppen</option></select></label>
-              {(subject as Subject).weightingMode === 'groups' && (
-                <label>Gruppen (Name:Prozent, ...)<input value={groupText} onChange={(event) => setGroupText(event.target.value)} placeholder="Schriftlich:60, Mündlich:40" /></label>
+              {!editingId && (
+                <details className="studio">
+                  <summary>Fach aus Vorlage wählen</summary>
+                  <input
+                    placeholder="Fach suchen"
+                    value={query}
+                    onChange={(e) => search(e.target.value)}
+                  />
+                  <div className="choices">
+                    {templates
+                      .filter((t) =>
+                        t.name.toLowerCase().includes(query.toLowerCase()),
+                      )
+                      .map((t) => (
+                        <button
+                          type="button"
+                          key={t.name}
+                          onClick={() =>
+                            setSubject({
+                              ...subject,
+                              ...t,
+                              shortName: t.name.slice(0, 3),
+                            })
+                          }
+                        >
+                          <span
+                            style={{
+                              backgroundColor: t.color,
+                              color: iconInk(t.color),
+                              padding: 4,
+                              borderRadius: 8,
+                            }}
+                          >
+                            <HabitIcon name={t.icon} />
+                          </span>
+                          {t.name}
+                        </button>
+                      ))}
+                  </div>
+                </details>
               )}
-              <label>Schuljahr<input value={(subject as Subject).schoolYear} onChange={(event) => setSubject({ ...subject, schoolYear: event.target.value })} /></label>
-              <label>Halbjahr<select value={(subject as Subject).term} onChange={(event) => setSubject({ ...subject, term: event.target.value as '1' | '2' })}><option value="1">1. Halbjahr</option><option value="2">2. Halbjahr</option></select></label>
+              <label>
+                Name
+                <input
+                  value={(subject as Subject).name ?? ''}
+                  onChange={(event) =>
+                    setSubject({ ...subject, name: event.target.value })
+                  }
+                  required
+                />
+              </label>
+              <label>
+                Kürzel
+                <input
+                  value={(subject as Subject).shortName ?? ''}
+                  onChange={(event) =>
+                    setSubject({ ...subject, shortName: event.target.value })
+                  }
+                  required
+                />
+              </label>
+              <label>
+                Farbe
+                <input
+                  type="color"
+                  value={(subject as Subject).color ?? '#D4DDF0'}
+                  onChange={(event) =>
+                    setSubject({ ...subject, color: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Lehrkraft
+                <input
+                  value={(subject as Subject).teacher ?? ''}
+                  onChange={(event) =>
+                    setSubject({ ...subject, teacher: event.target.value })
+                  }
+                />
+              </label>
+              <IconPicker
+                value={subject.icon}
+                color={subject.color}
+                onChange={(icon) => setSubject({ ...subject, icon })}
+              />
+              <label>
+                Notenziel
+                <input
+                  type="number"
+                  step="0.01"
+                  value={(subject as Subject).target ?? ''}
+                  onChange={(event) =>
+                    setSubject({
+                      ...subject,
+                      target: event.target.value
+                        ? Number(event.target.value)
+                        : undefined,
+                    })
+                  }
+                />
+              </label>
+              <label>
+                Notensystem
+                <select
+                  value={(subject as Subject).gradingSystem}
+                  onChange={(event) =>
+                    setSubject({
+                      ...subject,
+                      gradingSystem: event.target.value as 'grades' | 'points',
+                    })
+                  }
+                >
+                  <option value="grades">Schulnoten 1–6</option>
+                  <option value="points">Oberstufenpunkte 0–15</option>
+                </select>
+              </label>
+              <label>
+                Gewichtung
+                <select
+                  value={(subject as Subject).weightingMode}
+                  onChange={(event) =>
+                    setSubject({
+                      ...subject,
+                      weightingMode: event.target.value as
+                        'equal' | 'factor' | 'groups',
+                    })
+                  }
+                >
+                  <option value="equal">Gleichgewichtung</option>
+                  <option value="factor">Individuelle Faktoren</option>
+                  <option value="groups">Prozentuale Gruppen</option>
+                </select>
+              </label>
+              {(subject as Subject).weightingMode === 'groups' && (
+                <label>
+                  Gruppen (Name:Prozent, ...)
+                  <input
+                    value={groupText}
+                    onChange={(event) => setGroupText(event.target.value)}
+                    placeholder="Schriftlich:60, Mündlich:40"
+                  />
+                </label>
+              )}
+              <label>
+                Schuljahr
+                <input
+                  value={(subject as Subject).schoolYear}
+                  onChange={(event) =>
+                    setSubject({ ...subject, schoolYear: event.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Halbjahr
+                <select
+                  value={(subject as Subject).term}
+                  onChange={(event) =>
+                    setSubject({
+                      ...subject,
+                      term: event.target.value as '1' | '2',
+                    })
+                  }
+                >
+                  <option value="1">1. Halbjahr</option>
+                  <option value="2">2. Halbjahr</option>
+                </select>
+              </label>
             </>
           )}
 
           {mode !== 'subject' && mode !== 'holiday' && (
-            <label>Fach<select value={subjectId} onChange={(event) => setSubjectId(event.target.value)} required>{data.subjects.filter((item) => !item.isArchived).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+            <label>
+              Fach
+              <select
+                value={subjectId}
+                onChange={(event) => setSubjectId(event.target.value)}
+                required
+              >
+                {data.subjects
+                  .filter((item) => !item.isArchived)
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
           )}
 
           {mode === 'grade' && (
             <>
-              <label>Note/Punkte<input type="number" step="0.01" value={value} onChange={(event) => setValue(event.target.value)} required /></label>
-              <label>Datum<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
-              <label>Leistungsart<select value={performanceType} onChange={(event) => setPerformanceType(event.target.value)}>{['Schulaufgabe', 'Klausur', 'Stegreifaufgabe', 'Kurzarbeit', 'Mündliche Note', 'Vokabeltest', 'Referat', 'Sonstiges', 'Eigene Leistungsart'].map((item) => <option key={item}>{item}</option>)}</select></label>
+              <label>
+                Note/Punkte
+                <input
+                  type="number"
+                  step="0.01"
+                  value={value}
+                  onChange={(event) => setValue(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Datum
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Leistungsart
+                <select
+                  value={performanceType}
+                  onChange={(event) => setPerformanceType(event.target.value)}
+                >
+                  {[
+                    'Schulaufgabe',
+                    'Klausur',
+                    'Stegreifaufgabe',
+                    'Kurzarbeit',
+                    'Mündliche Note',
+                    'Vokabeltest',
+                    'Referat',
+                    'Sonstiges',
+                    'Eigene Leistungsart',
+                  ].map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
               {performanceType === 'Eigene Leistungsart' && (
-                <label>Eigene Leistungsart<input value={customPerformanceType} onChange={(event) => setCustomPerformanceType(event.target.value)} required /></label>
+                <label>
+                  Eigene Leistungsart
+                  <input
+                    value={customPerformanceType}
+                    onChange={(event) =>
+                      setCustomPerformanceType(event.target.value)
+                    }
+                    required
+                  />
+                </label>
               )}
-              <label>Gewichtung<input type="number" min="0.01" step="0.01" value={weight} onChange={(event) => setWeight(event.target.value)} /></label>
-              <label>Thema<input value={topic} onChange={(event) => setTopic(event.target.value)} /></label>
-              <label>Notizen<textarea value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
+              <label>
+                Gewichtung
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={weight}
+                  onChange={(event) => setWeight(event.target.value)}
+                />
+              </label>
+              <label>
+                Thema
+                <input
+                  value={topic}
+                  onChange={(event) => setTopic(event.target.value)}
+                />
+              </label>
+              <label>
+                Notizen
+                <textarea
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                />
+              </label>
             </>
           )}
 
           {mode === 'exam' && (
             <>
-              <label>Prüfungsart<select value={performanceType} onChange={(event) => setPerformanceType(event.target.value)}>{['Schulaufgabe', 'Klausur', 'Stegreifaufgabe', 'Kurzarbeit', 'Mündliche Note', 'Vokabeltest', 'Referat', 'Sonstiges', 'Eigene Leistungsart'].map((item) => <option key={item}>{item}</option>)}</select></label>
+              <label>
+                Prüfungsart
+                <select
+                  value={performanceType}
+                  onChange={(event) => setPerformanceType(event.target.value)}
+                >
+                  {[
+                    'Schulaufgabe',
+                    'Klausur',
+                    'Stegreifaufgabe',
+                    'Kurzarbeit',
+                    'Mündliche Note',
+                    'Vokabeltest',
+                    'Referat',
+                    'Sonstiges',
+                    'Eigene Leistungsart',
+                  ].map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
               {performanceType === 'Eigene Leistungsart' && (
-                <label>Eigene Prüfungsart<input value={customPerformanceType} onChange={(event) => setCustomPerformanceType(event.target.value)} required /></label>
+                <label>
+                  Eigene Prüfungsart
+                  <input
+                    value={customPerformanceType}
+                    onChange={(event) =>
+                      setCustomPerformanceType(event.target.value)
+                    }
+                    required
+                  />
+                </label>
               )}
-              <label>Datum<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
-              <label>Uhrzeit<input type="time" value={time} onChange={(event) => setTime(event.target.value)} /></label>
-              <label>Thema<input value={topic} onChange={(event) => setTopic(event.target.value)} required /></label>
-              <label>Lernstoff<textarea value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
+              <label>
+                Datum
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Uhrzeit
+                <input
+                  type="time"
+                  value={time}
+                  onChange={(event) => setTime(event.target.value)}
+                />
+              </label>
+              <label>
+                Thema
+                <input
+                  value={topic}
+                  onChange={(event) => setTopic(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Lernstoff
+                <textarea
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                />
+              </label>
             </>
           )}
 
           {mode === 'learning' && (
             <>
-              <label>Datum<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
-              <label>Dauer in Minuten<input type="number" min="1" value={duration} onChange={(event) => setDuration(event.target.value)} required /></label>
-              <label>Thema<input value={topic} onChange={(event) => setTopic(event.target.value)} /></label>
-              <label>Notizen<textarea value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
+              <label>
+                Datum
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Dauer in Minuten
+                <input
+                  type="number"
+                  min="1"
+                  value={duration}
+                  onChange={(event) => setDuration(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Thema
+                <input
+                  value={topic}
+                  onChange={(event) => setTopic(event.target.value)}
+                />
+              </label>
+              <label>
+                Notizen
+                <textarea
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                />
+              </label>
             </>
           )}
 
           {mode === 'timetable' && (
             <>
-              <label>Wochentag<select value={weekday} onChange={(event) => setWeekday(Number(event.target.value))}>{[1,2,3,4,5,6,7].map((day) => <option key={day} value={day}>{['','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][day]}</option>)}</select></label>
-              <label>Von<input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} /></label>
-              <label>Bis<input type="time" value={endTime} onChange={(event) => setEndTime(event.target.value)} /></label>
-              <label>Raum<input value={room} onChange={(event) => setRoom(event.target.value)} /></label>
-              <label>Woche<select value={week} onChange={(event) => setWeek(event.target.value as 'A' | 'B' | 'both')}><option value="both">A und B</option><option value="A">A-Woche</option><option value="B">B-Woche</option></select></label>
+              <label>
+                Wochentag
+                <select
+                  value={weekday}
+                  onChange={(event) => setWeekday(Number(event.target.value))}
+                >
+                  {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+                    <option key={day} value={day}>
+                      {
+                        [
+                          '',
+                          'Montag',
+                          'Dienstag',
+                          'Mittwoch',
+                          'Donnerstag',
+                          'Freitag',
+                          'Samstag',
+                          'Sonntag',
+                        ][day]
+                      }
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Von
+                <input
+                  type="time"
+                  value={startTime}
+                  onChange={(event) => setStartTime(event.target.value)}
+                />
+              </label>
+              <label>
+                Bis
+                <input
+                  type="time"
+                  value={endTime}
+                  onChange={(event) => setEndTime(event.target.value)}
+                />
+              </label>
+              <label>
+                Raum
+                <input
+                  value={room}
+                  onChange={(event) => setRoom(event.target.value)}
+                />
+              </label>
+              <label>
+                Woche
+                <select
+                  value={week}
+                  onChange={(event) =>
+                    setWeek(event.target.value as 'A' | 'B' | 'both')
+                  }
+                >
+                  <option value="both">A und B</option>
+                  <option value="A">A-Woche</option>
+                  <option value="B">B-Woche</option>
+                </select>
+              </label>
             </>
           )}
 
           {mode === 'holiday' && (
             <>
-              <label>Name<input value={holidayName} onChange={(event) => setHolidayName(event.target.value)} required /></label>
-              <label>Start<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
-              <label>Ende<input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} required /></label>
+              <label>
+                Name
+                <input
+                  value={holidayName}
+                  onChange={(event) => setHolidayName(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Start
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Ende
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(event) => setEndDate(event.target.value)}
+                  required
+                />
+              </label>
             </>
           )}
 
           {mode === 'homework' && (
             <>
-              <label>Titel<input value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
-              <label>Beschreibung<textarea value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
-              <label>Fällig<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
-              <label>Priorität<select value={priority} onChange={(event) => setPriority(event.target.value as 'low' | 'medium' | 'high')}><option value="low">Niedrig</option><option value="medium">Mittel</option><option value="high">Hoch</option></select></label>
+              <label>
+                Titel
+                <input
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Beschreibung
+                <textarea
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                />
+              </label>
+              <label>
+                Fällig
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  required
+                />
+              </label>
+              <label>
+                Priorität
+                <select
+                  value={priority}
+                  onChange={(event) =>
+                    setPriority(event.target.value as 'low' | 'medium' | 'high')
+                  }
+                >
+                  <option value="low">Niedrig</option>
+                  <option value="medium">Mittel</option>
+                  <option value="high">Hoch</option>
+                </select>
+              </label>
             </>
           )}
 
           <div className="modal-actions">
-            <button type="button" className="button secondary" onClick={onClose}>Abbrechen</button>
-            <button type="submit" className="button primary">Speichern</button>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={onClose}
+            >
+              Abbrechen
+            </button>
+            <button type="submit" className="button primary">
+              Speichern
+            </button>
           </div>
         </form>
       </section>

@@ -1,3 +1,4 @@
+import { HabitIcon } from './HabitIcon'
 import { Check, Pencil, Trash2 } from 'lucide-react'
 import type { Task, TaskCategory } from '../types/task'
 import { parseDateKey } from '../lib/taskRecurrence'
@@ -28,6 +29,9 @@ export function TaskCard({
   onDelete,
 }: TaskCardProps) {
   const category = categories.find((item) => item.id === task.categoryId)
+  const completion = task.completionHistory.find(
+    (c) => c.occurrenceDate === occurrenceDate,
+  )
   const date = parseDateKey(occurrenceDate)
   const formattedDate = new Intl.DateTimeFormat('de-DE', {
     weekday: 'short',
@@ -59,19 +63,26 @@ export function TaskCard({
         </div>
         {task.description && <p>{task.description}</p>}
         <div className="task-meta">
-          <span>{formattedDate}</span>
+          <span>
+            Fällig {formattedDate} {date.getFullYear()}
+          </span>
+          {completion && (
+            <span>
+              Erledigt am{' '}
+              {new Date(completion.completedAt).toLocaleDateString('de-DE')}
+            </span>
+          )}
           {task.dueTime && <span>{task.dueTime} Uhr</span>}
           {category && (
             <span
               className="category-chip"
               style={{ borderColor: category.color }}
             >
+              <HabitIcon name={category.icon ?? 'Tag'} size={16} />{' '}
               {category.name}
             </span>
           )}
-          {task.recurrence.type !== 'once' && (
-            <span>Wiederkehrend</span>
-          )}
+          {task.recurrence.type !== 'once' && <span>Wiederkehrend</span>}
         </div>
       </div>
 

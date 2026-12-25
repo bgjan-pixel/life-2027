@@ -1,3 +1,4 @@
+import { CategoryPicker } from './CategoryPicker'
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import type {
@@ -13,7 +14,7 @@ interface TaskFormProps {
   task?: Task
   categories: TaskCategory[]
   onSave: (task: Task) => void
-  onCreateCategory: (name: string) => TaskCategory
+  onCreateCategory: (item: TaskCategory) => void
   onClose: () => void
 }
 
@@ -39,15 +40,13 @@ export function TaskForm({
 }: TaskFormProps) {
   const [title, setTitle] = useState(task?.title ?? '')
   const [description, setDescription] = useState(task?.description ?? '')
-  const [dueDate, setDueDate] = useState(
-    task?.dueDate ?? defaultDueDate,
-  )
+  const [dueDate, setDueDate] = useState(task?.dueDate ?? defaultDueDate)
   const [dueTime, setDueTime] = useState(task?.dueTime ?? '')
   const [priority, setPriority] = useState<TaskPriority>(
     task?.priority ?? 'medium',
   )
   const [categoryId, setCategoryId] = useState(task?.categoryId ?? '')
-  const [newCategory, setNewCategory] = useState('')
+
   const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>(
     task?.recurrence.type ?? 'once',
   )
@@ -60,10 +59,7 @@ export function TaskForm({
     event.preventDefault()
     if (!title.trim()) return
 
-    let selectedCategory = categoryId || undefined
-    if (newCategory.trim()) {
-      selectedCategory = onCreateCategory(newCategory.trim()).id
-    }
+    const selectedCategory = categoryId || undefined
 
     const now = new Date().toISOString()
     onSave({
@@ -166,30 +162,14 @@ export function TaskForm({
                 <option value="high">Hoch</option>
               </select>
             </label>
-            <label>
-              Kategorie
-              <select
-                value={categoryId}
-                onChange={(event) => setCategoryId(event.target.value)}
-              >
-                <option value="">Keine Kategorie</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
 
-          <label>
-            Neue Kategorie (optional)
-            <input
-              value={newCategory}
-              onChange={(event) => setNewCategory(event.target.value)}
-              placeholder="Name der neuen Kategorie"
-            />
-          </label>
+          <CategoryPicker
+            items={categories}
+            value={categoryId}
+            select={setCategoryId}
+            save={onCreateCategory}
+          />
 
           <label>
             Wiederholung
@@ -241,7 +221,11 @@ export function TaskForm({
           </p>
 
           <div className="modal-actions">
-            <button type="button" className="button secondary" onClick={onClose}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={onClose}
+            >
               Abbrechen
             </button>
             <button type="submit" className="button primary">

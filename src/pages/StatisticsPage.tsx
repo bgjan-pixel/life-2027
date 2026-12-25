@@ -3,8 +3,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -23,10 +21,12 @@ import {
   shiftPeriod,
   sportStatistics,
   taskStatistics,
+  toDateKey,
   type StatisticPeriod,
 } from '../lib/statistics'
 
 interface StatisticsPageProps {
+  focus?: string
   habits: Habit[]
   tasks: Task[]
   taskCategories: TaskCategory[]
@@ -46,6 +46,7 @@ const periodLabels: Record<StatisticPeriod, string> = {
 }
 
 export function StatisticsPage({
+  focus,
   habits,
   tasks,
   taskCategories,
@@ -54,22 +55,44 @@ export function StatisticsPage({
   schoolData,
   readingData,
 }: StatisticsPageProps) {
+  const [now] = useState(() => new Date())
   const [period, setPeriod] = useState<StatisticPeriod>('month')
   const [reference, setReference] = useState(() => new Date())
-  const [customStart, setCustomStart] = useState('')
-  const [customEnd, setCustomEnd] = useState('')
+  const [customStart, setCustomStart] = useState(toDateKey(now))
+  const [customEnd, setCustomEnd] = useState(toDateKey(now))
   const [selectedHabitId, setSelectedHabitId] = useState('')
   const [selectedDay, setSelectedDay] = useState<string>()
 
+  function selectAll() {
+    const dates = [
+      toDateKey(now),
+      ...habits.map((h) => h.startDate),
+      ...tasks.map((t) => t.dueDate),
+      ...sportActivities.map((a) => a.date),
+      ...schoolData.grades.map((g) => g.date),
+      ...schoolData.learningSessions.map((l) => l.date),
+      ...schoolData.exams.map((e) => e.date),
+      ...readingData.books.flatMap((b) =>
+        b.completionDate ? [b.completionDate] : [],
+      ),
+    ].sort()
+    setCustomStart(dates[0])
+    setCustomEnd(dates[dates.length - 1])
+    setPeriod('custom')
+  }
   const range = getPeriodRange(
     period,
     reference,
-    customStart,
-    customEnd,
+    customStart && customEnd && customStart <= customEnd
+      ? customStart
+      : toDateKey(now),
+    customStart && customEnd && customStart <= customEnd
+      ? customEnd
+      : toDateKey(now),
   )
   const habitStats = useMemo(
-    () => habitStatistics(habits, range, reference),
-    [habits, range, reference],
+    () => habitStatistics(habits, range, now),
+    [habits, range, now],
   )
   const taskStats = useMemo(
     () => taskStatistics(tasks, taskCategories, range),
@@ -84,8 +107,7 @@ export function StatisticsPage({
     [schoolData, range],
   )
   const readingStats = useMemo(
-    () =>
-      readingStatisticsForRange(readingData, range, reference),
+    () => readingStatisticsForRange(readingData, range, reference),
     [readingData, range, reference],
   )
 
@@ -106,10 +128,14 @@ export function StatisticsPage({
   const previousRange = getPeriodRange(
     period,
     shiftPeriod(period, reference, -1),
-    customStart,
-    customEnd,
+    customStart && customEnd && customStart <= customEnd
+      ? customStart
+      : toDateKey(now),
+    customStart && customEnd && customStart <= customEnd
+      ? customEnd
+      : toDateKey(now),
   )
-  const previousHabits = habitStatistics(habits, previousRange, reference)
+  const previousHabits = habitStatistics(habits, previousRange, now)
   const previousTasks = taskStatistics(tasks, taskCategories, previousRange)
   const previousSport = sportStatistics(
     sportActivities,
@@ -146,10 +172,6 @@ export function StatisticsPage({
     { name: 'Mittel', value: taskStats.byPriority.medium },
     { name: 'Hoch', value: taskStats.byPriority.high },
   ]
-  const schoolDataChart = schoolStats.subjects.map((item) => ({
-    name: item.subject.shortName,
-    value: item.average ?? 0,
-  }))
   const readingDataChart = readingStats.genreCounts.map((item) => ({
     name: item.genre,
     value: item.count,
@@ -179,32 +201,43 @@ export function StatisticsPage({
               {periodLabels[item]}
             </button>
           ))}
+          <button type="button" onClick={selectAll}>
+            Gesamter Zeitraum
+          </button>
         </div>
         {period === 'custom' && (
           <div className="statistics-custom-range">
             <input
               type="date"
+              aria-label="Von"
+              max={customEnd}
               value={customStart}
               onChange={(event) => setCustomStart(event.target.value)}
             />
             <input
               type="date"
+              aria-label="Bis"
+              min={customStart}
               value={customEnd}
               onChange={(event) => setCustomEnd(event.target.value)}
             />
           </div>
         )}
-        <div className="statistics-navigation">
+        <div
+          className="statistics-navigation"
+          data-custom={period === 'custom'}
+        >
           <button
             type="button"
             onClick={() =>
               setReference((current) => shiftPeriod(period, current, -1))
             }
-
           >
             ← Vorheriger Zeitraum
           </button>
-          <strong>{range.start} bis {range.end}</strong>
+          <strong>
+            {range.start} bis {range.end}
+          </strong>
           <button
             type="button"
             onClick={() =>
@@ -216,178 +249,254 @@ export function StatisticsPage({
         </div>
       </section>
 
+      {period === 'custom' &&
+        (!customStart || !customEnd || customStart > customEnd) && (
+          <p role="alert">
+            Zeitraum ungültig. Bis zur Korrektur wird heute angezeigt.
+          </p>
+        )}
       <section className="statistics-kpi-grid">
         <Kpi label="Habit-Erfüllung" value={`${habitStats.average}%`} />
         <Kpi label="Erledigte Aufgaben" value={taskStats.completed} />
         <Kpi label="Offene Aufgaben" value={taskStats.open} />
         <Kpi label="Sporteinheiten" value={sportStats.count} />
-        <Kpi label="Sportstunden" value={sportStats.hours} />
-        <Kpi label="Abgeschlossene Bücher" value={readingStats.completedBooks} />
+        <Kpi
+          label="Lernminuten"
+          value={schoolStats.learningBySubject.reduce(
+            (n, i) => n + i.minutes,
+            0,
+          )}
+        />
+        <Kpi
+          label="Abgeschlossene Bücher"
+          value={readingStats.completedBooks}
+        />
       </section>
 
-      <section className="statistics-section card">
-        <div className="card-heading">
-          <div>
-            <p className="eyebrow">Habits</p>
-            <h2>Erfüllung und Aktivitäts-Heatmap</h2>
+      <details className="insight card" open={focus === 'habits'}>
+        <summary>
+          Habits<span>{habitStats.average + ' %'}</span>
+        </summary>
+        <section className="statistics-section">
+          <Timeline
+            dates={filteredHeatmap.flatMap((d) => Array(d.count).fill(d.date))}
+            start={range.start}
+            end={range.end}
+            label="Erledigungen"
+          />
+          <div className="card-heading">
+            <div>
+              <h2>Erfüllung und Aktivitäts-Heatmap</h2>
+            </div>
+            <select
+              value={selectedHabitId}
+              onChange={(event) => setSelectedHabitId(event.target.value)}
+            >
+              <option value="">Alle Habits</option>
+              {habits
+                .filter((habit) => !habit.isArchived)
+                .map((habit) => (
+                  <option key={habit.id} value={habit.id}>
+                    {habit.name}
+                  </option>
+                ))}
+            </select>
           </div>
-          <select
-            value={selectedHabitId}
-            onChange={(event) => setSelectedHabitId(event.target.value)}
-          >
-            <option value="">Alle Habits</option>
-            {habits.filter((habit) => !habit.isArchived).map((habit) => (
-              <option key={habit.id} value={habit.id}>{habit.name}</option>
+          <div className="heatmap" aria-label="Habit-Aktivität im Zeitraum">
+            {filteredHeatmap.map((day) => (
+              <button
+                key={day.date}
+                type="button"
+                title={day.date}
+                className={`heatmap-day level-${Math.min(4, day.count)} ${
+                  day.future ? 'future' : ''
+                } ${day.planned ? '' : 'not-planned'}`}
+                onClick={() => setSelectedDay(day.date)}
+              />
             ))}
-          </select>
-        </div>
-        <div className="heatmap" aria-label="Jährliche Habit-Aktivität">
-          {filteredHeatmap.map((day) => (
-            <button
-              key={day.date}
-              type="button"
-              title={day.date}
-              className={`heatmap-day level-${Math.min(4, day.count)} ${
-                day.future ? 'future' : ''
-              } ${day.planned ? '' : 'not-planned'}`}
-              onClick={() => setSelectedDay(day.date)}
-            />
-          ))}
-        </div>
-        {selectedHeatmapDay && (
-          <div className="heatmap-detail">
-            <strong>{selectedHeatmapDay.date}</strong>
-            <span>
-              {selectedHeatmapDay.completedHabits.length
-                ? selectedHeatmapDay.completedHabits.join(', ')
-                : selectedHeatmapDay.future
-                  ? 'Zukünftiger Tag'
-                  : selectedHeatmapDay.planned
-                    ? 'Keine geplante Aktivität erfüllt'
-                    : 'Keine geplante Aktivität'}
-            </span>
           </div>
-        )}
-        <div className="statistics-chart">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={habitTrend}>
-              <CartesianGrid vertical={false} stroke="#EBE5F3" />
-              <XAxis dataKey="name" />
-              <YAxis domain={[0, 100]} />
-              <Tooltip />
-              <Bar dataKey="value" fill="#AA96C1" radius={[8, 8, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="habit-streak-grid">
-          {habitStats.perHabit.map((item) => (
-            <article key={item.habit.id} className="card">
-              <strong>{item.habit.name}</strong>
-              <span>Aktuelle Serie: {item.currentStreak}</span>
-              <span>Längste Serie: {item.longestStreak}</span>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <div className="statistics-two-column">
-        <section className="statistics-section card">
-          <p className="eyebrow">Aufgaben</p>
-          <h2>Erledigungsquote {taskStats.quote}%</h2>
-          <p>Überfällig: {taskStats.overdue} · Wiederkehrend: {taskStats.recurring.completed}/{taskStats.recurring.scheduled}</p>
-          <div className="statistics-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={taskPriorityData}>
-                <XAxis dataKey="name" />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Bar dataKey="value" fill="#78668E" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-
-        <section className="statistics-section card">
-          <p className="eyebrow">Sport</p>
-          <h2>{sportStats.mostActive}</h2>
-          <p>
-            Ø {sportStats.averagePerWeek} Einheiten/Woche · {sportStats.hours} Stunden
-          </p>
-          <div className="statistics-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={sportStats.byCategory.map((item) => ({
-                name: item.category.name,
-                value: item.count,
-              }))}>
-                <XAxis dataKey="name" />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Bar dataKey="value" fill="#CDE4F5" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-      </div>
-
-      <div className="statistics-two-column">
-        <section className="statistics-section card">
-          <p className="eyebrow">Schule</p>
-          <h2>Fachentwicklung</h2>
-          <p>{schoolStats.exams} Prüfung(en) im Zeitraum</p>
-          <div className="statistics-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={schoolDataChart}>
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Line dataKey="value" stroke="#78668E" strokeWidth={2} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-
-        <section className="statistics-section card">
-          <p className="eyebrow">Lesen</p>
-          <h2>{readingStats.completedBooks} Bücher · {readingStats.pages} Seiten</h2>
-          <p>
-            Jahresziel: {readingStats.goalStats.completedBooks} /{' '}
-            {readingStats.goalStats.remainingBooks + readingStats.goalStats.completedBooks}
-          </p>
-          <div className="statistics-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={readingDataChart}>
-                <XAxis dataKey="name" />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Bar dataKey="value" fill="#EDD6E1" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-      </div>
-
-      <section className="statistics-section card">
-        <p className="eyebrow">Monats- und Jahresrückblick</p>
-        <h2>Entwicklung zum vorherigen vergleichbaren Zeitraum</h2>
-        <div className="comparison-grid">
-          {comparison.map((item) => {
-            const difference = item.current - item.previous
-            return (
-              <article key={item.label}>
-                <span>{item.label}</span>
-                <strong>
-                  {item.current}{item.suffix}
-                </strong>
-                <small>
-                  {difference === 0
-                    ? 'Unverändert'
-                    : `${difference > 0 ? '+' : ''}${difference}${item.suffix}`}
-                </small>
+          {selectedHeatmapDay && (
+            <div className="heatmap-detail">
+              <strong>{selectedHeatmapDay.date}</strong>
+              <span>
+                {selectedHeatmapDay.completedHabits.length
+                  ? selectedHeatmapDay.completedHabits.join(', ')
+                  : selectedHeatmapDay.future
+                    ? 'Zukünftiger Tag'
+                    : selectedHeatmapDay.planned
+                      ? 'Keine geplante Aktivität erfüllt'
+                      : 'Keine geplante Aktivität'}
+              </span>
+            </div>
+          )}
+          <Distribution label="Erfüllung (%)" data={habitTrend} />
+          <div className="habit-streak-grid">
+            {habitStats.perHabit.map((item) => (
+              <article key={item.habit.id} className="card">
+                <strong>{item.habit.name}</strong>
+                <span>Aktuelle Serie: {item.currentStreak}</span>
+                <span>Längste Serie: {item.longestStreak}</span>
               </article>
-            )
-          })}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      </details>
+
+      <details className="insight card" open={focus === 'tasks'}>
+        <summary>
+          Aufgaben<span>{taskStats.quote + ' %'}</span>
+        </summary>
+        <section className="statistics-section">
+          <Timeline
+            dates={taskStats.datesDone}
+            start={range.start}
+            end={range.end}
+            label="Erledigte Termine"
+          />
+
+          <h2>Erledigungsquote {taskStats.quote}%</h2>
+          <p>
+            Überfällig: {taskStats.overdue} · Wiederkehrend:{' '}
+            {taskStats.recurring.completed}/{taskStats.recurring.scheduled}
+          </p>
+          <Distribution
+            label="Erledigt nach Kategorie"
+            data={taskStats.byCategory.map((i) => ({
+              name: i.category.name,
+              value: i.count,
+            }))}
+          />
+          <Distribution
+            label="Erledigt nach Priorität"
+            data={taskPriorityData}
+          />
+        </section>
+      </details>
+
+      <details className="insight card" open={focus === 'sport'}>
+        <summary>
+          Sport<span>{sportStats.count + ' Einheiten'}</span>
+        </summary>
+        <section className="statistics-section">
+          <Timeline
+            dates={sportActivities.map((a) => a.date)}
+            start={range.start}
+            end={range.end}
+            label="Trainingseinheiten"
+          />
+
+          <h2>
+            {sportStats.activeDays} aktive Tage · Ø {sportStats.mean ?? '–'} min
+          </h2>
+          <p>Häufigste Sportart · {sportStats.mostActive}</p>
+          <p>
+            Ø {sportStats.averagePerWeek} Einheiten/Woche · {sportStats.hours}{' '}
+            Stunden
+          </p>
+          <Distribution
+            label="Einheiten je Sportart"
+            data={sportStats.byCategory.map((item) => ({
+              name: item.category.name,
+              value: item.count,
+            }))}
+          />
+        </section>
+      </details>
+
+      <details className="insight card" open={focus === 'school'}>
+        <summary>
+          Schule<span>{schoolStats.exams + ' Prüfungen'}</span>
+        </summary>
+        <section className="statistics-section">
+          <Timeline
+            dates={schoolData.learningSessions.map((l) => l.date)}
+            start={range.start}
+            end={range.end}
+            label="Lerneinheiten"
+          />
+
+          <h2>Fachmittel und Lernzeit</h2>
+          <p>{schoolStats.exams} Prüfungen im Zeitraum</p>
+          {schoolStats.subjects.map(({ subject, average }) => (
+            <p key={subject.id}>
+              {subject.name} · {average ?? '–'}{' '}
+              {subject.gradingSystem === 'points' ? 'Punkte' : 'Note'} · Ziel{' '}
+              {subject.target ?? '–'}
+            </p>
+          ))}
+          <Distribution
+            label="Lernminuten"
+            data={schoolStats.learningBySubject.map((i) => ({
+              name: i.subject.shortName,
+              value: i.minutes,
+            }))}
+          />
+        </section>
+      </details>
+
+      <details className="insight card" open={focus === 'reading'}>
+        <summary>
+          Lesen<span>{readingStats.completedBooks + ' Bücher'}</span>
+        </summary>
+        <section className="statistics-section">
+          <Timeline
+            dates={readingStats.dates}
+            start={range.start}
+            end={range.end}
+            label="Buchabschlüsse"
+          />
+
+          <h2>
+            {readingStats.completedBooks} Bücher · {readingStats.pages} Seiten
+          </h2>
+          <p>
+            Jahresziel {reference.getFullYear()} ·{' '}
+            {readingStats.goalStats.completedBooks} /{' '}
+            {readingStats.goalStats.remainingBooks +
+              readingStats.goalStats.completedBooks}
+          </p>
+          <p>
+            Ø Seiten {readingStats.averagePages ?? '–'} · Ø Bewertung{' '}
+            {readingStats.averageRating ?? '–'} · Häufige Autoren{' '}
+            {readingStats.authors
+              .slice(0, 3)
+              .map((a) => a.author)
+              .join(', ') || '–'}
+          </p>
+          <Distribution label="Bewertungen" data={readingStats.ratings} />
+          <Distribution label="Bücher je Genre" data={readingDataChart} />
+        </section>
+      </details>
+      {period !== 'custom' && (
+        <details className="insight card" open={focus === 'comparison'}>
+          <summary>
+            Vergleich<span>{'Vorperiode'}</span>
+          </summary>
+          <section className="statistics-section">
+            <p className="eyebrow">Monats- und Jahresrückblick</p>
+            <h2>Entwicklung zum vorherigen vergleichbaren Zeitraum</h2>
+            <div className="comparison-grid">
+              {comparison.map((item) => {
+                const difference = item.current - item.previous
+                return (
+                  <article key={item.label}>
+                    <span>{item.label}</span>
+                    <strong>
+                      {item.current}
+                      {item.suffix}
+                    </strong>
+                    <small>
+                      {difference === 0
+                        ? 'Unverändert'
+                        : `${difference > 0 ? '+' : ''}${difference}${item.suffix}`}
+                    </small>
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+        </details>
+      )}
     </div>
   )
 }
@@ -402,3 +511,68 @@ function Kpi({ label, value }: { label: string; value: string | number }) {
 }
 
 export default StatisticsPage
+
+function Timeline({
+  dates,
+  start,
+  end,
+  label,
+}: {
+  dates: string[]
+  start: string
+  end: string
+  label: string
+}) {
+  const length = (Date.parse(end) - Date.parse(start)) / 86400000 > 60 ? 7 : 10
+  const counts = new Map<string, number>()
+  for (const date of dates)
+    if (date >= start && date <= end) {
+      const key = date.slice(0, length)
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+  return (
+    <Distribution
+      label={label + (length === 7 ? ' · aktive Monate' : ' · aktive Tage')}
+      data={[...counts]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([name, value]) => ({ name, value }))}
+    />
+  )
+}
+function Distribution({
+  label,
+  data,
+}: {
+  label: string
+  data: { name: string; value: number }[]
+}) {
+  return (
+    <div>
+      <h3>{label}</h3>
+      {data.some((d) => d.value > 0) ? (
+        <div className="statistics-chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data}>
+              <CartesianGrid vertical={false} stroke="#ebe5f3" />
+              <XAxis dataKey="name" minTickGap={24} tick={{ fontSize: 11 }} />
+              <YAxis
+                width={35}
+                allowDecimals={false}
+                domain={[0, label.includes('%') ? 100 : 'auto']}
+              />
+              <Tooltip />
+              <Bar
+                dataKey="value"
+                name={label}
+                fill="#AA96C1"
+                radius={[7, 7, 0, 0]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      ) : (
+        <p>Keine Werte im Zeitraum.</p>
+      )}
+    </div>
+  )
+}

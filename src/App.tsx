@@ -43,6 +43,8 @@ function initialPage(): AppPage {
 }
 
 function App() {
+  const [calendarYear]=useState(()=>new Date().getFullYear())
+  const [focus, setFocus] = useState<string>()
   const [page, setPage] = useState<AppPage>(initialPage)
   const { habits, setHabits } = useHabits()
   const { tasks, setTasks, categories, setCategories } = useTasks()
@@ -54,6 +56,9 @@ function App() {
   } = useSports()
   const { data: schoolData, setData: setSchoolData } = useSchool()
   const { data: readingData, setData: setReadingData } = useReading()
+
+  const goalYear=readingData.goalYear??calendarYear
+  const setGoalYear=(year:number)=>setReadingData(current=>({...current,goalYear:year}))
 
   function saveHabit(habit: Habit) {
     setHabits((current) => {
@@ -127,14 +132,11 @@ function App() {
     }
   }
 
-  function createCategory(name: string): TaskCategory {
-    const category = {
-      id: crypto.randomUUID(),
-      name,
-      color: '#AA96C1',
-    }
-    setCategories((current) => [...current, category])
-    return category
+  function createCategory(item: TaskCategory) {
+    setCategories((current) => [
+      ...current.filter((c) => c.id !== item.id),
+      item,
+    ])
   }
 
   function saveSportActivity(activity: SportActivity) {
@@ -175,7 +177,10 @@ function App() {
   }
 
   function navigate(nextPage: AppPage) {
-    if (pageFromHash(window.location.hash) !== nextPage) window.location.hash = '/' + nextPage
+    if (pageFromHash(window.location.hash) !== nextPage)
+      window.location.hash = '/' + nextPage
+    if (nextPage !== page)
+      setFocus(nextPage === 'statistics' ? page : undefined)
     setPage(nextPage)
   }
 
@@ -183,6 +188,7 @@ function App() {
     <AppLayout page={page} onNavigate={navigate}>
       {page === 'dashboard' && (
         <Dashboard
+          goalYear={goalYear}
           habits={habits}
           tasks={tasks}
           categories={categories}
@@ -212,6 +218,10 @@ function App() {
       )}
       {page === 'tasks' && (
         <TasksPage
+          removeCategory={(id) => {
+            if (!tasks.some((t) => t.categoryId === id))
+              setCategories((items) => items.filter((i) => i.id !== id))
+          }}
           tasks={tasks}
           categories={categories}
           onSave={saveTask}
@@ -222,8 +232,14 @@ function App() {
         />
       )}
       {page === 'sport' && (
-        <Suspense fallback={<div className="page"><div className="empty-state">Sportbereich wird geladen...</div></div>}>
-          <SportPage
+        <Suspense
+          fallback={
+            <div className="page">
+              <div className="empty-state">Sportbereich wird geladen...</div>
+            </div>
+          }
+        >
+          <SportPage setCategories={setSportCategories}
             activities={sportActivities}
             categories={sportCategories}
             onSaveActivity={saveSportActivity}
@@ -234,7 +250,13 @@ function App() {
         </Suspense>
       )}
       {page === 'school' && (
-        <Suspense fallback={<div className="page"><div className="empty-state">Schulbereich wird geladen...</div></div>}>
+        <Suspense
+          fallback={
+            <div className="page">
+              <div className="empty-state">Schulbereich wird geladen...</div>
+            </div>
+          }
+        >
           <SchoolPage
             data={schoolData}
             setData={setSchoolData}
@@ -247,8 +269,16 @@ function App() {
         </Suspense>
       )}
       {page === 'reading' && (
-        <Suspense fallback={<div className="page"><div className="empty-state">Lesebereich wird geladen...</div></div>}>
+        <Suspense
+          fallback={
+            <div className="page">
+              <div className="empty-state">Lesebereich wird geladen...</div>
+            </div>
+          }
+        >
           <ReadingPage
+            goalYear={goalYear}
+            setGoalYear={setGoalYear}
             data={readingData}
             setData={setReadingData}
             onNavigate={navigate}
@@ -256,8 +286,15 @@ function App() {
         </Suspense>
       )}
       {page === 'statistics' && (
-        <Suspense fallback={<div className="page"><div className="empty-state">Statistiken werden geladen...</div></div>}>
+        <Suspense
+          fallback={
+            <div className="page">
+              <div className="empty-state">Statistiken werden geladen...</div>
+            </div>
+          }
+        >
           <StatisticsPage
+            focus={focus}
             habits={habits}
             tasks={tasks}
             taskCategories={categories}
@@ -285,8 +322,8 @@ function App() {
         page !== 'statistics' &&
         page !== 'settings' &&
         !authPages.includes(page as (typeof authPages)[number]) && (
-        <PlaceholderPage page={page} />
-      )}
+          <PlaceholderPage page={page} />
+        )}
     </AppLayout>
   )
 }

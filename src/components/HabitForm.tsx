@@ -1,23 +1,9 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
-import type {
-  Habit,
-  HabitFrequency,
-  HabitFrequencyType,
-} from '../types/habit'
+import type { Habit, HabitFrequency, HabitFrequencyType } from '../types/habit'
 import { toDateKey } from '../lib/date'
 
-const habitIconNames = [
-  'Bike',
-  'BookOpen',
-  'Brain',
-  'Dumbbell',
-  'Droplets',
-  'HeartPulse',
-  'Moon',
-  'Sparkles',
-  'Sun',
-]
+import { IconPicker } from './HabitIcon'
 
 const defaultStartDate = toDateKey(new Date())
 
@@ -42,8 +28,9 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
     habit?.startDate ?? defaultStartDate,
   )
   const [isMain, setIsMain] = useState(habit?.isMain ?? false)
-  const [frequencyType, setFrequencyType] =
-    useState<HabitFrequencyType>(initialFrequency.type)
+  const [frequencyType, setFrequencyType] = useState<HabitFrequencyType>(
+    initialFrequency.type,
+  )
   const [count, setCount] = useState(initialFrequency.count ?? 2)
   const [weekdays, setWeekdays] = useState<number[]>(
     initialFrequency.weekdays ?? [1, 3, 5],
@@ -118,7 +105,9 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
       >
         <div className="modal-heading">
           <div>
-            <p className="eyebrow">{habit ? 'Habit bearbeiten' : 'Neuer Habit'}</p>
+            <p className="eyebrow">
+              {habit ? 'Habit bearbeiten' : 'Neuer Habit'}
+            </p>
             <h2 id="habit-form-title">
               {habit ? habit.name : 'Habit hinzufügen'}
             </h2>
@@ -145,16 +134,7 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
           </label>
 
           <div className="form-grid">
-            <label>
-              Icon
-              <select value={icon} onChange={(event) => setIcon(event.target.value)}>
-                {habitIconNames.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <IconPicker value={icon} color={color} onChange={setIcon} />
             <label>
               Farbe
               <input
@@ -236,7 +216,11 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
           </p>
 
           <div className="modal-actions">
-            <button type="button" className="button secondary" onClick={onClose}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={onClose}
+            >
               Abbrechen
             </button>
             <button type="submit" className="button primary">

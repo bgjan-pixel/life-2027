@@ -1,3 +1,6 @@
+import { iconInk } from '../lib/iconInk'
+import { useClock } from '../hooks/useClock'
+import { schoolOverview } from '../lib/schoolOverview'
 import { lazy, Suspense, useState } from 'react'
 import {
   CalendarCheck2,
@@ -23,10 +26,7 @@ import type { Habit, HabitPeriod } from '../types/habit'
 import type { Task, TaskCategory } from '../types/task'
 import { TaskForm } from '../components/TaskForm'
 import { SportForm } from '../components/SportForm'
-import {
-  calculateSportStats,
-  getPeriodRange,
-} from '../lib/sportStats'
+import { calculateSportStats, getPeriodRange } from '../lib/sportStats'
 import type { SportActivity, SportCategory } from '../types/sport'
 import type { SchoolData } from '../types/school'
 import type { ReadingData } from '../types/reading'
@@ -34,8 +34,6 @@ import { calculateReadingGoal } from '../lib/readingCalculations'
 import { ReadingProgressModal } from '../components/ReadingProgressModal'
 import { updateReadingProgress } from '../lib/readingCalculations'
 import {
-  calculateSubjectAverage,
-  getWeekPlan,
   learningMinutes,
   startOfWeek,
   toDateKey,
@@ -51,11 +49,12 @@ interface DashboardProps {
   sportActivities: SportActivity[]
   sportCategories: SportCategory[]
   schoolData: SchoolData
+  goalYear: number
   readingData: ReadingData
   onToggleEntry: (habitId: string, date: string) => void
   onToggleTask: (task: Task, date: string) => void
   onSaveTask: (task: Task) => void
-  onCreateCategory: (name: string) => TaskCategory
+  onCreateCategory: (item: TaskCategory) => void
   onSaveSportActivity: (activity: SportActivity) => void
   onCreateSportCategory: (
     name: string,
@@ -67,6 +66,7 @@ interface DashboardProps {
 }
 
 export function Dashboard({
+  goalYear,
   habits,
   tasks,
   categories,
@@ -132,46 +132,21 @@ export function Dashboard({
     yearRange.start,
     yearRange.end,
   )
-  const schoolSubjects = schoolData.subjects.filter(
-    (subject) => !subject.isArchived,
-  )
-  const schoolAverages = schoolSubjects
-    .map((subject) =>
-      calculateSubjectAverage(subject, schoolData.grades),
-    )
-    .filter((value): value is number => value !== null)
-  const schoolAverage =
-    schoolAverages.length > 0
-      ? Math.round(
-          (schoolAverages.reduce((sum, value) => sum + value, 0) /
-            schoolAverages.length) *
-            100,
-        ) / 100
-      : null
-  const nextExam = [...schoolData.exams]
-    .filter((exam) => exam.date >= todayKey)
-    .sort((a, b) => a.date.localeCompare(b.date))[0]
-  const openHomework = tasks.filter(
-    (task) =>
-      task.source === 'school' &&
-      !task.completionHistory.some(
-        (entry) => entry.occurrenceDate === task.dueDate,
-      ),
-  )
+  const {
+    summary,
+    exams,
+    next,
+    homework: openHomework,
+  } = schoolOverview(schoolData, tasks, useClock(), 'A')
   const schoolWeekMinutes = learningMinutes(
     schoolData.learningSessions,
     toDateKey(startOfWeek(today)),
     todayKey,
   )
-  const nextLesson = getWeekPlan(
-    schoolData.timetable,
-    today,
-    'A',
-  )[0]
-  const readingGoal = readingData.goals.find((goal) => goal.year === 2027)
+  const readingGoal = readingData.goals.find((goal) => goal.year === goalYear)
   const readingGoalStats = calculateReadingGoal(
     readingData.books,
-    readingGoal ?? { year: 2027, books: 12 },
+    readingGoal ?? { year: goalYear, books: 12 },
   )
   const readingBooks = readingData.books.filter(
     (book) => !book.isArchived && book.status === 'reading',
@@ -317,7 +292,13 @@ export function Dashboard({
       </section>
 
       <div className="dashboard-grid">
-        <Suspense fallback={<section className="card radar-card"><div className="empty-state">Diagramm wird geladen...</div></section>}>
+        <Suspense
+          fallback={
+            <section className="card radar-card">
+              <div className="empty-state">Diagramm wird geladen...</div>
+            </section>
+          }
+        >
           <HabitRadar
             data={mainProgress}
             period={period}
@@ -344,7 +325,10 @@ export function Dashboard({
                 >
                   <span
                     className="today-icon"
-                    style={{ backgroundColor: habit.color }}
+                    style={{
+                      backgroundColor: habit.color,
+                      color: iconInk(habit.color),
+                    }}
                   >
                     <HabitIcon name={habit.icon} />
                   </span>
@@ -386,14 +370,12 @@ export function Dashboard({
           </div>
           <strong>
             {readingGoalStats.completedBooks} / {readingGoal?.books ?? 12}{' '}
-            Bücher
+            Bücher · {goalYear}
           </strong>
           <div className="reading-progress-track">
             <i style={{ width: `${readingGoalStats.bookPercentage}%` }} />
           </div>
-          <p>
-            {readingBooks.length} aktuell am Lesen
-          </p>
+          <p>{readingBooks.length} aktuell am Lesen</p>
           {readingBooks.slice(0, 2).map((book) => (
             <button
               key={book.id}
@@ -423,12 +405,21 @@ export function Dashboard({
         <SummaryCard
           icon={GraduationCap}
           title="Schule"
-          value={
-            schoolAverage === null
-              ? 'Noch keine Noten'
-              : schoolAverage.toLocaleString('de-DE')
-          }
-          detail={`${openHomework.length} Hausaufgaben · ${Math.round(schoolWeekMinutes / 60 * 10) / 10} Std. Lernzeit${nextExam ? ` · Prüfung ${nextExam.date}` : ''}${nextLesson ? ` · ${nextLesson.startTime} Uhr` : ''}`}
+          value={summary}
+          detail={[
+            ...exams
+              .slice(0, 2)
+              .map((e) => e.name + ' in ' + e.days + ' Tagen'),
+            openHomework.length +
+              ' offen (' +
+              openHomework.filter((t) => t.late).length +
+              ' überfällig)',
+            ...openHomework.slice(0, 2).map((t) => t.title + ' bis ' + t.due),
+            schoolWeekMinutes + ' min gelernt',
+            next ? 'A-Woche · ' + next.startTime + ' Uhr' : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
           page="school"
           onNavigate={onNavigate}
         />

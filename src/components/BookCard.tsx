@@ -1,6 +1,10 @@
+import { bookGenres } from '../lib/readingCalculations'
 import { Archive, Pencil, Trash2 } from 'lucide-react'
 import type { Book } from '../types/reading'
-import { calculateReadingProgress, statusLabel } from '../lib/readingCalculations'
+import {
+  calculateReadingProgress,
+  statusLabel,
+} from '../lib/readingCalculations'
 
 interface BookCardProps {
   book: Book
@@ -26,7 +30,11 @@ export function BookCard({
     <article className={`book-card ${layout}`}>
       <div className="book-cover">
         {book.coverUrl ? (
-          <img src={book.coverUrl} alt={`Cover von ${book.title}`} />
+          <img
+            referrerPolicy="no-referrer"
+            src={book.coverUrl}
+            alt={`Cover von ${book.title}`}
+          />
         ) : (
           <span>{book.title.slice(0, 2).toUpperCase()}</span>
         )}
@@ -38,8 +46,27 @@ export function BookCard({
         </div>
         <h3>{book.title}</h3>
         <p>{book.author}</p>
+        {book.status === 'read' && (
+          <small>
+            {book.completionDate
+              ? 'Abgeschlossen am ' +
+                book.completionDate.split('-').reverse().join('.')
+              : <button type='button' className='button secondary' onClick={onEdit}>Abschlussdatum ergänzen</button>}
+          </small>
+        )}
+        <div className="genre-list">
+          {bookGenres(book).map((g) => (
+            <span className="category-chip" key={g}>
+              {g}
+            </span>
+          ))}
+        </div>
         {book.status === 'reading' && (
-          <button type="button" className="reading-progress-button" onClick={onProgress}>
+          <button
+            type="button"
+            className="reading-progress-button"
+            onClick={onProgress}
+          >
             <span>
               Seite {book.currentPage}
               {book.totalPages ? ` / ${book.totalPages}` : ''}
@@ -47,20 +74,38 @@ export function BookCard({
             <span className="reading-progress-track">
               <i style={{ width: `${progress.percentage}%` }} />
             </span>
-            <small>{progress.percentage}% · {progress.remainingPages ?? 'Seitenzahl unbekannt'} verbleibend</small>
+            <small>
+              {progress.percentage}% ·{' '}
+              {progress.remainingPages ?? 'Seitenzahl unbekannt'} verbleibend
+            </small>
           </button>
         )}
         {book.status === 'reading' && (
-          <button type="button" className="mark-read-button" onClick={onMarkRead}>
+          <button
+            type="button"
+            className="mark-read-button"
+            onClick={onMarkRead}
+          >
             Als gelesen markieren
           </button>
         )}
-        {book.rating && <span className="book-rating">{'★'.repeat(Math.floor(book.rating))}{book.rating % 1 ? '½' : ''}</span>}
+        {book.rating && (
+          <span className="book-rating">
+            {'★'.repeat(Math.floor(book.rating))}
+            {book.rating % 1 ? '½' : ''}
+          </span>
+        )}
       </div>
       <div className="book-actions">
-        <button type="button" title="Bearbeiten" onClick={onEdit}><Pencil size={16} /></button>
-        <button type="button" title="Archivieren" onClick={onArchive}><Archive size={16} /></button>
-        <button type="button" title="Löschen" onClick={onDelete}><Trash2 size={16} /></button>
+        <button type="button" title="Bearbeiten" onClick={onEdit}>
+          <Pencil size={16} />
+        </button>
+        <button type="button" title="Archivieren" onClick={onArchive}>
+          <Archive size={16} />
+        </button>
+        <button type="button" title="Löschen" onClick={onDelete}>
+          <Trash2 size={16} />
+        </button>
       </div>
     </article>
   )

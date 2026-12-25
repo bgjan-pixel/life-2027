@@ -1,0 +1,143 @@
+# Backlog life.2027
+
+Bestandsaufnahme zu `2047875` auf main. Lokale Umsetzung vorgezogen. T74 und T75 bleiben Voraussetzungen für Kontotrennung und Cloud-Betrieb. Prüfstand in README.md. P0 blockiert Folgearbeiten, P1 betrifft Datenkorrektheit oder Kernabläufe, P2 Komfort und Ausbau. Schätzungen in Personentagen für eine Person inklusive lokaler Tests und Dokumentation, ohne Wartezeiten, Freigaben oder externe Prüfungen. Reihenfolge laut [Roadmap](ROADMAP.md).
+
+| ID | Bereich und Ziel | Phase | Priorität | Aufwand | Voraussetzung | Stand |
+|---|---|---|---|---|---|---|
+| T735 | Kontobezogene Schlüssel | 7.3.5 | P0 | 3–6 | FK-Inventar | offen |
+| T74 | Isolation und Sync | 7.4 | P0 | 15–30 | T735 | Repository vorbereitet |
+| T75 | Sicherheit und Datenschutz | 7.5 | P0 | 5–10 | T74 | teilweise |
+| F07 | Grafische Symbolauswahl | 8.1A | P1 | 2–4 | T75 | lokal geprüft |
+| F01 | Aufgabenkategorien | 8.1A | P1 | 4–7 | F07, T74 | lokal, Löschung eingeschränkt |
+| F02 | Mehrere Genres je Buch | 8.1A | P1 | 6–10 | T74, T75 | lokal und SQL isoliert geprüft |
+| F05 | Fachvorlagen | 8.1A | P2 | 2–4 | F07 | lokal geprüft |
+| F06 | Schulübersichten | 8.1B | P1 | 5–9 | T74, Fachmodell | lokal, Trends offen |
+| F08 | Statistik und Zeiträume | 8.1C | P1 | 12–20 | F01, F02, F06 | Redesign integriert, Detailabnahme offen |
+| F03 | Online-Buchsuche | 8.1D | P2 | 8–15 | F02, Anbieterprüfung | Live-Suche geprüft, Anbieterrechte vor Betrieb prüfen |
+| F04 | Empfehlungen | 8.1E | P2 | 7–13 | F02, F03, Kandidatenrechte | lokale Wertung mit manuellem Abruf |
+| UX01 | Auth-Formulare | 8.1F | P1 | 1–3 | Designregeln | Rahmen korrigiert und geprüft |
+| UX02 | Design, Mobil und Browserabnahme | 8.1A–F | P1 | 5–9 | fortlaufend | Edge geprüft, Geräteabnahme offen |
+
+## Technische Voraussetzungen und Abnahme
+
+- **T735** – Feste IDs in `src/data` kollidieren bei kontoübergreifender Übernahme mit globalen Textschlüsseln in SQL 002. Für alle 20 Tabellen und 14 Beziehungen Primärschlüssel, eindeutige Indizes, Trigger und Löschregeln inventarisieren. Zusammengesetzte Schlüssel aus Eigentümer und ID bevorzugt prüfen, bestehende Paare (id, user_id) nutzen. Abnahme mit identischen lokalen IDs zweier Konten, intakten Verweisen, getrennten Updates und Löschungen, weiterhin abgewiesenen Fremdverweisen und unveränderten Bestandsdaten. Migrationsprobe und Wiederherstellung vor realer Ausführung.
+- **T74** – Hooks wie `useTasks` speichern noch über appStorage. LocalStorageRepository hinter der asynchronen Schnittstelle ausbauen. Gastbestand, Konten, Backups, Zwischenspeicher und ausstehende Änderungen trennen. Nur nach Vorschau und Zustimmung übernehmen. Wechsel A → B → offline → A darf weder fremde Daten anzeigen noch verspätete Antworten übernehmen. Konflikte, Löschungen und erneute Übertragung ohne Duplikate testen.
+- **T75** – RLS, minimale Rechte, Aufbewahrung, Löschung, Bildquellen, Speichergrenzen, Abhängigkeiten und CSP prüfen. Abnahme umfasst dokumentierte Datenflüsse, keine Geheimnisse in Client oder Logs und geprüfte Zugriffstrennung. Weitere Sicherheitsarbeiten laut Roadmap.
+- Für jede Modelländerung neue SQL-Migration, sofern SQL betroffen ist. Ausgeführte Migrationen bleiben unverändert. Datenbanktypen, Domänentypen, Zod, lokale Schemaversion und Migrationen, Repository, Sync und JSON-Sicherung gemeinsam prüfen. Sicherung vor Konvertierung, Tests für Altbestand, leere und beschädigte Daten, Export/Import, Offline-Konflikte und RLS. Keine parallele Übergangsspeicherung.
+
+## F07 · Habits und gemeinsame Icon-Auswahl
+
+HabitForm zeigt Namen im Select. HabitIcon rendert neun statisch importierte Symbole mit Sparkles als Ersatz. Sport hat eine eigene Zuordnung.
+
+**Abnahme** – Beim Anlegen und Bearbeiten zeigt ein gemeinsames Lucide-Raster die Auswahl in Habit-Farbe, mit deutscher Suche, Tooltips, sichtbarem Fokus, Tastatur- und Touchbedienung. Alte IDs bleiben lesbar. Nur geprüfte Einzelimporte, Bundle vergleichen. Für Kategorien, Sport, Fächer und später Ziele nutzbar. Keine Schemaänderung erwartet.
+
+Optionale Gruppen – Sport & Fitness, Gesundheit, Ernährung, Schlaf, Schule & Lernen, Lesen, Produktivität, Persönliche Entwicklung, Achtsamkeit, Haushalt, Finanzen, Freizeit, Natur, Sonstiges.
+
+Motivwünsche – Hantel, Herz, Wassertropfen, Mond, Sonne, Buch, Stift, Gehirn, Uhr, Kalender, Zielscheibe, Flamme, Stern, Pflanze, Tasse, Musiknote, Fahrrad, Laufsymbol, Computer, Checkmark.
+
+## F01 · Aufgaben
+
+TaskForm legt beim Speichern eine Kategorie per Name an. App.tsx vergibt UUID und feste Farbe. TasksPage filtert nach ID. TaskCategory enthält ID, Name und Farbe. SQL setzt beim Löschen nur category_id auf NULL.
+
+**Abnahme** – Im offenen Formular Vorlagen suchen, auswählen oder eigene Kategorie anlegen, ohne Eingaben zu verlieren. Farbige Chips mit Icon auch im Filter. Name, Farbe und Symbol editierbar, Archivierung erhält Links. Vor Löschen Anzahl betroffener Aufgaben zeigen und Umhängen oder Entfernen der Zuordnung bestätigen. Keine Aufgabe löschen. Icon und Archivstatus ergänzen. Vorlagen erst bei Auswahl materialisieren, stabilen Vorlagenschlüssel pro Konto eindeutig halten und bewusst entfernte Vorlagen beim Sync nicht wieder anlegen. Bestehende Namen vor Zuordnung prüfen.
+
+Vorlagen – Schule & Bildung, Arbeit, Haushalt, Sport & Fitness, Gesundheit, Ernährung, Finanzen, Freunde & Familie, Persönliches, Projekte, Termine, Einkaufen, Freizeit, Reisen, Sonstiges.
+
+## F02 · Bibliothek
+
+Book.genre, Zod und SQL genre text erlauben genau einen optionalen Freitext. ReadingPage filtert per Gleichheit und zeigt Genreanteile. Eine Liste allein reicht für Umbenennen und Archivieren nicht aus.
+
+**Abnahme** – Suchbare farbige Mehrfachauswahl im Buchformular mit Sofortanlage, Bearbeiten, Archivieren und bestätigtem Entfernen ohne Buchverlust. Filter findet jede Zuordnung. Je Buch und Genre einmal zählen, Gesamtsumme nach eindeutigen Büchern. Präferenzen für F04 nutzbar.
+
+Früherer Vorschlag für neue Tabellen `genres` und `book_genres` mit Eigentümer, eindeutiger Zuordnung, kontogebundenen Fremdschlüsseln und RLS. Lokal Genre-Stammdaten und genreIds. Pro Konto identische Altwerte einmal übernehmen, Freitext inklusive Kommas unverändert erhalten, leere Werte ohne Zuordnung belassen. Konflikte nicht still zusammenführen. Altfeld erst nach geprüftem Abgleich ausmustern.
+
+Vorlagen – Fantasy, High Fantasy, Urban Fantasy, Romantasy, Science-Fiction, Romance, Dark Romance, Contemporary, Young Adult, New Adult, Thriller, Psychothriller, Krimi, Mystery, Horror, Historischer Roman, Abenteuer, Klassiker, Sachbuch, Biografie, Persönlichkeitsentwicklung, Psychologie, Philosophie, Geschichte, Wirtschaft & Finanzen, Wissenschaft, Dystopie, Manga, Graphic Novel, Sonstiges.
+
+**Lokale Umsetzung** – Mehrfachwerte am Buch, Katalog und Archiv in ReadingData. Einzelwerte werden beim Lesen berücksichtigt und erst beim Bearbeiten in die Liste überführt. Migration 004 nutzt Arrays unter bestehender RLS. Konflikte bei parallelen Umbenennungen vor Sync klären.
+
+## F05 · Schule
+
+SchoolPage unterstützt freie Fächer, Kürzel, Farbe, Icon-Text, Lehrkraft, Noten oder Punkte, Ziele, Gewichtungsgruppen und Faktoren, Schuljahr, Halbjahr und Archiv. Subject reicht voraussichtlich aus.
+
+**Abnahme** – Nur gewählte Vorlagen erzeugen Fächer. Farbe und passendes Symbol je Vorlage vorschlagen (z. B. Rechner, Blatt, Laborgefäß, Atom, Code, Globus, Säule, Hantel, Note, Palette), alle Felder änderbar. Bei gleichem Namen im selben Jahr und Halbjahr warnen. Bestehende IDs, Noten, Prüfungen, Lernzeiten und Stundenplan bleiben erhalten.
+
+Schulformübergreifende Auswahl – Deutsch, Englisch, Französisch, Spanisch, Latein, Italienisch, Griechisch, Mathematik, Mathematik-Vertiefung, Physik, Chemie, Biologie, Informatik, Natur und Technik, Geschichte, Geographie, Politik und Gesellschaft, Sozialkunde, Wirtschaft und Recht, Wirtschaft, Psychologie, Pädagogik, Sozialwissenschaften, Kunst, Musik, Sport, Religion, Ethik, Philosophie, W-Seminar, P-Seminar, Weitere Seminarfächer.
+
+## F06 · Schule und Hauptdashboard
+
+SchoolPage hat Übersicht, Tagesplan, Schnellaktionen, Prüfungslisten, Timer und Hausaufgaben aus Tasks. Dashboard verlinkt bereits eine Schulkarte mit Durchschnitt, Anzahl, Lernzeit und nächsten Terminen. Risiko in Dashboard.tsx ab Zeile 138 – Fachmittel werden ohne Trennung der Skalen gemittelt.
+
+**Abnahme** – Gemeinsame Berechnungen für beide Ansichten, keine zweite Hausaufgabentabelle. Kompakte hellblaue Hauptkarte zeigt nächste Prüfungen, offene Hausaufgaben, Überfälliges und Link. Schulstartseite ergänzt folgende Details.
+
+- Prüfungen zeitlich sortiert mit Fach, Art, Datum, verfügbarer Uhrzeit, Thema, Resttagen und optional Lernstatus. Nahe Fristen hervorheben.
+- Schulaufgaben aus source=school mit Fach, Titel, Termin, Priorität und Status einschließlich überfälliger Vorkommen. Änderungen erscheinen in beiden Ansichten einmal.
+- Aktuelle und nächste Stunde mit Zeiten, Fach, Raum und Lehrkraft. A/B, Ferien, Ausfälle und Änderungen gemeinsam testen. Für datumsbezogene Ausnahmen prüfen, ob eine zusätzliche Datumsspalte nötig ist.
+- Letzte Leistungen, Fachmittel, Trends und Zielabstand getrennt nach Skala. Lernzeit heute, diese Woche und je Fach. Direkt Fach, Prüfung, Aufgabe, Note und Lernzeit erfassen sowie Timer starten.
+
+## F08 · Statistik
+
+StatisticsPage und lib/statistics.ts bündeln bereits fünf Bereiche, Vergleichszeiträume und Filter von heute bis Jahr einschließlich Quartal und freier Grenzen. Fachseiten haben eigene Auswertungen. readingStatisticsForRange beschränkt Abschlüsse vorab auf das Referenzjahr und bezieht Genrewerte aus einer separaten Berechnung. Jahresübergreifende Filter zuerst mit Tests absichern.
+
+**Abnahme** – Gemeinsame Kennzahlenkarten, dann Verlauf, dann optionale Details. Sichtbarer Zeitraum für alle zugehörigen Werte einschließlich neuer Gesamtauswahl. Jahresziele separat beschriften. Gemeinsame Diagrammcontainer, konsistente Tooltips, lesbare Achsen, ehrliche Skalen, Leerzustände und keine redundanten Diagramme. Zentrale Monats- und Jahresübersicht verlinkt kompakte Bereichswerte. Keine neue Tabelle für abgeleitete Werte.
+
+| Bereich | Fachliche Abnahme und Regression |
+|---|---|
+| Habits | Quote, Erledigungen, Fortschritt, aktuelle und längste Serien, stärkste und schwächste Habits, Balken, Heatmap, Verlauf, Vergleich und Main-Radar. Start, Frequenzwechsel, Teilperioden, Zukunft und 100-%-Grenze testen. |
+| Sport | Einheiten, aktive Tage, Gesamt- und mittlere Dauer, häufigste Arten, Verlauf, Verteilung, Kalender und Vergleich. Fehlende Dauer zählt als Einheit, nicht als gemessene Null. |
+| Aufgaben | Offen, erledigt, überfällig, Quote, Kategorie, Priorität und Verlauf. Jedes reale Vorkommen einmal zählen. Historische Bestände nur bei ausreichender Datenlage. |
+| Lesen | Bücher, Seiten, Jahresziel, mittlere Bewertung und Seitenzahl, Genres, Autoren, Monatsverlauf und Bewertungsverteilung. Nur belegte Fortschritte, keine erfundenen Lesetage. Mehrfachgenres und Jahreswechsel testen. |
+| Schule | Fachmittel, Entwicklung pro Fach, Ziele, Lernzeitverlauf und Verteilung je Fach, kommende Prüfungen. Punkte und Noten getrennt ausweisen, keine Trendlinie zwischen verschiedenen Fächern. |
+
+## F03 · Online-Buchsuche
+
+BookForm und BookCard unterstützen manuelle Bücher, Cover-URL und optionale Angaben. Die Bibliothekssuche durchsucht den Bestand. Externe Suche und Ausgabenmodell fehlen.
+
+**Abnahme** – Optional nach Titel, Autor, Kombination oder ISBN-10/13 auf Deutsch und Englisch suchen. Verzögerte Vorschläge, Abbruch alter Anfragen, Dublettenprüfung, Lade-, Leer-, Fehler- und Limitzustände. Responsive Karten mit Cover oder Ersatz, Titel, Autor, Jahr, Sprache, Seiten, Verlag, ISBN, Genre und Beschreibung soweit vorhanden. Hardcover, Taschenbuch und E-Book nach Ausgabe unterscheiden, nur bei belastbarer Werk-ID gruppieren. Auswahl füllt editierbare Felder. Manuelle Eingabe und gespeicherte Bücher bleiben offline nutzbar.
+
+Austauschbarer Adapter mit einheitlichem Ergebnis, begrenztem Cache nach Nutzungsrechten, Quoten und Wartezeit bei 429. Anbieter, Werk- und Ausgaben-ID, ISBN, Format, Verlag, Jahr und Beschreibung optional ergänzen, soweit Speicherung erlaubt ist. Vor Doppelanlage warnen. Keine geheimen Schlüssel im Client. Nur Suchtext übertragen, keine Bibliothek, Kontokennung oder Notizen. Externe Coverabrufe können IP und Titelinteresse offenlegen.
+
+### Anbieterentscheidung vor 8.1D
+
+| Kandidat | Nutzen und Grenzen |
+|---|---|
+| [Google Books](https://developers.google.com/books/docs/v1/using) | Erster Prüfkandidat für DE/EN-Suche mit Banddaten und Bildern. API-Key serverseitig, Projektquote und Kosten verifizieren. [Bedingungen](https://developers.google.com/books/terms) schränken Gebühren für die App ein. Vor Speicherung, Export und Bildnutzung Rechte klären. |
+| [Open Library](https://openlibrary.org/developers/api) | [Werk- und Ausgabensuche](https://openlibrary.org/dev/docs/api/search), Cover teils lückenhaft zu erwarten. Ohne Identifikation 1 Anfrage/s, für kleine interaktive Abfragen. Kein allgemeines Backend für hohen kommerziellen Verkehr. |
+| [Deutsche Nationalbibliothek](https://www.dnb.de/SharedDocs/Downloads/DE/Professionell/Metadatendienste/linkedDataZugriff.pdf) | Ergänzung für deutsche Ausgaben und ISBN. Ältere Dokumentation nennt kostenfreien SRU-Zugang nach Freischaltung. Aktuelle Limits, Zugriff und Rechte prüfen. Englische Abdeckung und Cover nicht voraussetzen. |
+
+Keine Produktionsentscheidung ohne Stichprobe mit denselben deutschen und englischen Titeln, ISBN, Übersetzungen und Formaten. Trefferquote, richtige Ausgabe, Feldvollständigkeit, Bildqualität, Latenz, Ausfälle, Quoten, Kosten, Datenschutz und Lizenz für Anzeige, Cache, Offline-Kopie und Weitergabe vergleichen. Bei unklaren Rechten manuelle Eingabe erhalten. Kein Vertrag ohne Freigabe.
+
+## F04 · Empfehlungen
+
+Status wishlist, read und abandoned, Bewertungen, Autoren und Sprache sind vorhanden. Kandidatenbeschaffung, Präferenzen, Feedback und Ranking fehlen.
+
+**Abnahme** – Lokal oder im eigenen Backend nach Genre, Autorenhäufigkeit, Bewertung, Sprache, Interessen, Wunschliste und optional Textähnlichkeit gewichten. Vielfalt berücksichtigen, Abbruch nicht pauschal abwerten. Gelesenes und Ausgeblendetes ausschließen. Ohne Historie Genres und optional Autoren abfragen, allgemeine Vorschläge ehrlich kennzeichnen.
+
+Responsive Coverreihen mit Titel, Autor, kurzer Begründung und Wunschlistenaktion für persönliche Tipps, gelesene Bücher, Lieblingsgenres und -autoren, Neues, ähnliche Bücher und belegte Folgebände. Interessant markieren, ausblenden, aktualisieren, Favoriten ändern und abschalten. Kontogebundene Präferenzen und Feedback je stabiler Kandidaten-ID mit RLS, Löschung und Export. Keine Übertragung persönlicher Lesehistorien, keine bezahlte KI. Mit festen Kandidaten Reihenfolge, Kaltstart und Kontowechsel testen.
+
+## UX01 und UX02 · Querschnitt
+
+- **UX01** – Bekannter Kontrastfehler bei Anzeigename, E-Mail, Passwort und Bestätigung. Registrierung, Login und Passwortabläufe in beiden Farbschemata mit sichtbaren Rändern, Fokus, Fehlern, Passwortanzeige, Tastatur und Smartphone abnehmen.
+- **UX02** – Ab A Palette aus AGENTS.md und Akzente Schule #D4DDF0, Sport #D3E5D9, Habits #E0D3ED, Ziele #F0DFCC, Lesen #EDD6E1, Aufgaben #E5DFF0. Einheitliche Typografie, Karten, Abstände, Buttons, Felder, Icons, Lade- und Leerzustände. Hell/Dunkel, Kontrast, reduzierte Bewegung, Touchflächen, mobile Navigation, scrollbare Dialoge, Bildschirmtastatur, Safe Areas und dynamische Höhe prüfen. Kein Seitenüberlauf oder Diagrammbeschnitt. Browserprüfungen für kleine und große Ansichten, Auth, Navigation, Import und Kernformulare automatisieren. Performance und Bundle vor und nach Änderungen vergleichen.
+- Je Implementierungsphase lint, lokale Tests, build inklusive tsc -b und git diff --check. Neue Tests in das explizite npm-Testskript aufnehmen. Reale Supabase-Prüfungen nur separat nach AGENTS.md. Offene Browserfälle aus README bleiben offen, manuelle Abnahme auf wesentliche Restfälle begrenzen.
+
+## Erweiterungsauftrag · Abschnitte 1–9
+
+Ergänzung zu F01–F08. Aufwand wie oben in Personentagen. Prüfungen und Einschränkungen in README.md.
+
+| ID | Bereich und Abnahme | Priorität | Aufwand | Abhängigkeit | Abschnitt | Status |
+|---|---|---|---|---|---|---|
+| A1–A4 | Lesen · exklusive Sterngruppen, lokale Abschlussjahre, kompakte Verwaltung, getrennte Chips | P1 | 2–3 | F02 | 1 | lokal geprüft |
+| A5 | Empfehlungen · Werk pro Abruf nur einmal, Sprachfilter und fachliche Gründe | P1 | 2–4 | F03/F04 | 1 | lokal geprüft, Qualität abhängig von Metadaten |
+| A6–A8 | Aufgaben · Verwaltung im Dialog, alle Abschlüsse einzeln suchen und zurücknehmen, Schulansicht synchron | P1 | 2–4 | F01/F06 | 1 | lokal geprüft |
+| A9–A10 | Sport · gemeinsamer Picker, Vorlagen, eigene Sportarten umordnen und sicher archivieren | P1 | 3–5 | F07 | 2 | lokal geprüft, Sync offen |
+| A11 | Timer · vier Modi, Pausen ausschließen, Neustart und einmalige Speicherung | P1 | 3–5 | Schema 3 | 2 | lokal geprüft, Gerätesignale offen |
+| B1–B2 | Modulregister und sortierbare Navigation · Ausblenden ohne Datenverlust, Dashboard und Einstellungen immer erreichbar | P0 | 5–9 | Kontozuordnung T74 | 3 | offen |
+| C1–C2 | Ein Plus · Aufgabe, Training, Notiz direkt öffnen, bis vier Aktionen mit Tastatur und Fokusführung | P1 | 3–5 | B1, D1 | 4 | offen |
+| D1–D6 | Notizen · Text, Checklisten, Suche, Farben, Pins, Archiv, Autosave und Wiederherstellung | P1 | 7–12 | B1, T74 | 4 | offen |
+| B3–B4, E5 | Überspringbares Onboarding nur für neue Konten, sortierbare Widgets, Größen und Favoriten | P2 | 7–12 | B1 | 5 | offen |
+| H1–H2 | Sechs Farbthemen mit Hell/Dunkel/System und Kontrastprüfung | P2 | 3–6 | B1 | 5 | offen |
+| E1–E4 | Suche, Kalender, Wochenplan und Rückblick aus aktiven Originaldaten ohne Dubletten | P1 | 12–20 | B1, D1 | 6 | offen |
+| F1–F2 | Papierkorb und Rücknahme mit Referenzprüfung und Bestätigung vor endgültiger Löschung | P1 | 6–10 | T74 | 7 | offen |
+| G1–G3 | Erinnerungen und Zentrale nur nach Zustimmung, aufgabenbezogener Fokus mit Timer | P2 | 7–12 | B1, A11 | 8 | Timer-Fokus vorhanden, Rest offen |
+| H3–H6 | Formulare, sichere mobile Ränder, Tastatur, Statistik und Leistung je Modul prüfen | P1 | 5–10 | B1 | 9 | teilweise, Dialoghöhe und Fokus verbessert |
+| I1–I2 | Eigene Lebensbereiche mit konfigurierbaren Vorlagen und persönlicher Sichtbarkeit | P2 | separat schätzen | B1, T74 | später | vorgemerkt |

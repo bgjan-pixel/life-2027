@@ -1,15 +1,15 @@
+import { iconInk } from '../lib/iconInk'
+import { ManagerDialog } from '../components/ManagerDialog'
+import { CategoryPicker } from '../components/CategoryPicker'
+import { useClock } from '../hooks/useClock'
+import { HabitIcon } from '../components/HabitIcon'
 import { useState } from 'react'
 import { BarChart3, Plus } from 'lucide-react'
 import { TaskCard } from '../components/TaskCard'
 import { TaskCalendar } from '../components/TaskCalendar'
 import { TaskForm } from '../components/TaskForm'
-import {
-  getCompletedOccurrenceKeys,
-  getNextOccurrence,
-  getOutstandingOccurrence,
-  toDateKey,
-} from '../lib/taskRecurrence'
-import { getTasksForView } from '../lib/taskSelectors'
+import { toDateKey } from '../lib/taskRecurrence'
+import { taskRows } from '../lib/taskSelectors'
 import type {
   Task,
   TaskCategory,
@@ -19,12 +19,13 @@ import type {
 } from '../types/task'
 
 interface TasksPageProps {
+  removeCategory: (id: string) => void
   tasks: Task[]
   categories: TaskCategory[]
   onSave: (task: Task) => void
   onDelete: (taskId: string) => void
   onToggle: (task: Task, date: string) => void
-  onCreateCategory: (name: string) => TaskCategory
+  onCreateCategory: (item: TaskCategory) => void
   onNavigate: (page: 'statistics') => void
 }
 
@@ -32,15 +33,14 @@ const views: { id: TaskView; label: string }[] = [
   { id: 'today', label: 'Heute' },
   { id: 'upcoming', label: 'Anstehend' },
   { id: 'overdue', label: 'Überfällig' },
-  { id: 'all', label: 'Alle Aufgaben' },
+  { id: 'all', label: 'Alle offenen' },
   { id: 'recurring', label: 'Wiederkehrend' },
   { id: 'completed', label: 'Erledigt' },
   { id: 'calendar', label: 'Kalender' },
 ]
 
-const today = toDateKey(new Date())
-
 export function TasksPage({
+  removeCategory,
   tasks,
   categories,
   onSave,
@@ -50,10 +50,18 @@ export function TasksPage({
   onNavigate,
 }: TasksPageProps) {
   const [view, setView] = useState<TaskView>('today')
+  const [categoryQuery, searchCategories] = useState('')
   const [filters, setFilters] = useState<TaskFilters>({})
   const [editing, setEditing] = useState<Task | undefined>()
   const [formOpen, setFormOpen] = useState(false)
-  const filteredTasks = getTasksForView(tasks, view, today, filters)
+  const [query, setQuery] = useState('')
+  const filteredTasks = taskRows(
+    tasks,
+    view,
+    toDateKey(useClock()),
+    filters,
+    query,
+  )
 
   function createTask() {
     setEditing(undefined)
@@ -63,19 +71,6 @@ export function TasksPage({
   function editTask(task: Task) {
     setEditing(task)
     setFormOpen(true)
-  }
-
-  function occurrenceForTask(task: Task): string {
-    if (view === 'completed') {
-      return [...task.completionHistory].sort(
-        (a, b) => b.occurrenceDate.localeCompare(a.occurrenceDate),
-      )[0]?.occurrenceDate ?? task.dueDate
-    }
-    return (
-      getOutstandingOccurrence(task, today) ??
-      getNextOccurrence(task, today) ??
-      task.dueDate
-    )
   }
 
   return (
@@ -100,7 +95,6 @@ export function TasksPage({
           <BarChart3 size={18} /> Statistiken
         </button>
       </header>
-
       <div className="task-view-tabs" aria-label="Aufgabenansichten">
         {views.map((item) => (
           <button
@@ -115,26 +109,111 @@ export function TasksPage({
       </div>
 
       <section className="task-filter-card card">
-        <div className="task-filter-grid">
-          <label>
-            Kategorie
-            <select
+        <div className="task-tools">
+          <input
+            type="search"
+            placeholder="Aufgaben durchsuchen"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <ManagerDialog title="Kategorien verwalten">
+            <CategoryPicker
+              items={categories}
               value={filters.categoryId ?? ''}
-              onChange={(event) =>
-                setFilters((current) => ({
-                  ...current,
-                  categoryId: event.target.value || undefined,
-                }))
+              select={(id) =>
+                setFilters({ ...filters, categoryId: id || undefined })
               }
+              save={onCreateCategory}
+            />{' '}
+            <p>
+              Farben und Symbole im Aufgabenformular bearbeiten. Verwendete
+              Kategorien bleiben beim Archivieren zugeordnet.
+            </p>
+            {categories.map((c) => {
+              const count = tasks.filter((t) => t.categoryId === c.id).length
+              return (
+                <div key={c.id}>
+                  {c.name} · {count} Aufgaben{' '}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onCreateCategory({ ...c, archived: !c.archived })
+                    }
+                  >
+                    {c.archived ? 'Wiederherstellen' : 'Archivieren'}
+                  </button>
+                  {!count && !c.template && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (confirm('Unbenutzte Kategorie löschen?')) {
+                          removeCategory(c.id)
+                          setFilters({ ...filters, categoryId: undefined })
+                        }
+                      }}
+                    >
+                      Löschen
+                    </button>
+                  )}
+                </div>
+              )
+            })}
+          </ManagerDialog>
+        </div>
+        {!!categories.length && (
+          <div className="studio">
+            {categories.length > 6 && (
+              <input
+                aria-label="Kategorien filtern"
+                placeholder="Kategorien filtern"
+                value={categoryQuery}
+                onChange={(e) => searchCategories(e.target.value)}
+              />
+            )}
+            <div className="choices">
+              {categories
+                .filter((c) =>
+                  c.name.toLowerCase().includes(categoryQuery.toLowerCase()),
+                )
+                .map((c) => (
+                  <button
+                    type="button"
+                    key={c.id}
+                    aria-pressed={filters.categoryId === c.id}
+                    onClick={() =>
+                      setFilters({
+                        ...filters,
+                        categoryId:
+                          filters.categoryId === c.id ? undefined : c.id,
+                      })
+                    }
+                  >
+                    <span
+                      style={{
+                        backgroundColor: c.color,
+                        color: iconInk(c.color),
+                        padding: 4,
+                        borderRadius: 8,
+                      }}
+                    >
+                      <HabitIcon name={c.icon ?? 'Tag'} />
+                    </span>
+                    {c.name}
+                  </button>
+                ))}
+            </div>
+          </div>
+        )}
+        <div className="task-filter-grid">
+          {filters.categoryId && (
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => setFilters({ ...filters, categoryId: undefined })}
             >
-              <option value="">Alle Kategorien</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              Alle Kategorien
+            </button>
+          )}
           <label>
             Priorität
             <select
@@ -142,8 +221,7 @@ export function TasksPage({
               onChange={(event) =>
                 setFilters((current) => ({
                   ...current,
-                  priority:
-                    (event.target.value as TaskPriority) || undefined,
+                  priority: (event.target.value as TaskPriority) || undefined,
                 }))
               }
             >
@@ -154,7 +232,7 @@ export function TasksPage({
             </select>
           </label>
           <label>
-            Von
+            {view === 'completed' ? 'Erledigt von' : 'Von'}
             <input
               type="date"
               value={filters.fromDate ?? ''}
@@ -167,7 +245,7 @@ export function TasksPage({
             />
           </label>
           <label>
-            Bis
+            {view === 'completed' ? 'Erledigt bis' : 'Bis'}
             <input
               type="date"
               value={filters.toDate ?? ''}
@@ -190,18 +268,14 @@ export function TasksPage({
         />
       ) : (
         <section className="task-list">
-          {filteredTasks.map((task) => {
-            const occurrenceDate = occurrenceForTask(task)
-            const completed = getCompletedOccurrenceKeys(task).has(
-              occurrenceDate,
-            )
+          {filteredTasks.map(({ task, occurrenceDate, completedAt }) => {
             return (
               <TaskCard
-                key={task.id}
+                key={task.id + '-' + occurrenceDate}
                 task={task}
                 occurrenceDate={occurrenceDate}
                 categories={categories}
-                completed={completed}
+                completed={!!completedAt}
                 onToggle={() => onToggle(task, occurrenceDate)}
                 onEdit={() => editTask(task)}
                 onDelete={() => onDelete(task.id)}
@@ -209,9 +283,7 @@ export function TasksPage({
             )
           })}
           {filteredTasks.length === 0 && (
-            <div className="empty-state">
-              Keine Aufgaben in dieser Ansicht.
-            </div>
+            <div className="empty-state">Keine Aufgaben in dieser Ansicht.</div>
           )}
         </section>
       )}

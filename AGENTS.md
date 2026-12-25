@@ -19,6 +19,12 @@ optimiert.
 
 ## Arbeitsregeln
 
+- BACKLOG.md vor der Planung lesen und bei neuen Funktionen, Fehlern,
+  Designwünschen und Verbesserungen verbindlich pflegen. Stabile ID,
+  Bereich, Beschreibung, Priorität, Aufwand, Abhängigkeiten, Abnahmekriterien,
+  Phase und Status festhalten. Bei Abschluss Prüfergebnisse und offene Fälle
+  dokumentieren und mit ROADMAP.md und README.md abgleichen.
+
 - Ausschließlich innerhalb des Projektordners arbeiten.
 - Keine persönlichen Nutzerdaten ungefragt überschreiben.
 - Beispieldaten eindeutig als Beispiele kennzeichnen.
@@ -158,7 +164,14 @@ Phase 7.3 ist technisch umgesetzt:
   `profiles.display_name` ist maßgeblich. Auth-Metadaten dienen als Startwert.
   PKCE-Codes einmal verarbeiten und aus der URL entfernen. Nach einem Timeout
   den Stand erneut lesen, keine automatischen Schreibwiederholungen.
-- Globale IDs (7.3.5) bleiben offen. Der visuelle Fehler der Auth-Eingaben
-  gehört zu 8.1. Der persönliche Jahresziel-Tracker bleibt zurückgestellt.
+- Globale IDs (7.3.5) bleiben offen. Die lokale Umsetzung von 8.1 ist vorgezogen.
+  Auth-Eingaben wurden lokal korrigiert. Prüfstand in README und BACKLOG. Der persönliche Jahresziel-Tracker bleibt zurückgestellt.
   Keine Synchronisierung, Capacitor-Integration oder Veröffentlichung vor
   Abschluss von 7.3. Lokale Tracker bleiben vom Konto unabhängig.
+
+## Lokaler Stand nach Abschnitt 2
+
+- Schema 3 mit gesicherter v2-Migration. SQL 004/005 nur lokal geprüft. Keine reale Ausführung ohne Freigabe.
+- Termine aus taskRows für aktive und abgeschlossene Aufgaben sowie Hausaufgaben ableiten. Keine Kopien anlegen. Jahresziele nach lokalem Abschlussdatum auswerten.
+- Für Symbolauswahlen IconPicker und iconInk verwenden. Timer aus Zeitstempeln rekonstruieren, Pausen ausschließen.
+- Nächster Abschnitt ist die Modulregistrierung laut ROADMAP. Sichtbarkeit und Datenverfügbarkeit getrennt behandeln. Lokale Tracker sind weiterhin browsergebunden.
