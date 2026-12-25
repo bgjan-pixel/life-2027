@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   BarChart3,
   BookOpen,
   CalendarCheck2,
@@ -90,6 +91,16 @@ export const modules: Record<Area, Info> = {
     statistics: false,
     dependencies: [],
   },
+  calendar: {
+    label: 'Kalender',
+    icon: CalendarDays,
+    description: 'Termine, Wochenplanung und Rückblick',
+    widgets: ['calendar', 'week'],
+    actions: ['event'],
+    search: true,
+    statistics: false,
+    dependencies: [],
+  },
   statistics: {
     label: 'Statistiken',
     icon: BarChart3,
@@ -112,6 +123,7 @@ export const actions: Record<Action, [string, LucideIcon]> = {
   grade: ['Note', Star],
   learning: ['Lernzeit', Clock],
   timer: ['Lerntimer', Timer],
+  event: ['Kalendertermin', CalendarDays],
 }
 export function registered(s: Space) {
   return ordered(s).map((id) => ({

@@ -151,3 +151,7 @@ Ergänzung zu F01–F08. Aufwand wie oben in Personentagen. Prüfungen und Einsc
 ## Abschnitt 5
 
 Dashboard, Favoriten, Design und Einrichtung lokal umgesetzt. Farbkontraste auf physischen Geräten und Drag-and-drop per Touch bleiben zur Geräteabnahme.
+
+## Abschnitt 6
+
+Kalender, Suche und Wochenplanung lokal integriert. Spätere Ergänzungen sind Serienausnahmen, Erinnerungen und ein Abgleich geplanter mit absolvierten Trainings.

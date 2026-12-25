@@ -1,3 +1,4 @@
+import {schoolWeek} from '../lib/planner'
 import {useSpace} from '../hooks/useSpace'
 import { iconInk } from '../lib/iconInk'
 import { taskRows } from '../lib/taskSelectors'
@@ -62,7 +63,8 @@ interface SchoolPageProps {
   onSaveTask: (task: Task) => void
   onDeleteTask: (taskId: string) => void
   onToggleTask: (task: Task, date: string) => void
-  quick?:'exam'|'homework'|'learning'|'grade'|'timer'
+  quickId?:string
+  quick?:'subject'|'timetable'|'holiday'|'exam'|'homework'|'learning'|'grade'|'timer'
   finish?:()=>void
   onNavigate: (page: 'statistics') => void
 }
@@ -112,7 +114,7 @@ export function SchoolPage({
   onSaveTask,
   onDeleteTask,
   onToggleTask,
-  quick,finish,onNavigate,
+  quickId,quick,finish,onNavigate,
 }: SchoolPageProps) {
  const statsEnabled=!useSpace().space.hidden.includes('statistics')
   const [view, setView] = useState<SchoolView>('overview')
@@ -127,7 +129,8 @@ export function SchoolPage({
     | null
   >(null)
   const [editingId, setEditingId] = useState<string>()
-  const [weekType, setWeekType] = useState<'A' | 'B'>('A')
+  const profile=useSpace().space
+ const [weekType, setWeekType] = useState<'A' | 'B'>(()=>schoolWeek(new Date(),profile))
   const [chartSubjectId, setChartSubjectId] = useState(
     data.subjects.find((s) => !s.isArchived)?.id ?? '',
   )
@@ -240,12 +243,12 @@ export function SchoolPage({
       (chartYear === 'all' || grade.schoolYear === chartYear),
   )
 
-const needsSubject=quick&&activeSubjects.length===0
+const needsSubject=quick&&!quickId&&activeSubjects.length===0
  if(!needsSubject&&quick==='timer')return <div className="modal-backdrop"><section className="card note-editor" role="dialog" aria-label="Lerntimer"><button onClick={finish}>Schließen</button><StudyTimer data={data} setData={setData}/></section></div>
  const entryForm=<SchoolForm key={needsSubject?"setup":"entry"} continueAfterSubject={!!needsSubject}
           mode={needsSubject?'subject':quick==='timer'?'subject':quick??form!}
           data={data}
-          editingId={editingId}
+          editingId={quickId??editingId}
           onSaveSubject={saveSubject}
           onSaveGrade={saveGrade}
           onSaveExam={saveExam}

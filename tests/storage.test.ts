@@ -1,3 +1,4 @@
+import {project,review,schoolWeek} from '../src/lib/planner.ts'
 import {standard,widget} from '../src/lib/personal.ts'
 import {defaults,move,spaceSchema,type Note} from '../src/lib/personal.ts'
 import {navigation,resolvePage,visibleActions} from '../src/lib/modules.ts'
@@ -589,4 +590,27 @@ test('Schema 5 erhält das Layout bei Migration, Profilwechsel und Wiederherstel
  repo.resetData()
  repo.importData(backup)
  assert.deepEqual(repo.loadData()?.spaces?.guest,space)
+})
+
+test('Kalender projiziert Serien, doppelte Tage, A/B-Wochen und Ferien ohne Trainingsbuchung',()=>{
+ const d=syntheticData(),s=defaults()
+ s.weekAnchor='2027-01-11'
+ s.events=[{id:crypto.randomUUID(),title:'Plan',date:'2027-01-11',end:'2027-01-12',time:'11:15',repeat:'daily',training:true,category:'Test',priority:'medium',revision:1,updatedAt:new Date().toISOString()}]
+ d.school.timetable=[{id:'slot',weekday:1,week:'A',subjectId:'subject-a',startTime:'08:00',endTime:'09:00',createdAt:new Date().toISOString()}]
+ d.school.holidays=[]
+ const range={start:'2027-01-11',end:'2027-01-18'}
+ const rows=project(d,s,range)
+ assert.equal(rows.filter(r=>r.kind==='event').length,8)
+ assert.equal(rows.filter(r=>r.kind==='task').length,2)
+ assert.equal(rows.filter(r=>r.kind==='timetable').length,1)
+ assert.equal(schoolWeek(new Date(2027,0,18),s),'B')
+ d.school.holidays=[{name:'Frei',id:'h',startDate:range.start,endDate:range.end,isManual:true}]
+ assert.ok(!project(d,s,range).some(r=>r.kind==='timetable'))
+ assert.ok(review(d,s,range.start,new Date(2027,0,19)).includes('1 Trainings · 45 min'))
+ s.hidden=['sport','school']
+ assert.ok(!project(d,s).some(v=>s.hidden.includes(v.area)))
+ assert.ok(!project(d,s,range).some(v=>v.kind==='event'))
+ const repo=createLocalStorageAdapter(new MemoryStorage())
+ repo.saveData({...d,spaces:{guest:s}})
+ assert.deepEqual(repo.previewImport(repo.exportData()).data.spaces?.guest.events,s.events)
 })

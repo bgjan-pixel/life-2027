@@ -46,6 +46,7 @@ interface ReadingPageProps {
   setGoalYear: (year: number) => void
   data: ReadingData
   setData: React.Dispatch<React.SetStateAction<ReadingData>>
+  quickId?:string
   quick?:'book'
   finish?:()=>void
   onNavigate: (page: 'statistics') => void
@@ -68,7 +69,7 @@ export function ReadingPage({
   setGoalYear,
   data,
   setData,
-  quick,finish,onNavigate,
+  quickId,quick,finish,onNavigate,
 }: ReadingPageProps) {
  const statsEnabled=!useSpace().space.hidden.includes('statistics')
   const [view, setView] = useState<ReadingView>('overview')
@@ -239,7 +240,7 @@ const entryForm=<BookForm
           options={[...presets, ...(data.customGenres ?? []), ...genres].filter(
             (g) => !data.hiddenGenres?.includes(g),
           )}
-          book={editing}
+          book={quickId?data.books.find(b=>b.id===quickId):editing}
           onSave={saveBook}
           onClose={()=>{finish?.();setFormOpen(false)}}
         />

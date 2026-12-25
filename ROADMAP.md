@@ -375,3 +375,7 @@ Abschnitte 5–9 sind offen. Die technischen Freigabeschritte 7.3.5–7.5 bleibe
 ## Abschnitt 5
 
 Layout, Einrichtung und Design sind lokal umgesetzt. Kalenderkarten folgen mit Abschnitt 6.
+
+## Abschnitt 6
+
+Abschnitt 6 lokal umgesetzt. Nächster Schritt ist der gemeinsame Papierkorb mit konfliktgeprüftem Rückgängigmachen.

@@ -63,6 +63,7 @@ export function TaskForm({
 
     const now = new Date().toISOString()
     onSave({
+      source:task?.source,subjectId:task?.subjectId,
       id: task?.id ?? crypto.randomUUID(),
       title: title.trim(),
       description: description.trim(),

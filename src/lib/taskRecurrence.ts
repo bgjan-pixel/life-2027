@@ -111,7 +111,7 @@ export function isOccurrenceScheduled(
 }
 
 export function getScheduledDates(
-  task: Task,
+  task: Pick<Task,'dueDate'|'recurrence'>,
   rangeStart: string,
   rangeEnd: string,
 ): string[] {

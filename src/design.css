@@ -152,3 +152,82 @@
 .setup button:disabled {
   opacity: 0.55;
 }
+
+.lookup {
+  margin-left: auto;
+  margin-bottom: 0.75rem;
+}
+.planner :is(input:not([type='checkbox']), textarea, select) {
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.55rem;
+}
+.planner .card {
+  padding: 1rem;
+  min-width: 0;
+}
+.planner textarea {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+}
+.agenda,
+.month-grid {
+  display: grid;
+  gap: 0.45rem;
+}
+.month-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.month-grid .card {
+  padding: 0.35rem;
+}
+.agenda-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 0.4rem;
+  border-left: 4px solid var(--muted);
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 0.55rem;
+  margin: 0.25rem 0;
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+.agenda-row span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.agenda-row small {
+  display: block;
+}
+.agenda-row[data-area='school'] {
+  border-color: #779bbe;
+}
+.agenda-row[data-area='sport'] {
+  border-color: #72a799;
+}
+.agenda-row[data-area='habits'] {
+  border-color: #bc8b6a;
+}
+.month-grid .agenda-row {
+  flex-wrap: wrap;
+}
+.month-grid .agenda-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1050px) {
+  .month-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .month-grid .card {
+    grid-column: auto !important;
+  }
+}

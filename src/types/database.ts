@@ -89,8 +89,10 @@ export interface Database {
       }>
       reading_progress_entries: GenericTable
       reading_goals: GenericTable
+      calendar_events: GenericTable<{content:Json}>
       notes: GenericTable<{content:Json}>
       user_settings: GenericTable<{
+        weekly_plans: Json
         navigation: Json
         custom_genres: string[]
         hidden_genres: string[]

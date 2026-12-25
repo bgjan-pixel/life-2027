@@ -6,6 +6,7 @@ export const areaIds = [
   'reading',
   'tasks',
   'notes',
+  'calendar',
   'statistics',
 ] as const
 export const actionIds = [
@@ -19,6 +20,7 @@ export const actionIds = [
   'grade',
   'learning',
   'timer',
+  'event',
 ] as const
 export type Area = (typeof areaIds)[number]
 export type Action = (typeof actionIds)[number]
@@ -81,6 +83,8 @@ export const labels = {
   books: 'Aktuelle Bücher',
   pins: 'Angeheftete Notizen',
   stars: 'Favoriten',
+  calendar: 'Kalender',
+  week: 'Wochenübersicht',
 }
 export type Widget = keyof typeof labels
 const card = z
@@ -101,6 +105,41 @@ export function widget(id: Widget): Card {
 export const standard: Card[] = (
   ['tasks', 'sport', 'year', 'radar', 'today', 'reading', 'school'] as Widget[]
 ).map(widget)
+const appointment = z
+  .object({
+    id: z.string().uuid(),
+    title: z.string().trim().min(1),
+    date: z.iso.date(),
+    end: z.iso.date(),
+    time: z.iso.time({ precision: -1 }).optional(),
+    repeat: z.enum([
+      'once',
+      'daily',
+      'weekly',
+      'biweekly',
+      'monthly',
+      'yearly',
+    ]),
+    category: z.string(),
+    training: z.boolean(),
+    priority: z.enum(['low', 'medium', 'high']),
+    revision: z.number().int().positive(),
+    updatedAt: z.iso.datetime(),
+    deletedAt: z.iso.datetime().optional(),
+  })
+  .strict()
+  .refine((e) => e.end >= e.date)
+export type Appointment = z.infer<typeof appointment>
+const journal = z
+  .object({
+    goal: z.string(),
+    notes: z.string(),
+    good: z.string(),
+    improve: z.string(),
+    next: z.string(),
+  })
+  .strict()
+export type Journal = z.infer<typeof journal>
 export const spaceSchema = z
   .object({
     layout: z
@@ -111,6 +150,12 @@ export const spaceSchema = z
     mode: z.enum(['System', 'Hell', 'Dunkel']).optional(),
     onboarded: z.boolean().optional(),
     stars: z.array(z.string()).refine(unique).optional(),
+    events: z
+      .array(appointment)
+      .refine((a) => unique(a.map((e) => e.id)))
+      .optional(),
+    weeks: z.record(z.iso.date(), journal).optional(),
+    weekAnchor: z.iso.date().optional(),
     order: areas,
     hidden: areas,
     favorites: areas,

@@ -1,3 +1,6 @@
+import { Lookup, Planner, EventForm } from './pages/Planner'
+import type { Entry } from './lib/planner'
+import type { Action } from './lib/personal'
 import { Theme, Setup } from './components/Setup'
 import { appStorage } from './lib/storage'
 import './design.css'
@@ -191,6 +194,105 @@ function ProfileApp({ owner }: { owner: string }) {
     setPage(nextPage)
   }
 
+  const data = {
+    tasks,
+    taskCategories: categories,
+    habits,
+    sportCategories,
+    sportActivities,
+    school: schoolData,
+    reading: readingData,
+  }
+  const [editing, open] = useState<Entry>()
+  function form(
+    action: Action | Entry['kind'],
+    close: () => void,
+    id?: string,
+    date?: string,
+  ) {
+    switch (action) {
+      case 'event':
+        return (
+          <EventForm
+            date={date}
+            item={personal.space.events?.find((e) => e.id === id)}
+            close={close}
+          />
+        )
+      case 'note':
+        return (
+          <NoteEditor
+            initial={personal.space.notes.find((n) => n.id === id)}
+            close={close}
+          />
+        )
+      case 'task':
+        return (
+          <TaskForm
+            task={tasks.find((t) => t.id === id)}
+            categories={categories}
+            onCreateCategory={createCategory}
+            onSave={(t) => {
+              saveTask(t)
+              close()
+            }}
+            onClose={close}
+          />
+        )
+      case 'training':
+        return (
+          <SportForm
+            activity={sportActivities.find((t) => t.id === id)}
+            categories={sportCategories}
+            onCreateCategory={createSportCategory}
+            onSave={(t) => {
+              saveSportActivity(t)
+              close()
+            }}
+            onClose={close}
+          />
+        )
+      case 'habit':
+        return (
+          <HabitForm
+            habit={habits.find((t) => t.id === id)}
+            onSave={(t) => {
+              saveHabit(t)
+              close()
+            }}
+            onClose={close}
+          />
+        )
+      case 'book':
+        return (
+          <ReadingPage
+            quickId={id}
+            quick="book"
+            finish={close}
+            goalYear={goalYear}
+            setGoalYear={setGoalYear}
+            data={readingData}
+            setData={setReadingData}
+            onNavigate={navigate}
+          />
+        )
+      default:
+        return (
+          <SchoolPage
+            quickId={id}
+            quick={action}
+            finish={close}
+            data={schoolData}
+            setData={setSchoolData}
+            tasks={tasks}
+            onSaveTask={saveTask}
+            onDeleteTask={deleteTask}
+            onToggleTask={toggleTask}
+            onNavigate={navigate}
+          />
+        )
+    }
+  }
   return (
     <PersonalContext.Provider value={personal}>
       <Theme />
@@ -207,6 +309,18 @@ function ProfileApp({ owner }: { owner: string }) {
         />
       ) : (
         <AppLayout page={page} onNavigate={navigate}>
+          {!page.startsWith('auth-') && <Lookup data={data} open={open} />}
+          {page === 'calendar' && <Planner data={data} open={open} />}
+          {editing && (
+            <Suspense fallback={<p>Lädt …</p>}>
+              {form(
+                editing.kind,
+                () => open(undefined),
+                editing.id,
+                editing.date,
+              )}
+            </Suspense>
+          )}
           {personal.error && <p role="alert">{personal.error}</p>}
           {page === 'notes' && <NotesPage />}
           {page === 'dashboard' && (
@@ -342,72 +456,7 @@ function ProfileApp({ owner }: { owner: string }) {
           )}
           {!authPages.includes(page as (typeof authPages)[number]) && (
             <QuickActions key={page}>
-              {(action, close) => {
-                switch (action) {
-                  case 'note':
-                    return <NoteEditor close={close} />
-                  case 'task':
-                    return (
-                      <TaskForm
-                        categories={categories}
-                        onCreateCategory={createCategory}
-                        onSave={(t) => {
-                          saveTask(t)
-                          close()
-                        }}
-                        onClose={close}
-                      />
-                    )
-                  case 'training':
-                    return (
-                      <SportForm
-                        categories={sportCategories}
-                        onCreateCategory={createSportCategory}
-                        onSave={(t) => {
-                          saveSportActivity(t)
-                          close()
-                        }}
-                        onClose={close}
-                      />
-                    )
-                  case 'habit':
-                    return (
-                      <HabitForm
-                        onSave={(t) => {
-                          saveHabit(t)
-                          close()
-                        }}
-                        onClose={close}
-                      />
-                    )
-                  case 'book':
-                    return (
-                      <ReadingPage
-                        quick="book"
-                        finish={close}
-                        goalYear={goalYear}
-                        setGoalYear={setGoalYear}
-                        data={readingData}
-                        setData={setReadingData}
-                        onNavigate={navigate}
-                      />
-                    )
-                  default:
-                    return (
-                      <SchoolPage
-                        quick={action}
-                        finish={close}
-                        data={schoolData}
-                        setData={setSchoolData}
-                        tasks={tasks}
-                        onSaveTask={saveTask}
-                        onDeleteTask={deleteTask}
-                        onToggleTask={toggleTask}
-                        onNavigate={navigate}
-                      />
-                    )
-                }
-              }}
+              {(action, close) => form(action, close)}
             </QuickActions>
           )}
         </AppLayout>

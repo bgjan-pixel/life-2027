@@ -2,7 +2,7 @@ import {ownerSchema,spaceSchema} from '../personal.ts'
 import {normalizeCompletionDate} from '../readingCalculations.ts'
 import { z } from 'zod'
 
-export const CURRENT_SCHEMA_VERSION = 5
+export const CURRENT_SCHEMA_VERSION = 6
 export const LEGACY_SCHEMA_VERSION = 1
 
 const dateKeySchema = z
@@ -423,7 +423,7 @@ export const appDataSchema = z
 
 export const storageEnvelopeSchema = z
   .object({
-    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(CURRENT_SCHEMA_VERSION)]),
+    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5),z.literal(CURRENT_SCHEMA_VERSION)]),
     updatedAt: isoDateTimeSchema,
     data: appDataSchema,
   })
@@ -431,7 +431,7 @@ export const storageEnvelopeSchema = z
 
 export const backupEnvelopeSchema = z
   .object({
-    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(CURRENT_SCHEMA_VERSION)]),
+    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5),z.literal(CURRENT_SCHEMA_VERSION)]),
     exportedAt: isoDateTimeSchema,
     data: appDataSchema,
   })
@@ -565,7 +565,7 @@ export function parseStorageEnvelope(input: unknown): StorageEnvelope {
   }
 
   const version = (input as { schemaVersion?: unknown }).schemaVersion
-  if (version !== 2 && version !== 3 && version !== 4 && version !== CURRENT_SCHEMA_VERSION) {
+  if (version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== CURRENT_SCHEMA_VERSION) {
     if (typeof version === 'number') {
       throw new UnknownSchemaVersionError(version)
     }
@@ -614,7 +614,7 @@ export function parseBackupEnvelope(input: unknown): {
     }
   }
 
-  if (version === 2 || version === 3 || version === 4 || version === CURRENT_SCHEMA_VERSION) {
+  if (version === 2 || version === 3 || version === 4 || version === 5 || version === CURRENT_SCHEMA_VERSION) {
     const backup = backupEnvelopeSchema.parse(input)
     return {
       schemaVersion: version,

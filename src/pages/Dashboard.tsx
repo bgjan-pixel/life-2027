@@ -1,3 +1,5 @@
+import {project,schoolWeek} from '../lib/planner'
+import {endOfWeek,addDays} from '../lib/date'
 import { Board } from '../components/Board'
 import { StudyTimer } from '../components/StudyTimer'
 import {
@@ -130,7 +132,7 @@ export function Dashboard({
     next,
     homework: openHomework,
     plan,
-  } = schoolOverview(schoolData, tasks, today, 'A')
+  } = schoolOverview(schoolData, tasks, today, schoolWeek(today,space))
   const schoolWeekMinutes = learningMinutes(
     schoolData.learningSessions,
     toDateKey(startOfWeek(today)),
@@ -197,10 +199,14 @@ export function Dashboard({
         })),
     ),
   ]
+const events=space.hidden.includes('calendar')?[]:project({habits,tasks,taskCategories:categories,school:schoolData,sportCategories,sportActivities,reading:readingData},space,{start:toDateKey(startOfWeek(today)),end:toDateKey(addDays(today,7))})
+const describe=(e:typeof events[number])=>e.date+' · '+e.title
   return (
     <div className="page">
       <Board
         cards={{
+ calendar:list('calendar',events.filter(e=>e.date!>=todayKey).map(describe),'calendar'),
+ week:list('week',events.filter(e=>e.date!<=toDateKey(endOfWeek(today))).map(describe),'calendar'),
           tasks: (
             <section className="dashboard-task-section card">
               <div className="card-heading">
@@ -406,7 +412,7 @@ export function Dashboard({
                   .slice(0, 2)
                   .map((t) => t.title + ' bis ' + t.due),
                 schoolWeekMinutes + ' min gelernt',
-                next ? 'A-Woche · ' + next.startTime + ' Uhr' : '',
+                next ? schoolWeek(today,space)+'-Woche · ' + next.startTime + ' Uhr' : '',
               ]
                 .filter(Boolean)
                 .join(' · ')}

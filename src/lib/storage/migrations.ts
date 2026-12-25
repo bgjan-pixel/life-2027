@@ -98,7 +98,8 @@ const migrationRegistry: Migration[] = [
   },
   // No owner is assigned to legacy trackers. A space is created on first use.
   {fromVersion:3,toVersion:4,migrate:data=>data},
-  {fromVersion:4,toVersion:CURRENT_SCHEMA_VERSION,migrate:data=>data},
+  {fromVersion:4,toVersion:5,migrate:data=>data},
+  {fromVersion:5,toVersion:CURRENT_SCHEMA_VERSION,migrate:data=>data},
 ]
 
 export function migrateAppData(

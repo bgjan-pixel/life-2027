@@ -186,3 +186,7 @@ Phase 7.3 ist technisch umgesetzt:
 ## Abschnitt 5
 
 Schema 5 speichert Layout und Design im Profil. Bei Erststart keine Beispiel-Habits anlegen. Modulwechsel dürfen die Widget-Reihenfolge nicht verändern.
+
+## Abschnitt 6
+
+Kalender und Suche leiten Einträge über project aus den aktiven Quellen ab. Nur eigene Termine und Wochenfelder im Profil speichern. Geplante Trainings erzeugen keine Sportaktivität.

@@ -3,7 +3,7 @@ import type { AppPage } from '../components/AppLayout'
 const pageContent: Record<
   Exclude<
     AppPage|'goals',
-    | 'notes'
+    | 'calendar' | 'notes'
     | 'dashboard'
     | 'habits'
     | 'tasks'
@@ -37,7 +37,7 @@ const pageContent: Record<
 
 export function PlaceholderPage({ page }: { page: AppPage }) {
   if (
-    page === 'notes'||page === 'dashboard' ||
+    page === 'calendar'||page === 'notes'||page === 'dashboard' ||
     page === 'habits' ||
     page === 'tasks' ||
     page === 'sport'
