@@ -1,10 +1,5 @@
 export type ReadingStatus =
-  | 'wishlist'
-  | 'want'
-  | 'reading'
-  | 'read'
-  | 'paused'
-  | 'abandoned'
+  'wishlist' | 'want' | 'reading' | 'read' | 'paused' | 'abandoned'
 
 export interface ReadingProgressEntry {
   id: string
@@ -20,6 +15,8 @@ export interface Book {
   totalPages?: number
   currentPage: number
   genre?: string
+  genres?: string[]
+  metadata?: Record<string, string>
   coverUrl?: string
   language?: string
   startDate?: string
@@ -44,6 +41,10 @@ export interface ReadingGoal {
 }
 
 export interface ReadingData {
+ goalYear?:number
+  customGenres?: string[]
+  hiddenGenres?: string[]
+  preferences?: Record<string, string[]>
   books: Book[]
   goals: ReadingGoal[]
 }

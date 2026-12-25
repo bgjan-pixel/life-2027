@@ -1,15 +1,12 @@
-import type {
-  Task,
-  TaskFilters,
-  TaskView,
-} from '../types/task'
+import type { Task, TaskFilters, TaskView } from '../types/task'
 import {
   getCompletedOccurrenceKeys,
   getNextOccurrence,
   getOutstandingOccurrence,
   isOccurrenceScheduled,
   parseDateKey,
-} from './taskRecurrence'
+  toDateKey,
+} from './taskRecurrence.ts'
 
 function previousDateKey(value: string): string {
   const date = parseDateKey(value)
@@ -24,68 +21,80 @@ export function taskIsCompletedOn(task: Task, date: string): boolean {
   return getCompletedOccurrenceKeys(task).has(date)
 }
 
-export function taskMatchesFilters(task: Task, filters: TaskFilters): boolean {
-  if (filters.categoryId && task.categoryId !== filters.categoryId) return false
-  if (filters.priority && task.priority !== filters.priority) return false
-  if (filters.fromDate || filters.toDate) {
-    const firstOccurrence =
-      task.recurrence.type === 'once'
-        ? task.dueDate
-        : filters.fromDate
-          ? getNextOccurrence(
-              task,
-              previousDateKey(filters.fromDate),
-            )
-          : task.dueDate
-    if (!firstOccurrence) return false
-    if (filters.fromDate && firstOccurrence < filters.fromDate) return false
-    if (filters.toDate && firstOccurrence > filters.toDate) return false
+interface TaskRow {
+  task: Task
+  occurrenceDate: string
+  completedAt?: string
+}
+export function taskRows(
+  tasks: Task[],
+  view: TaskView,
+  today: string,
+  filters: TaskFilters = {},
+  search = '',
+): TaskRow[] {
+  const rows: TaskRow[] = []
+  const within = (day: string) =>
+    (!filters.fromDate || day >= filters.fromDate) &&
+    (!filters.toDate || day <= filters.toDate)
+  for (const task of tasks) {
+    if (filters.categoryId && filters.categoryId !== task.categoryId) continue
+    if (filters.priority && filters.priority !== task.priority) continue
+    if (
+      ![task.title, task.description]
+        .join(' ')
+        .toLowerCase()
+        .includes(search.trim().toLowerCase())
+    )
+      continue
+    if (view === 'completed') {
+      for (const entry of task.completionHistory) {
+        if (within(toDateKey(new Date(entry.completedAt))))
+          rows.push({ task, ...entry })
+      }
+      continue
+    }
+    if (view === 'recurring' && task.recurrence.type === 'once') continue
+    let date: string | undefined
+    if (view === 'today') {
+      if (isOccurrenceScheduled(task, today) && !taskIsCompletedOn(task, today))
+        date = today
+    } else if (view === 'upcoming') {
+      date = getNextOccurrence(
+        task,
+        filters.fromDate && filters.fromDate > today
+          ? previousDateKey(filters.fromDate)
+          : today,
+      )
+    } else {
+      date = filters.fromDate
+        ? getNextOccurrence(task, previousDateKey(filters.fromDate))
+        : (getOutstandingOccurrence(task, today) ??
+          getNextOccurrence(task, today))
+      if (view === 'overdue' && date && date >= today) continue
+    }
+    if (date && within(date)) rows.push({ task, occurrenceDate: date })
   }
-  return true
+  return rows.sort((a, b) =>
+    a.completedAt && b.completedAt
+      ? Date.parse(b.completedAt) - Date.parse(a.completedAt)
+      : a.occurrenceDate.localeCompare(b.occurrenceDate),
+  )
 }
 
 export function getTasksForView(
   tasks: Task[],
   view: TaskView,
-  referenceDate: string,
+  today: string,
   filters: TaskFilters = {},
-): Task[] {
-  const filtered = tasks.filter((task) => taskMatchesFilters(task, filters))
-  const reference = parseDateKey(referenceDate)
-
-  return filtered.filter((task) => {
-    const completed = getCompletedOccurrenceKeys(task)
-    const outstanding = getOutstandingOccurrence(task, referenceDate)
-    const next = getNextOccurrence(task, referenceDate)
-
-    switch (view) {
-      case 'today':
-        return (
-          isOccurrenceScheduled(task, referenceDate) &&
-          !completed.has(referenceDate)
-        )
-      case 'upcoming':
-        return next !== undefined && parseDateKey(next) > reference
-      case 'overdue':
-        return outstanding !== undefined &&
-          parseDateKey(outstanding) < reference
-      case 'recurring':
-        return task.recurrence.type !== 'once'
-      case 'completed':
-        return completed.size > 0
-      case 'calendar':
-      case 'all':
-        return true
-      default:
-        return false
-    }
-  })
+) {
+  if (view === 'calendar') return tasks
+  return [
+    ...new Set(taskRows(tasks, view, today, filters).map((row) => row.task)),
+  ]
 }
 
-export function getDashboardTaskCounts(
-  tasks: Task[],
-  referenceDate: string,
-) {
+export function getDashboardTaskCounts(tasks: Task[], referenceDate: string) {
   const today = getTasksForView(tasks, 'today', referenceDate)
   const overdue = getTasksForView(tasks, 'overdue', referenceDate)
   const upcoming = getTasksForView(tasks, 'upcoming', referenceDate)
@@ -95,11 +104,7 @@ export function getDashboardTaskCounts(
   )
   const relevant = today.length + overdue.length + upcoming.length
   const progress =
-    relevant === 0
-      ? 0
-      : Math.round(
-          (completed / (completed + relevant)) * 100,
-        )
+    relevant === 0 ? 0 : Math.round((completed / (completed + relevant)) * 100)
 
   return {
     today,

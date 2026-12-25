@@ -1,3 +1,6 @@
+import {timerState,saveFocus} from '../src/lib/focusTimer.ts'
+import {iconInk} from '../src/lib/iconInk.ts'
+import {sports} from '../src/data/templates.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
@@ -453,4 +456,63 @@ test('fehlgeschlagene Migration lässt ursprüngliche Daten unverändert', () =>
 
   assert.equal(adapter.getStatus().state, 'blocked')
   assert.equal(storage.getItem(LEGACY_STORAGE_KEYS.habits), original)
+})
+
+test('v2 sichert den Originaltext vor dem Upgrade und bewahrt laufende Timer',()=>{
+ const storage=new MemoryStorage()
+ const data=syntheticData()
+ const updatedAt='2027-01-01T10:00:00.000Z'
+ data.school.timer={subjectId:'subject-a',running:true,startedAt:updatedAt,accumulatedSeconds:15}
+ const raw=JSON.stringify({schemaVersion:2,updatedAt,data})
+ storage.setItem(CURRENT_STORAGE_KEY,raw)
+ storage.failSetPrefixes=['life-2027.migration-backup.v2.']
+ assert.equal(createLocalStorageAdapter(storage).isBlocked(),true)
+ assert.equal(storage.getItem(CURRENT_STORAGE_KEY),raw)
+ storage.failSetPrefixes=[]
+ const loaded=createLocalStorageAdapter(storage).loadData()!
+ assert.deepEqual(loaded.school.timer,{...data.school.timer,mode:'stopwatch'})
+ assert.ok([...storage.values.values()].includes(raw))
+ assert.equal(timerState(loaded.school.timer!,Date.parse(updatedAt)+60000).studied,75)
+})
+
+test('Lernphasen deckeln die echte Lernzeit und Pausen zählen nicht mit',()=>{
+ const data=syntheticData().school
+ const time=Date.parse('2027-01-01T10:00:00Z')
+ for(const [mode,minutes,rest] of [['pomodoro',25,5],['deep',50,10],['custom',7,2]] as const){
+ const timer={subjectId:'subject-a',running:true,startedAt:new Date(time).toISOString(),mode,focusMinutes:7,breakMinutes:2,accumulatedSeconds:0}
+ const inside=timerState(timer,time+minutes*60000+1000)
+ assert.equal(inside.onBreak,true)
+ assert.equal(inside.studied,minutes*60)
+ const end=time+(minutes+rest+80)*60000
+ assert.ok(timerState(timer,end).finished)
+ const next=saveFocus({...data,timer},end,'focus')
+ assert.equal(next.learningSessions.at(-1)?.durationMinutes,minutes)
+ assert.equal(saveFocus(next,end,'focus2'),next)
+ assert.equal(timerState({...timer,running:false,accumulatedSeconds:25},end).studied,25)
+ }
+})
+
+test('Sportvorlagen, kontrastreiche Symbolfarbe und Archiv bleiben kompatibel',()=>{
+ assert.equal(sports.length,43)
+ assert.equal(new Set(sports.map(s=>s.name)).size,43)
+ assert.equal(iconInk('#F8F6FB'),'#15101b')
+ assert.equal(iconInk('#15101b'),'#ffffff')
+ const storage=new MemoryStorage()
+ const data=syntheticData()
+ data.sportCategories.push({id:'mine',name:'Aktivität',color:'#F8F6FB',icon:'Bike',isStandard:false,archived:true})
+ createLocalStorageAdapter(storage).saveData(data)
+ assert.deepEqual(createLocalStorageAdapter(storage).loadSportCategories(),data.sportCategories)
+})
+
+test('v2-Import erhält das Abschlussdatum und v3 exportiert Sportarchiv und Timermodus',()=>{
+ const data=syntheticData()
+ const adapter=createLocalStorageAdapter(new MemoryStorage())
+ const exportedAt='2026-12-25T10:00:00.000Z'
+ const migrated=adapter.previewImport(JSON.stringify({schemaVersion:2,exportedAt,data})).data
+ assert.deepEqual(migrated.reading,data.reading)
+ assert.equal(migrated.school.timer?.mode,'stopwatch')
+ migrated.school.timer={...migrated.school.timer!,mode:'custom',focusMinutes:41,breakMinutes:8,topic:'Übung'}
+ migrated.sportCategories[0].archived=true
+ adapter.saveData(migrated)
+ assert.deepEqual(adapter.previewImport(adapter.exportData()).data,migrated)
 })

@@ -4,6 +4,7 @@ export interface SportCategory {
   color: string
   icon: string
   isStandard: boolean
+  archived?:boolean
 }
 
 export interface SportActivity {

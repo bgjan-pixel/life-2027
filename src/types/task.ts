@@ -24,6 +24,9 @@ export interface TaskCompletion {
 }
 
 export interface TaskCategory {
+  icon?: string
+  archived?: boolean
+  template?: string
   id: string
   name: string
   color: string

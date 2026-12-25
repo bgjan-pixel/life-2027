@@ -1,6 +1,7 @@
+import {normalizeCompletionDate} from '../readingCalculations.ts'
 import { z } from 'zod'
 
-export const CURRENT_SCHEMA_VERSION = 2
+export const CURRENT_SCHEMA_VERSION = 3
 export const LEGACY_SCHEMA_VERSION = 1
 
 const dateKeySchema = z
@@ -110,6 +111,7 @@ const taskCompletionSchema = z
 
 export const taskCategorySchema = z
   .object({
+    icon:z.string().optional(), archived:z.boolean().optional(), template:z.string().optional(),
     id: z.string().min(1),
     name: z.string().min(1),
     color: z.string().min(1),
@@ -144,6 +146,7 @@ export const sportCategorySchema = z
     color: z.string().min(1),
     icon: z.string().min(1),
     isStandard: z.boolean(),
+    archived:z.boolean().optional(),
   })
   .strict()
 
@@ -293,6 +296,10 @@ const learningTimerSchema = z
     running: z.boolean(),
     startedAt: isoDateTimeSchema.optional(),
     accumulatedSeconds: z.number().int().min(0),
+    mode:z.enum(['stopwatch','pomodoro','deep','custom']).optional(),
+    focusMinutes:z.number().int().min(1).max(1440).optional(),
+    breakMinutes:z.number().int().min(0).max(1440).optional(),
+    topic:z.string().optional(),
   })
   .strict()
 
@@ -325,10 +332,12 @@ const bookSchema = z
     totalPages: z.number().int().min(1).optional(),
     currentPage: z.number().int().min(0),
     genre: z.string().optional(),
+    genres:z.array(z.string().min(1)).optional(),
+    metadata:z.record(z.string(),z.string()).optional(),
     coverUrl: z.string().optional(),
     language: z.string().optional(),
     startDate: dateKeySchema.optional(),
-    completionDate: dateKeySchema.optional(),
+    completionDate:z.preprocess(normalizeCompletionDate,dateKeySchema.optional()),
     rating: z
       .number()
       .min(1)
@@ -389,6 +398,10 @@ const readingGoalSchema = z
 export const readingDataSchema = z
   .object({
     books: z.array(bookSchema),
+    goalYear:z.number().int().optional(),
+    customGenres:z.array(z.string()).optional(),
+    hiddenGenres:z.array(z.string()).optional(),
+    preferences:z.record(z.string(),z.array(z.string())).optional(),
     goals: z.array(readingGoalSchema),
   })
   .strict()
@@ -408,7 +421,7 @@ export const appDataSchema = z
 
 export const storageEnvelopeSchema = z
   .object({
-    schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
+    schemaVersion: z.union([z.literal(2),z.literal(CURRENT_SCHEMA_VERSION)]),
     updatedAt: isoDateTimeSchema,
     data: appDataSchema,
   })
@@ -416,7 +429,7 @@ export const storageEnvelopeSchema = z
 
 export const backupEnvelopeSchema = z
   .object({
-    schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
+    schemaVersion: z.union([z.literal(2),z.literal(CURRENT_SCHEMA_VERSION)]),
     exportedAt: isoDateTimeSchema,
     data: appDataSchema,
   })
@@ -550,7 +563,7 @@ export function parseStorageEnvelope(input: unknown): StorageEnvelope {
   }
 
   const version = (input as { schemaVersion?: unknown }).schemaVersion
-  if (version !== CURRENT_SCHEMA_VERSION) {
+  if (version !== 2 && version !== CURRENT_SCHEMA_VERSION) {
     if (typeof version === 'number') {
       throw new UnknownSchemaVersionError(version)
     }
@@ -599,10 +612,10 @@ export function parseBackupEnvelope(input: unknown): {
     }
   }
 
-  if (version === CURRENT_SCHEMA_VERSION) {
+  if (version === 2 || version === CURRENT_SCHEMA_VERSION) {
     const backup = backupEnvelopeSchema.parse(input)
     return {
-      schemaVersion: CURRENT_SCHEMA_VERSION,
+      schemaVersion: version,
       exportedAt: backup.exportedAt,
       data: parseAppData(backup.data),
     }

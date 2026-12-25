@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { defaultSportCategories } from '../data/defaultSportCategories'
+
 import { appStorage } from '../lib/storage'
 import type { SportActivity, SportCategory } from '../types/sport'
 
@@ -7,10 +7,10 @@ export function useSports() {
   const [categories, setCategories] = useState<SportCategory[]>(() => {
     const stored = appStorage.loadSportCategories()
     if (stored !== null) return stored
-    return appStorage.isBlocked() ? [] : defaultSportCategories
+    return []
   })
-  const [activities, setActivities] = useState<SportActivity[]>(() =>
-    appStorage.loadSportActivities() ?? [],
+  const [activities, setActivities] = useState<SportActivity[]>(
+    () => appStorage.loadSportActivities() ?? [],
   )
 
   useEffect(() => {

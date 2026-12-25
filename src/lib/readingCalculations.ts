@@ -1,8 +1,4 @@
-import type {
-  Book,
-  ReadingGoal,
-  ReadingStatus,
-} from '../types/reading'
+import type { Book, ReadingGoal, ReadingStatus } from '../types/reading'
 
 export function parseDateKey(value: string): Date {
   const [year, month, day] = value.split('-').map(Number)
@@ -16,10 +12,7 @@ export function toDateKey(date: Date): string {
   return `${year}-${month}-${day}`
 }
 
-export function validatePageValue(
-  page: number,
-  totalPages?: number,
-): boolean {
+export function validatePageValue(page: number, totalPages?: number): boolean {
   return (
     Number.isFinite(page) &&
     Number.isInteger(page) &&
@@ -71,12 +64,15 @@ export function updateReadingProgress(
 }
 
 export function completedBooksForYear(books: Book[], year: number): Book[] {
-  return books.filter(
-    (book) =>
+  const unique = new Map<string, Book>()
+  for (const book of books)
+    if (
       book.status === 'read' &&
       book.completionDate &&
-      parseDateKey(book.completionDate).getFullYear() === year,
-  )
+      parseDateKey(book.completionDate).getFullYear() === year
+    )
+      unique.set(book.id, book)
+  return [...unique.values()]
 }
 
 export function calculateReadingGoal(
@@ -98,7 +94,10 @@ export function calculateReadingGoal(
   return {
     completedBooks: completed.length,
     completedPages,
-    bookPercentage: Math.min(100, Math.round((completed.length / goal.books) * 100)),
+    bookPercentage: Math.min(
+      100,
+      goal.books > 0 ? Math.round((completed.length / goal.books) * 100) : 0,
+    ),
     pagePercentage:
       goal.pages === undefined
         ? undefined
@@ -141,8 +140,8 @@ export function readingStatistics(
   const inRange = (book: Book, start: string, end: string) =>
     Boolean(
       book.completionDate &&
-        book.completionDate >= start &&
-        book.completionDate <= end,
+      book.completionDate >= start &&
+      book.completionDate <= end,
     )
   const weekEnd = new Date(startOfWeek)
   weekEnd.setDate(weekEnd.getDate() + 6)
@@ -150,8 +149,7 @@ export function readingStatistics(
     inRange(book, weekKey, toDateKey(weekEnd)),
   )
   const monthBooks = completed.filter(
-    (book) =>
-      book.completionDate?.slice(0, 7) === monthKey,
+    (book) => book.completionDate?.slice(0, 7) === monthKey,
   )
   const yearBooks = completed.filter(
     (book) =>
@@ -173,12 +171,22 @@ export function readingStatistics(
     )
   const genreMap = new Map<string, number>()
   completed.forEach((book) => {
-    if (!book.genre) return
-    genreMap.set(book.genre, (genreMap.get(book.genre) ?? 0) + 1)
+    for (const genre of bookGenres(book))
+      genreMap.set(genre, (genreMap.get(genre) ?? 0) + 1)
   })
   const labels = [
-    'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez',
+    'Jan',
+    'Feb',
+    'Mär',
+    'Apr',
+    'Mai',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Dez',
   ]
   return {
     weekBooks: weekBooks.length,
@@ -211,8 +219,7 @@ export function readingStatistics(
       month: index + 1,
       label,
       count: yearBooks.filter(
-        (book) =>
-          parseDateKey(book.completionDate!).getMonth() === index,
+        (book) => parseDateKey(book.completionDate!).getMonth() === index,
       ).length,
     })),
     monthlyPages: labels.map((label, index) => ({
@@ -220,8 +227,7 @@ export function readingStatistics(
       label,
       pages: pages(
         yearBooks.filter(
-          (book) =>
-            parseDateKey(book.completionDate!).getMonth() === index,
+          (book) => parseDateKey(book.completionDate!).getMonth() === index,
         ),
       ),
     })),
@@ -238,4 +244,53 @@ export function statusLabel(status: ReadingStatus): string {
     abandoned: 'Abgebrochen',
   }
   return labels[status]
+}
+
+export function bookGenres(book?: Pick<Book, 'genre' | 'genres'>) {
+  return [
+    ...new Set([...(book?.genres ?? []), ...(book?.genre ? [book.genre] : [])]),
+  ]
+}
+
+export function matchesReadingFilters(
+  book: Book,
+  rating: string,
+  genre: string,
+  status: string,
+  year: string,
+) {
+  return (
+    (!rating ||
+      (rating === 'none'
+        ? book.rating === undefined
+        : book.rating !== undefined &&
+          Math.floor(book.rating) === Number(rating))) &&
+    (!genre || bookGenres(book).includes(genre)) &&
+    (!status || book.status === status) &&
+    (!year ||
+      (book.status === 'read' && book.completionDate?.slice(0, 4) === year))
+  )
+}
+
+export function finishBook(book: Book, now = new Date()): Book {
+  if (book.status === 'read') return book
+  return {
+    ...book,
+    status: 'read',
+    completionDate: toDateKey(now),
+    currentPage: book.totalPages ?? book.currentPage,
+    updatedAt: now.toISOString(),
+  }
+}
+
+// Abschlussdaten bezeichnen Kalendertage. Bei einem Zeitstempel gilt das
+// mitgelieferte Kalenderdatum unabhängig von der Zeitzone des Lesegeräts.
+export function normalizeCompletionDate(input:unknown){
+ if(input===null||input==='')return undefined
+ if(typeof input!=='string')return input
+ const value=input.trim()
+ const german=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(value)
+ if(german)return [german[3],german[2].padStart(2,'0'),german[1].padStart(2,'0')].join('-')
+ if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)&&Number.isFinite(Date.parse(value)))return value.slice(0,10)
+ return value
 }

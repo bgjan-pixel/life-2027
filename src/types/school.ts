@@ -81,6 +81,10 @@ export interface Holiday {
 }
 
 export interface LearningTimer {
+  mode?: 'stopwatch' | 'pomodoro' | 'deep' | 'custom'
+  focusMinutes?: number
+  breakMinutes?: number
+  topic?: string
   subjectId: string
   running: boolean
   startedAt?: string

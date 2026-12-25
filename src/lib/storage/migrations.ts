@@ -75,6 +75,7 @@ export function normalizeAppData(data: AppData): AppData {
       timetable: dedupeById(data.school.timetable),
     },
     reading: {
+      ...data.reading,
       books,
       goals: dedupeByKey(
         data.reading.goals,
@@ -87,8 +88,13 @@ export function normalizeAppData(data: AppData): AppData {
 const migrationRegistry: Migration[] = [
   {
     fromVersion: LEGACY_SCHEMA_VERSION,
-    toVersion: CURRENT_SCHEMA_VERSION,
+    toVersion: 2,
     migrate: normalizeAppData,
+  },
+  {
+    fromVersion:2,
+    toVersion:CURRENT_SCHEMA_VERSION,
+    migrate:data=>({...data,school:{...data.school,timer:data.school.timer?{mode:'stopwatch',...data.school.timer}:null}}),
   },
 ]
 

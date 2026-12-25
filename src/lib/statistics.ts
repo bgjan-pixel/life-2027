@@ -10,18 +10,12 @@ import {
 } from './schoolCalculations.ts'
 import {
   calculateReadingGoal,
-  completedBooksForYear,
   readingStatistics,
 } from './readingCalculations.ts'
 import { getScheduledDates } from './taskRecurrence.ts'
 
 export type StatisticPeriod =
-  | 'today'
-  | 'week'
-  | 'month'
-  | 'quarter'
-  | 'year'
-  | 'custom'
+  'today' | 'week' | 'month' | 'quarter' | 'year' | 'custom'
 
 export interface DateRange {
   start: string
@@ -54,6 +48,7 @@ export function getPeriodRange(
   } else if (period === 'week') {
     const day = (start.getDay() + 6) % 7
     start.setDate(start.getDate() - day)
+    end.setTime(start.getTime())
     end.setDate(start.getDate() + 6)
   } else if (period === 'month') {
     start.setDate(1)
@@ -77,8 +72,9 @@ export function shiftPeriod(
   const result = new Date(reference)
   if (period === 'today') result.setDate(result.getDate() + offset)
   else if (period === 'week') result.setDate(result.getDate() + offset * 7)
-  else if (period === 'month') result.setMonth(result.getMonth() + offset)
-  else if (period === 'quarter') result.setMonth(result.getMonth() + offset * 3)
+  else if (period === 'month') result.setMonth(result.getMonth() + offset, 1)
+  else if (period === 'quarter')
+    result.setMonth(result.getMonth() + offset * 3, 1)
   else if (period === 'year') result.setFullYear(result.getFullYear() + offset)
   return result
 }
@@ -100,8 +96,10 @@ function expectedForDate(habit: Habit, date: string): number {
     return frequency.weekdays?.includes(current.getDay()) ? 1 : 0
   }
   if (frequency.type === 'weekly') return (frequency.count ?? 0) / 7
-  return (frequency.count ?? 0) /
+  return (
+    (frequency.count ?? 0) /
     new Date(current.getFullYear(), current.getMonth() + 1, 0).getDate()
+  )
 }
 
 export function habitStatistics(
@@ -159,8 +157,7 @@ export function habitStatistics(
   while (cursor <= end) {
     const key = toDateKey(cursor)
     const plannedHabits = active.filter(
-      (habit) =>
-        key >= habit.startDate && expectedForDate(habit, key) > 0,
+      (habit) => key >= habit.startDate && expectedForDate(habit, key) > 0,
     )
     const completedHabits = plannedHabits
       .filter((habit) => habit.entries.includes(key))
@@ -195,12 +192,16 @@ function calculateHabitStreaks(
     const bucket = frequency.type === 'weekly' ? 7 : 30
     const target = frequency.count ?? 0
     let bucketStart = new Date(cursor)
-    while (bucketStart <= end) {
+    while (bucketStart <= end && toDateKey(bucketStart) <= today) {
       let completed = 0
       const bucketEnd = new Date(bucketStart)
       bucketEnd.setDate(bucketEnd.getDate() + bucket - 1)
       const iteration = new Date(bucketStart)
-      while (iteration <= bucketEnd && iteration <= end) {
+      while (
+        iteration <= bucketEnd &&
+        iteration <= end &&
+        toDateKey(iteration) <= today
+      ) {
         const key = toDateKey(iteration)
         if (habit.entries.includes(key)) completed += 1
         iteration.setDate(iteration.getDate() + 1)
@@ -208,7 +209,7 @@ function calculateHabitStreaks(
       if (completed >= target) {
         running += 1
         longest = Math.max(longest, running)
-      } else {
+      } else if (toDateKey(bucketEnd) <= today && bucketEnd <= end) {
         running = 0
       }
       bucketStart.setDate(bucketStart.getDate() + bucket)
@@ -217,7 +218,9 @@ function calculateHabitStreaks(
   } else {
     while (cursor <= end) {
       const key = toDateKey(cursor)
-      const planned = key >= habit.startDate && key <= today &&
+      const planned =
+        key >= habit.startDate &&
+        key <= today &&
         expectedForDate(habit, key) > 0
       if (planned) {
         if (habit.entries.includes(key)) {
@@ -242,6 +245,8 @@ export function taskStatistics(
   let completed = 0
   let open = 0
   let overdue = 0
+  const datesDone: string[] = []
+  const today = toDateKey(new Date())
   const byCategory = categories.map((category) => ({
     category,
     count: 0,
@@ -258,6 +263,7 @@ export function taskStatistics(
       const done = completionKeys.has(date)
       if (done) {
         completed += 1
+        datesDone.push(date)
         const category = byCategory.find(
           (item) => item.category.id === task.categoryId,
         )
@@ -265,7 +271,7 @@ export function taskStatistics(
         byPriority[task.priority] += 1
       } else {
         open += 1
-        if (date < range.end) overdue += 1
+        if (date < today) overdue += 1
       }
       if (task.recurrence.type !== 'once') {
         recurring.scheduled += 1
@@ -278,6 +284,7 @@ export function taskStatistics(
     completed,
     open,
     overdue,
+    datesDone,
     quote: total === 0 ? 0 : Math.round((completed / total) * 100),
     byCategory,
     byPriority,
@@ -299,9 +306,8 @@ export function sportStatistics(
   )
   const byCategory = categories.map((category) => ({
     category,
-    count: filtered.filter(
-      (activity) => activity.categoryId === category.id,
-    ).length,
+    count: filtered.filter((activity) => activity.categoryId === category.id)
+      .length,
   }))
   const days =
     Math.round(
@@ -311,20 +317,24 @@ export function sportStatistics(
     ) + 1
   return {
     count: filtered.length,
+    activeDays: new Set(filtered.map((a) => a.date)).size,
+    mean: minutes
+      ? Math.round(
+          minutes /
+            filtered.filter((a) => a.durationMinutes !== undefined).length,
+        )
+      : null,
     hours: Math.round((minutes / 60) * 10) / 10,
     byCategory,
     averagePerWeek:
       Math.round((filtered.length / Math.max(1, days / 7)) * 10) / 10,
     mostActive:
-      [...byCategory].sort((a, b) => b.count - a.count)[0]?.category.name ??
-      '—',
+      byCategory.filter((i) => i.count).sort((a, b) => b.count - a.count)[0]
+        ?.category.name ?? '—',
   }
 }
 
-export function schoolStatistics(
-  school: SchoolData,
-  range: DateRange,
-) {
+export function schoolStatistics(school: SchoolData, range: DateRange) {
   const gradeEntries = school.grades.filter(
     (grade) => grade.date >= range.start && grade.date <= range.end,
   )
@@ -369,16 +379,22 @@ export function readingStatisticsForRange(
   range: DateRange,
   referenceDate: Date,
 ) {
-  const stats = readingStatistics(reading.books, referenceDate)
-  const completed = completedBooksForYear(
-    reading.books,
-    referenceDate.getFullYear(),
-  ).filter(
+  const completed = reading.books.filter(
     (book) =>
+      book.status === 'read' &&
       book.completionDate &&
       book.completionDate >= range.start &&
       book.completionDate <= range.end,
   )
+  const authors = new Map<string, number>()
+  const ratings = new Map<number, number>()
+  for (const book of completed) {
+    authors.set(book.author, (authors.get(book.author) ?? 0) + 1)
+    if (book.rating)
+      ratings.set(book.rating, (ratings.get(book.rating) ?? 0) + 1)
+  }
+  const withPages = completed.filter((b) => b.totalPages)
+  const stats = readingStatistics(completed, referenceDate)
   const goal = reading.goals.find(
     (item) => item.year === referenceDate.getFullYear(),
   )
@@ -388,10 +404,20 @@ export function readingStatisticsForRange(
   )
   return {
     completedBooks: completed.length,
-    pages: completed.reduce(
-      (sum, book) => sum + (book.totalPages ?? 0),
-      0,
-    ),
+    authors: [...authors]
+      .map(([author, count]) => ({ author, count }))
+      .sort((a, b) => b.count - a.count),
+    averagePages: withPages.length
+      ? Math.round(
+          withPages.reduce((n, b) => n + (b.totalPages ?? 0), 0) /
+            withPages.length,
+        )
+      : null,
+    ratings: [...ratings]
+      .sort(([a], [b]) => a - b)
+      .map(([rating, value]) => ({ name: String(rating), value })),
+    dates: completed.map((b) => b.completionDate!),
+    pages: completed.reduce((sum, book) => sum + (book.totalPages ?? 0), 0),
     goalStats,
     averageRating: stats.averageRating,
     genreCounts: stats.genreCounts,

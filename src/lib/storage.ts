@@ -23,7 +23,7 @@ import {
   EXPORT_BACKUP_PREFIX,
   IMPORT_BACKUP_PREFIX,
 } from './storage/persistence.ts'
-import { MigrationError } from './storage/migrations.ts'
+import { migrateAppData,MigrationError } from './storage/migrations.ts'
 import type {
   AppStorage,
   BackupPreview,
@@ -146,7 +146,15 @@ export class LocalStorageAdapter implements AppStorage {
     try {
       const central = readCentralEnvelope(this.storage)
       if (central) {
-        this.currentData = central.envelope.data
+        const {schemaVersion,data}=central.envelope
+        const originalBooks=JSON.parse(central.raw).data.reading.books
+        const corrected=data.reading.books.some((book,i)=>book.completionDate!==originalBooks[i].completionDate)
+        if(schemaVersion<CURRENT_SCHEMA_VERSION||corrected){
+          const migrated=migrateAppData(data,schemaVersion)
+          writeBackup(this.storage,'life-2027.migration-backup.v'+schemaVersion+'.',central.raw)
+          writeCentralEnvelope(this.storage,migrated)
+          this.currentData=migrated
+        }else this.currentData=data
         this.setStatus(this.withMetrics('ready'))
         return this.status
       }
