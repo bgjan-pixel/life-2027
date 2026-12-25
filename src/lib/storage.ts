@@ -1,3 +1,4 @@
+import { ownerSchema, type Space } from './personal.ts'
 import {
   CURRENT_SCHEMA_VERSION,
   DataValidationError,
@@ -5,10 +6,7 @@ import {
   parseAppData,
   type AppData,
 } from './storage/schema.ts'
-import {
-  parseBackupText,
-  serializeBackup,
-} from './storage/backup.ts'
+import { parseBackupText, serializeBackup } from './storage/backup.ts'
 import {
   emptyAppData,
   estimatedStorageBytes,
@@ -23,7 +21,7 @@ import {
   EXPORT_BACKUP_PREFIX,
   IMPORT_BACKUP_PREFIX,
 } from './storage/persistence.ts'
-import { migrateAppData,MigrationError } from './storage/migrations.ts'
+import { migrateAppData, MigrationError } from './storage/migrations.ts'
 import type {
   AppStorage,
   BackupPreview,
@@ -91,10 +89,7 @@ function issueFromError(
     )
   }
   if (error instanceof UnknownSchemaVersionError) {
-    return storageIssue(
-      'unknown-schema-version',
-      error.message,
-    )
+    return storageIssue('unknown-schema-version', error.message)
   }
   if (error instanceof DataValidationError) {
     return storageIssue('invalid-data', error.message)
@@ -139,22 +134,27 @@ export class LocalStorageAdapter implements AppStorage {
   initialize(): StorageStatus {
     if (this.initialized) return this.getStatus()
     this.initialized = true
-    let legacySnapshot: Awaited<
-      ReturnType<typeof readLegacySnapshot>
-    > | null = null
+    let legacySnapshot: Awaited<ReturnType<typeof readLegacySnapshot>> | null =
+      null
 
     try {
       const central = readCentralEnvelope(this.storage)
       if (central) {
-        const {schemaVersion,data}=central.envelope
-        const originalBooks=JSON.parse(central.raw).data.reading.books
-        const corrected=data.reading.books.some((book,i)=>book.completionDate!==originalBooks[i].completionDate)
-        if(schemaVersion<CURRENT_SCHEMA_VERSION||corrected){
-          const migrated=migrateAppData(data,schemaVersion)
-          writeBackup(this.storage,'life-2027.migration-backup.v'+schemaVersion+'.',central.raw)
-          writeCentralEnvelope(this.storage,migrated)
-          this.currentData=migrated
-        }else this.currentData=data
+        const { schemaVersion, data } = central.envelope
+        const originalBooks = JSON.parse(central.raw).data.reading.books
+        const corrected = data.reading.books.some(
+          (book, i) => book.completionDate !== originalBooks[i].completionDate,
+        )
+        if (schemaVersion < CURRENT_SCHEMA_VERSION || corrected) {
+          const migrated = migrateAppData(data, schemaVersion)
+          writeBackup(
+            this.storage,
+            'life-2027.migration-backup.v' + schemaVersion + '.',
+            central.raw,
+          )
+          writeCentralEnvelope(this.storage, migrated)
+          this.currentData = migrated
+        } else this.currentData = data
         this.setStatus(this.withMetrics('ready'))
         return this.status
       }
@@ -193,18 +193,54 @@ export class LocalStorageAdapter implements AppStorage {
   isBlocked(): boolean {
     const state = this.getStatus().state
     return (
-      state === 'blocked' ||
-      state === 'invalid' ||
-      state === 'unknown-version'
+      state === 'blocked' || state === 'invalid' || state === 'unknown-version'
     )
   }
 
-  loadData(): AppData | null {
+  loadData(owner = 'guest'): AppData | null {
     this.initialize()
-    return this.isBlocked() ? null : this.currentData
+    if (this.isBlocked() || !this.currentData) return null
+    const { spaces, ...shared } = this.currentData
+    const space = spaces?.[ownerSchema.parse(owner)]
+    return space ? { ...shared, spaces: { [owner]: space } } : shared
   }
 
-  saveData(data: AppData): void {
+  private mergeOwner(data: AppData, owner: string, reset = false): AppData {
+    ownerSchema.parse(owner)
+    if (Object.keys(data.spaces ?? {}).some((key) => key !== owner))
+      throw Error('Diese Sicherung gehört zu einem anderen Profil.')
+    const latest = readCentralEnvelope(this.storage)?.envelope.data.spaces
+    const spaces = { ...latest }
+    if (reset) delete spaces[owner]
+    else if (data.spaces?.[owner]) {
+      if (
+        (spaces[owner]?.revision ?? 0) !==
+        (this.currentData?.spaces?.[owner]?.revision ?? 0)
+      )
+        throw Error('Anderer Tab hat Änderungen gespeichert. Bitte neu laden.')
+      spaces[owner] = data.spaces[owner]
+    }
+    const result = { ...data }
+    if (Object.keys(spaces).length) result.spaces = spaces
+    else delete result.spaces
+    return result
+  }
+
+  saveSpace(owner: string, next: Space) {
+    this.initialize()
+    if (this.isBlocked()) throw new StorageUnavailableError('Speicher gesperrt')
+    const latest = readCentralEnvelope(this.storage)?.envelope.data
+    if (!latest && this.currentData)
+      throw Error('Lokaler Speicher wurde entfernt.')
+    if ((latest?.spaces?.[owner]?.revision ?? 0) + 1 !== next.revision)
+      throw Error('Veraltete Version')
+    this.saveData(
+      { ...(latest ?? emptyAppData()), spaces: { [owner]: next } },
+      owner,
+    )
+  }
+
+  saveData(data: AppData, owner = 'guest'): void {
     this.initialize()
     if (this.isBlocked()) {
       throw new StorageUnavailableError(
@@ -214,7 +250,7 @@ export class LocalStorageAdapter implements AppStorage {
     }
 
     try {
-      const parsed = parseAppData(data)
+      const parsed = parseAppData(this.mergeOwner(data, owner))
       writeCentralEnvelope(this.storage, parsed)
       this.currentData = parsed
       this.setStatus(this.withMetrics('ready'))
@@ -289,7 +325,7 @@ export class LocalStorageAdapter implements AppStorage {
     this.updateData((current) => ({ ...current, reading: data }))
   }
 
-  exportData(): string {
+  exportData(owner = 'guest'): string {
     this.initialize()
     if (this.isBlocked()) {
       throw new StorageUnavailableError(
@@ -298,8 +334,7 @@ export class LocalStorageAdapter implements AppStorage {
       )
     }
 
-    const data = this.loadData() ?? emptyAppData()
-    const text = serializeBackup(data)
+    const text = serializeBackup(this.loadData(owner) ?? emptyAppData())
     try {
       writeBackup(this.storage, EXPORT_BACKUP_PREFIX, text)
       this.setStatus(this.withMetrics('ready'))
@@ -310,12 +345,15 @@ export class LocalStorageAdapter implements AppStorage {
     }
   }
 
-  previewImport(text: string): BackupPreview {
-    return parseBackupText(text)
+  previewImport(text: string, owner = 'guest'): BackupPreview {
+    const preview = parseBackupText(text)
+    if (Object.keys(preview.data.spaces ?? {}).some((key) => key !== owner))
+      throw Error('Diese Sicherung gehört zu einem anderen Profil.')
+    return preview
   }
 
-  importData(text: string): void {
-    const preview = this.previewImport(text)
+  importData(text: string, owner = 'guest'): void {
+    const preview = this.previewImport(text, owner)
     this.initialize()
     if (this.isBlocked()) {
       throw new StorageUnavailableError(
@@ -329,10 +367,11 @@ export class LocalStorageAdapter implements AppStorage {
       writeBackup(
         this.storage,
         IMPORT_BACKUP_PREFIX,
-        serializeBackup(this.loadData() ?? emptyAppData()),
+        serializeBackup(this.loadData(owner) ?? emptyAppData()),
       )
-      writeCentralEnvelope(this.storage, preview.data)
-      this.currentData = preview.data
+      const merged = this.mergeOwner(preview.data, owner)
+      writeCentralEnvelope(this.storage, merged)
+      this.currentData = merged
       this.setStatus(this.withMetrics('ready'))
     } catch (error) {
       this.restoreCurrentRaw(currentRaw)
@@ -341,7 +380,7 @@ export class LocalStorageAdapter implements AppStorage {
     }
   }
 
-  resetData(): void {
+  resetData(owner = 'guest'): void {
     this.initialize()
     if (this.isBlocked()) {
       throw new StorageUnavailableError(
@@ -355,10 +394,11 @@ export class LocalStorageAdapter implements AppStorage {
       writeBackup(
         this.storage,
         IMPORT_BACKUP_PREFIX,
-        serializeBackup(this.loadData() ?? emptyAppData()),
+        serializeBackup(this.loadData(owner) ?? emptyAppData()),
       )
-      writeCentralEnvelope(this.storage, emptyAppData())
-      this.currentData = emptyAppData()
+      const reset = this.mergeOwner(emptyAppData(), owner, true)
+      writeCentralEnvelope(this.storage, reset)
+      this.currentData = reset
       this.setStatus(this.withMetrics('ready'))
     } catch (error) {
       this.restoreCurrentRaw(currentRaw)
@@ -385,12 +425,12 @@ export class LocalStorageAdapter implements AppStorage {
     }
   }
 
-  private updateData(
-    updater: (current: AppData) => AppData,
-  ): void {
+  private updateData(updater: (current: AppData) => AppData): void {
     try {
       const current = this.loadData() ?? emptyAppData()
-      this.saveData(updater(current))
+      const next = { ...updater(current) }
+      delete next.spaces
+      this.saveData(next)
     } catch (error) {
       this.block(error)
     }
@@ -423,10 +463,7 @@ export class LocalStorageAdapter implements AppStorage {
     this.statusListeners.forEach((listener) => listener())
   }
 
-  private block(
-    error: unknown,
-    codeOverride?: StorageIssue['code'],
-  ): void {
+  private block(error: unknown, codeOverride?: StorageIssue['code']): void {
     const issue = issueFromError(error, codeOverride)
     const state =
       issue.code === 'unknown-schema-version'
@@ -439,9 +476,7 @@ export class LocalStorageAdapter implements AppStorage {
     this.setStatus({
       state,
       schemaVersion:
-        state === 'unknown-version'
-          ? undefined
-          : CURRENT_SCHEMA_VERSION,
+        state === 'unknown-version' ? undefined : CURRENT_SCHEMA_VERSION,
       estimatedBytes: 0,
       issue,
     })

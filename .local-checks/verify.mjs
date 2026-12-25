@@ -27,9 +27,15 @@ if (rows[0].genres.length !== 1 || rows[0].genres[0] !== rows[0].genre)
   throw Error('migration')
 console.log('legacy genre passed')
 await db.exec(
+  'set role authenticated;set app.owner=\'11111111-1111-1111-1111-111111111111\'; insert into notes(id,user_id,content) values(gen_random_uuid(),auth.uid(),\'{"title":"Test"}\')',
+)
+if ((await db.query('select * from notes')).rows.length !== 1)
+  throw Error('own note')
+
+await db.exec(
   `set role authenticated;set app.owner='22222222-2222-2222-2222-222222222222';`,
 )
-for (const table of ['sport_categories', 'school_learning_timers']) {
+for (const table of ['notes', 'sport_categories', 'school_learning_timers']) {
   if ((await db.query('select * from ' + table)).rows.length)
     throw Error('foreign read')
   if (

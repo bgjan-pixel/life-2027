@@ -89,7 +89,9 @@ export interface Database {
       }>
       reading_progress_entries: GenericTable
       reading_goals: GenericTable
+      notes: GenericTable<{content:Json}>
       user_settings: GenericTable<{
+        navigation: Json
         custom_genres: string[]
         hidden_genres: string[]
         reading_preferences: Json

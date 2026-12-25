@@ -1,15 +1,7 @@
-import type {
-  AppData,
-  StorageEnvelope,
-} from './schema.ts'
+import type { AppData, StorageEnvelope } from './schema.ts'
 
 export type StorageState =
-  | 'missing'
-  | 'ready'
-  | 'legacy'
-  | 'invalid'
-  | 'unknown-version'
-  | 'blocked'
+  'missing' | 'ready' | 'legacy' | 'invalid' | 'unknown-version' | 'blocked'
 
 export interface StorageIssue {
   code:
@@ -60,8 +52,9 @@ export interface AppStorage {
   getStatus(): StorageStatus
   subscribeStatus(listener: () => void): () => void
   isBlocked(): boolean
-  loadData(): AppData | null
-  saveData(data: AppData): void
+  loadData(owner?: string): AppData | null
+  saveSpace(owner: string, next: import('../personal.ts').Space): void
+  saveData(data: AppData, owner?: string): void
   loadHabits(): AppData['habits'] | null
   saveHabits(habits: AppData['habits']): void
   loadTasks(): AppData['tasks'] | null
@@ -76,10 +69,10 @@ export interface AppStorage {
   saveSchool(data: AppData['school']): void
   loadReading(): AppData['reading'] | null
   saveReading(data: AppData['reading']): void
-  exportData(): string
-  previewImport(text: string): BackupPreview
-  importData(text: string): void
-  resetData(): void
+  exportData(owner?: string): string
+  previewImport(text: string, owner?: string): BackupPreview
+  importData(text: string, owner?: string): void
+  resetData(owner?: string): void
   getEstimatedStorageBytes(): number
   getLastBackupAt(): string | null
 }

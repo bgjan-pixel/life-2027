@@ -1,0 +1,141 @@
+import {
+  BarChart3,
+  BookOpen,
+  CalendarCheck2,
+  Dumbbell,
+  GraduationCap,
+  LayoutDashboard,
+  Settings,
+  Sparkles,
+  NotebookPen,
+  ClipboardList,
+  Timer,
+  Clock,
+  School,
+  Star,
+  type LucideIcon,
+} from 'lucide-react'
+import { authPages, type AuthPageName } from './auth/pages.ts'
+import { ordered, type Action, type Area, type Space } from './personal.ts'
+
+export type AppPage = Area | 'dashboard' | 'settings' | AuthPageName
+type Info = {
+  label: string
+  icon: LucideIcon
+  description: string
+  widgets: string[]
+  actions: Action[]
+  search: boolean
+  statistics: boolean
+  dependencies: Area[]
+}
+export const modules: Record<Area, Info> = {
+  school: {
+    label: 'Schule',
+    icon: GraduationCap,
+    description: 'Stundenplan, Hausaufgaben und Lernzeit',
+    widgets: ['school'],
+    actions: ['exam', 'homework', 'grade', 'learning', 'timer'],
+    search: true,
+    statistics: true,
+    dependencies: ['tasks'],
+  },
+  sport: {
+    label: 'Sport',
+    icon: Dumbbell,
+    description: 'Trainingskalender und Aktivitäten',
+    widgets: ['sport'],
+    actions: ['training'],
+    search: true,
+    statistics: true,
+    dependencies: [],
+  },
+  habits: {
+    label: 'Habits',
+    icon: Sparkles,
+    description: 'Routinen und Radar',
+    widgets: ['today', 'radar'],
+    actions: ['habit'],
+    search: true,
+    statistics: true,
+    dependencies: [],
+  },
+  reading: {
+    label: 'Lesen',
+    icon: BookOpen,
+    description: 'Bibliothek und Jahresziel',
+    widgets: ['reading'],
+    actions: ['book'],
+    search: true,
+    statistics: true,
+    dependencies: [],
+  },
+  tasks: {
+    label: 'Aufgaben',
+    icon: CalendarCheck2,
+    description: 'Aufgaben und Wiederholungen',
+    widgets: ['tasks'],
+    actions: ['task'],
+    search: true,
+    statistics: true,
+    dependencies: [],
+  },
+  notes: {
+    label: 'Notizen',
+    icon: NotebookPen,
+    description: 'Texte und Checklisten',
+    widgets: [],
+    actions: ['note'],
+    search: true,
+    statistics: false,
+    dependencies: [],
+  },
+  statistics: {
+    label: 'Statistiken',
+    icon: BarChart3,
+    description: 'Entwicklung und Vergleiche',
+    widgets: [],
+    actions: [],
+    search: false,
+    statistics: false,
+    dependencies: [],
+  },
+}
+export const actions: Record<Action, [string, LucideIcon]> = {
+  task: ['Aufgabe', CalendarCheck2],
+  training: ['Training', Dumbbell],
+  note: ['Notiz', NotebookPen],
+  book: ['Buch', BookOpen],
+  habit: ['Habit', Sparkles],
+  exam: ['Prüfung', ClipboardList],
+  homework: ['Hausaufgabe', School],
+  grade: ['Note', Star],
+  learning: ['Lernzeit', Clock],
+  timer: ['Lerntimer', Timer],
+}
+export function registered(s: Space) {
+  return ordered(s).map((id) => ({
+    id,
+    route: id,
+    active: !s.hidden.includes(id),
+    ...modules[id],
+  }))
+}
+export function navigation(s: Space) {
+  return [
+    { id: 'dashboard' as const, label: 'Dashboard', icon: LayoutDashboard },
+    ...registered(s).filter((entry) => entry.active),
+    { id: 'settings' as const, label: 'Einstellungen', icon: Settings },
+  ]
+}
+export function resolvePage(route: string, s: Space): AppPage {
+  return authPages.includes(route as AuthPageName)
+    ? (route as AuthPageName)
+    : (navigation(s).find((i) => i.id === route)?.id ?? 'dashboard')
+}
+export function visibleActions(s: Space) {
+  const allowed = registered(s)
+    .filter((entry) => entry.active)
+    .flatMap((entry) => entry.actions)
+  return s.actions.filter((id) => allowed.includes(id))
+}

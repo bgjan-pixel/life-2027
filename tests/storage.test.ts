@@ -1,3 +1,5 @@
+import {defaults,move,spaceSchema,type Note} from '../src/lib/personal.ts'
+import {navigation,resolvePage,visibleActions} from '../src/lib/modules.ts'
 import {timerState,saveFocus} from '../src/lib/focusTimer.ts'
 import {iconInk} from '../src/lib/iconInk.ts'
 import {sports} from '../src/data/templates.ts'
@@ -515,4 +517,64 @@ test('v2-Import erhält das Abschlussdatum und v3 exportiert Sportarchiv und Tim
  migrated.sportCategories[0].archived=true
  adapter.saveData(migrated)
  assert.deepEqual(adapter.previewImport(adapter.exportData()).data,migrated)
+})
+
+test('Navigation, Favoriten und Aktionen folgen demselben Profil',()=>{
+ const s=defaults()
+ assert.deepEqual(visibleActions(s),['task','training','note'])
+ s.actions.push('book')
+ for(const actions of [[...s.actions,'grade'],['task','task']])assert.equal(spaceSchema.safeParse({...s,actions}).success,false)
+ s.hidden=['sport','tasks']
+ s.favorites=['notes']
+ assert.deepEqual(visibleActions(s),['note','book'])
+ assert.equal(navigation(s)[1].id,'notes')
+ assert.equal(resolvePage('tasks',s),'dashboard')
+ assert.equal(resolvePage('school',s),'school')
+ assert.equal(resolvePage('settings',s),'settings')
+ s.hidden=[]
+ assert.deepEqual(visibleActions(s),s.actions)
+ assert.deepEqual(move(s.actions,1,-1),['training','task','note','book'])
+})
+test('Notizen samt Checkliste und Einstellungen bleiben im Profil, auch bei Import und Reset',()=>{
+ const disk=new MemoryStorage()
+ const repo=createLocalStorageAdapter(disk)
+ const a=crypto.randomUUID(),b=crypto.randomUUID()
+ const now=new Date().toISOString()
+ const note:Note={id:crypto.randomUUID(),color:'#abcdef',icon:'Book',title:'Test',text:'Fiktiv',category:'Probe',pinned:true,favorite:true,archived:true,createdAt:now,updatedAt:now,revision:1,items:[{id:crypto.randomUUID(),text:'Test',done:true}]}
+ const first=defaults()
+ first.notes.push(note)
+ first.hidden=['tasks']
+ repo.saveData({...syntheticData(),spaces:{[a]:first}},a)
+ const backup=repo.exportData(a)
+ assert.equal(repo.loadData(b)?.spaces,undefined)
+ assert.equal(repo.exportData(b).includes(note.id),false)
+ assert.throws(()=>repo.previewImport(backup,b))
+ repo.saveData({...syntheticData(),spaces:{[b]:defaults()}},b)
+ repo.saveHabits([])
+ assert.deepEqual(createLocalStorageAdapter(disk).loadData(a)?.spaces?.[a],first)
+ repo.resetData(a)
+ assert.equal(repo.loadData(a)?.spaces,undefined)
+ repo.importData(backup,a)
+ assert.deepEqual(repo.loadData(a)?.spaces?.[a],first)
+ assert.deepEqual(repo.loadData(b)?.spaces?.[b],defaults())
+})
+test('Ein veralteter Tab kann neuere Notizen nicht ersetzen',()=>{
+ const disk=new MemoryStorage()
+ const repo=createLocalStorageAdapter(disk),other=createLocalStorageAdapter(disk)
+ const data=syntheticData()
+ repo.saveData(data)
+ other.initialize()
+ repo.saveData({...data,spaces:{guest:{...defaults(),revision:1}}})
+ assert.throws(()=>other.saveData({...data,spaces:{guest:defaults()}}))
+ assert.equal(createLocalStorageAdapter(disk).loadData()?.spaces?.guest.revision,1)
+})
+
+test('Persönliche Änderungen lassen neuere Tracker aus einem zweiten Tab intakt',()=>{
+ const disk=new MemoryStorage()
+ const repo=createLocalStorageAdapter(disk),other=createLocalStorageAdapter(disk)
+ repo.saveData(syntheticData())
+ other.initialize()
+ repo.saveHabits([])
+ other.saveSpace('guest',{...defaults(),revision:1})
+ assert.deepEqual(createLocalStorageAdapter(disk).loadHabits(),[])
 })
