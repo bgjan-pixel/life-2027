@@ -125,13 +125,21 @@ Phase 7.3 ist technisch umgesetzt:
 - Korrekte Fremdschlüssel-Löschregeln und RLS bereits in Migration 2
 - Vollständige lokale Datenstruktur einschließlich Lerntimer
 - Keine automatische Übernahme lokaler Trackerdaten
-- Synthetischer Supabase-Integrationstest für RLS und Benutzerisolation
-- Kein Service-Role-Key in Integrationstests
-- Echter Supabase-Integrationstest bleibt bis zur Bereitstellung zweier
-  synthetischer Testkonten offen
-- Keine Geräte-Synchronisierung
+- Die manuellen Authentifizierungstests waren erfolgreich. Beide bestätigten
+  synthetischen Konten sind vorhanden. Der frühere Integrationstest meldete
+  `Invalid login credentials`. Die Ursache ist offen.
 
-Die manuellen Authentifizierungstests wurden erfolgreich durchgeführt.
-Der echte RLS-Integrationstest bleibt bis zur Bereitstellung zweier
-synthetischer Testkonten offen. Phase 7.4, Geräte-Synchronisierung, Capacitor
-und öffentliche Veröffentlichung beginnen erst danach.
+## Testregeln ab 7.3.1
+
+- Nur `npm run test` für lokale Prüfungen und CI. Keine echten Konten in CI.
+- Reale Tests nur ausdrücklich einzeln starten. `test:supabase-auth` prüft
+  Anmeldungen, `test:supabase-rls` schreibt Testdaten und
+  `test:supabase-password` ändert vorübergehend das Passwort von A.
+- Nur bestätigte synthetische Konten ohne persönliche Daten verwenden.
+  Vor Schreibtests die Konto-IDs unabhängig prüfen und lokal freigeben.
+  Keine Secrets, Rohfehler oder Sitzungen protokollieren. Kein Service-Role-Key.
+- Vorgehen und Wiederherstellung stehen in README.md. Die ROADMAP enthält
+  alle offenen Befunde. Nach 7.3.1 folgen getrennt Diagnose, realer RLS-Nachweis,
+  Auth-Stabilisierung und Prüfung der globalen IDs (7.3.2 bis 7.3.5).
+  Keine Synchronisierung, Capacitor-Integration oder Veröffentlichung vor
+  Abschluss von 7.3. Lokale Tracker bleiben vom Konto unabhängig.

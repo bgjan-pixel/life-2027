@@ -44,7 +44,7 @@ Wenn der Port bereits belegt ist, zeigt Vite automatisch eine andere Adresse an.
 - `npm run dev`: Entwicklungsserver starten
 - `npm run build`: TypeScript prüfen und Produktionsversion erstellen
 - `npm run lint`: Quellcode mit oxlint prüfen
-- `npm run test`: Aufgaben-, Sport-, Schul-, Lese- und Statistikberechnungen testen
+- `npm run test` führt ausschließlich lokale Tests aus.
 - `npm run preview`: Produktionsversion lokal anzeigen
 
 ## Entwicklungsstand: Phase 7.1
@@ -81,10 +81,10 @@ Phase noch nicht integriert.
 ## Entwicklungsstand: Phase 7.3
 
 Die Supabase-Authentifizierung und Datenbankvorbereitung sind technisch
-implementiert. Die folgenden Punkte bleiben manuell zu prüfen:
-
-- Zwei synthetische Testkonten bereitstellen
-- RLS-Integrationstest mit echten Supabase-Sitzungen ausführen
+implementiert. Beide bestätigten synthetischen Konten sind vorhanden und
+manuell nutzbar. Der frühere Integrationstest meldete
+`Invalid login credentials`. 7.3.1 trennt die Testbefehle. Diagnose und
+realer Nachweis der Benutzerisolation bleiben für 7.3.2 und 7.3.3 offen.
 
 Die SQL-Migrationen, Auth-Redirects, Registrierung, E-Mail-Bestätigung,
 Anmeldung, Sitzungswiederherstellung, Anzeigenamenänderung, Abmelden und
@@ -250,40 +250,55 @@ Nach der SQL-Einrichtung sind real zu testen:
 7. Abmelden
 8. Bestehende lokale Trackerdaten bleiben unverändert
 
-Für den sicheren Supabase-Integrationstest sind zwei bereits bestätigte,
-synthetische Testkonten erforderlich. Diese Konten dürfen keine persönlichen
-oder echten Tracker-Daten enthalten.
+## Tests ab Phase 7.3.1
 
-Die Testzugänge werden ausschließlich lokal in `.env.local` hinterlegt:
+| Befehl | Wirkung |
+|---|---|
+| `npm run test` | Feste Liste lokaler Tests mit simulierten Sitzungen, auch bei vollständiger Testkonfiguration |
+| `npm run test:supabase-auth` | Reale Anmeldung A, dann B, Identitätsprüfung und lokale Abmeldung nur der Testsitzungen |
+| `npm run test:supabase-rls` | Reale Abfragen aller 20 Tabellen, gegenseitige Profil- und Habit-Proben, Fremdschlüsselprüfung, Schreiben und Löschen synthetischer Daten |
+| `npm run test:supabase-password` | Ändert das Passwort von A, prüft es in einer separaten Sitzung, stellt es einmal wieder her und prüft das Original |
 
-```text
-SUPABASE_TEST_EMAIL_A=test-a@example.invalid
-SUPABASE_TEST_PASSWORD_A=...
-SUPABASE_TEST_EMAIL_B=test-b@example.invalid
-SUPABASE_TEST_PASSWORD_B=...
-```
+Der Sammelbefehl ist entfernt. GitHub Actions verwendet ausschließlich die
+lokale Suite. Der externe Einstieg verweigert CI und verlangt den passenden
+npm-Befehl. Fehlende Konfiguration führt zum Fehler. Ein Fehler bei A bricht
+vor B ab. Die Bereinigung läuft auch nach Fehlern für alle aufgebauten Sitzungen.
+Bei einer defekten Policy können Schreibproben unerwartet erfolgreich sein.
+Nur isolierte synthetische Konten ohne persönliche Daten verwenden.
 
-Danach ausführen:
+### Lokale Konfiguration
 
-```text
-npm run test:supabase-integration
-```
+Die externen Befehle lesen die vorhandene, ignorierte `.env.local` mit
+`node:util.parseEnv` (aktuelle Node-22-Patchversion oder neuer).
+Zusätzlich zur öffentlichen App-Konfiguration werden
+`SUPABASE_TEST_EMAIL_A`, `SUPABASE_TEST_PASSWORD_A`,
+`SUPABASE_TEST_EMAIL_B` und `SUPABASE_TEST_PASSWORD_B` erwartet.
+Passwörter mit # oder äußeren Leerzeichen in Anführungszeichen setzen.
+Gleichheitszeichen im Wert bleiben erhalten. Keine Variablenexpansion.
+Die letzte Definition gewinnt, Prozessvariablen haben Vorrang, auch leere.
+Doppelte Einträge vermeiden. Keine Testzugänge mit VITE-Präfix anlegen.
 
-Der Test verwendet ausschließlich den öffentlichen Publishable Key und keinen
-Service-Role-Key. Er prüft:
+Für Schreibtests die UUID des ausdrücklich als synthetisch vorgesehenen
+Benutzers unabhängig in der Auth-Benutzerliste prüfen. Nur diese ID als
+`SUPABASE_SYNTHETIC_UID_A` lokal freigeben, für RLS zusätzlich
+`SUPABASE_SYNTHETIC_UID_B`. Die UID muss zur bestätigten Sitzung passen.
+Die Zuordnung ist eine bewusste Freigabe durch den Betreiber. Eine UUID
+allein belegt nicht, dass ein Konto synthetisch ist. Keine persönlichen IDs
+freigeben. Niemals einen Service-Role-Key verwenden.
 
-- anonyme Abfragen auf sämtlichen benutzerbezogenen Tabellen
-- Benutzerisolation zwischen Konto A und Konto B
-- manipulierte `user_id`-Werte
-- Fremdschlüssel zwischen Benutzern
-- Profile und automatische Profilerstellung
-- Passwortänderung und anschließende Wiederherstellung
-- synthetische Daten werden nach dem Test gelöscht
+### Wiederherstellung nach Abbruch
 
-Der Test ist in der normalen Testsuite enthalten. Ohne Testkonten wird er
-verständlich übersprungen. Ein tatsächlicher Supabase-Integrationstest wurde
-noch nicht ausgeführt, weil hierfür die synthetischen Testkonten und deren
-Passwörter manuell bereitgestellt werden müssen.
+Die ursprüngliche Sitzung bleibt für die einmalige Rücksetzung offen.
+Erst ein bestätigter Wechsel aktiviert die Rücksetzung. Prozessabbruch,
+unklare Netzwerkantwort oder ungültige Sitzung können sie verhindern.
+Bei unklarem Zustand keine weiteren Schreibtests starten. Konto A anhand
+der freigegebenen ID prüfen, über „Passwort vergessen“ und das synthetische
+Postfach ein bekanntes Passwort setzen und die lokale Konfiguration bei
+Bedarf manuell angleichen. Anschließend beide Anmeldungen separat prüfen.
+Keine Passwörter oder Reset-Links in Tickets oder Logs übernehmen.
+Nach abgebrochenem RLS-Test beide Testkonten auf übrig gebliebene
+synthetische Einträge prüfen. Fehler beim Aufräumen werden zusätzlich zum
+ursprünglichen Prüfschritt gemeldet. Die vollständige Befundliste steht in ROADMAP.md.
 
 Die Migrationen wurden zusätzlich in einer isolierten PGlite-PostgreSQL-
 Umgebung ausgeführt. Dabei wurden Tabellen, RLS, Benutzerisolation und

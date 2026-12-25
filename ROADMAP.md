@@ -167,8 +167,48 @@ Status: technisch umgesetzt; echter RLS-Integrationstest mit zwei Testkonten off
 - Mock- und statische Tests für Konfiguration, Auth-Validierung, Callbacks,
   Session-Zustände und RLS-Migration
 - Manuelle Authentifizierungstests wurden erfolgreich durchgeführt
-- Echter RLS-Integrationstest mit zwei synthetischen Testkonten bleibt offen
+- Beide synthetischen Konten sind bestätigt und manuell nutzbar.
+  Der bisherige Integrationstest meldete `Invalid login credentials`.
 - Account-Löschung bleibt ausdrücklich Phase 7.5 vorbehalten
+
+### Abschluss 7.3 und Befunde der Übernahme
+
+- **7.3.1 umgesetzt** – Lokale Tests und drei explizite Supabase-Befehle
+  getrennt. CI bleibt lokal. Node-Parser, kontobezogene Fehlermeldungen,
+  UID-Freigaben, einmalige Passwortwiederherstellung, getrennte Fehler bei
+  der Bereinigung, geprüfte Löschung und konkrete SQLSTATE-Prüfungen.
+  Das frühere automatische Ändern von Testdaten und Passwörtern entfällt.
+  Abbruchrisiko und manuelle Wiederherstellung sind in README.md beschrieben.
+- **7.3.2 offen** – Fehlerort mit isolierter Anmeldung bestimmen. Die frühere
+  Bereinigung konnte den Erstfehler verdecken. Beim lokalen Vergleich waren
+  alle sechs Variablen eindeutig vorhanden, ohne erkennbare Parser- oder
+  Prozessabweichung. Projektzuordnung und tatsächliche Testumgebung prüfen.
+- **7.3.3 offen** – Reale Benutzerisolation belegen. Alle 20 Tabellen haben
+  Basisprüfungen, gegenseitige Schreibproben betreffen bisher vor allem
+  Profile und Habits. Weitere Bereiche und Fremdschlüssel abdecken.
+  Statische SQL-Tests und die dokumentierte, separat ausgeführte PGlite-Prüfung
+  ersetzen diesen Nachweis nicht. Reproduzierbarkeit der SQL-Tests verbessern.
+- **7.3.4 offen** – Verbindungsstatus nach Auth-Ereignissen auf verbleibendes
+  `checking` prüfen. Teilerfolge zwischen Auth-Metadaten und Profil behandeln.
+  Callback-Routen (`auth-reset` gegenüber `#/auth/reset`, ebenso Bestätigung)
+  bei Direktaufruf und Reload testen. Laufzeittests für Sitzungswechsel ergänzen.
+- **7.3.5 offen** – Globale Text-Primärschlüssel kollidieren bei unveränderter
+  Übernahme fester IDs von Standardsportarten und Beispiel-Habits mehrerer
+  Konten. Eindeutigkeit und Erhalt aller abhängigen Beziehungen klären.
+
+### Weitere Qualitätsthemen
+
+- Stabilisierung 7.1/7.2 – Lokales Node 26 gegenüber CI Node 22 angleichen,
+  eigenständige Habit-Tests ergänzen und manuelle Speicherprüfung nachholen.
+  Bei wachsendem Umfang die Verantwortlichkeiten von App.tsx überprüfen.
+- 7.4 – Lokale Daten sind browsergebunden, beim Kontowechsel gemeinsam
+  sichtbar und noch ohne Cloud-Sicherung. Kontozuordnung, Schutz vor
+  Überschreiben und ausdrückliche Zustimmung zur Übernahme festlegen.
+- 7.5 – Speicherverbrauch durch Cover und Sicherungen, Aufbewahrung,
+  Datenschutz externer Bild-URLs und Abhängigkeitsprüfung berücksichtigen.
+- 8.1 – Fehlende Browser-End-to-End-Tests für Auth, Navigation, Import und
+  mobile Formulare ergänzen. Registrierungsfelder sind kaum sichtbar.
+- Der persönliche Jahresziel-Tracker bleibt zurückgestellt.
 
 ## Phase 7.4 — Geräteübergreifende Synchronisierung
 
