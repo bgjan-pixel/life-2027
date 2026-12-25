@@ -1906,6 +1906,8 @@ button {
     flex-direction: column;
   }
 
+}
+
   .statistics-controls {
     padding: 18px;
     margin-bottom: 18px;
@@ -2147,7 +2149,6 @@ button {
       height: 9px;
     }
   }
-}
 
   .school-tabs {
     display: flex;
@@ -3001,7 +3002,7 @@ details.studio:not([open]) {display:block}
 .insight .statistics-section {padding:1rem 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
 .insight .statistics-chart {height:204px}
 .statistics-navigation[data-custom=true] button {display:none}
-.statistics-page .statistics-kpi-grid {grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+
 .statistics-page .statistics-periods,.statistics-navigation {flex-wrap:wrap}
 .insight:nth-of-type(3){border-color:#d3e5d9}
 .insight:nth-of-type(4){border-color:#d4ddf0}

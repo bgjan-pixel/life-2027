@@ -204,3 +204,7 @@ Lokales Schema 8 ergänzt profilbezogene Regeln, Zustellstände, Fokus und Sitzu
 ## Abschnitt 9
 
 Bei Änderungen an Formularen ModalLayer und bei langen Listen Batch wiederverwenden. Vor einer Freigabe den Produktionsbuild mit den isolierten Edge-Skripten in .local-checks prüfen. Die Leistungsmessung separat ohne parallele Browserläufe starten. Lokale SQL-Tests sind keine Freigabe für eine Live-Migration.
+
+### Ergänzung zu Abschnitt 9 – Schule und Statistiken
+
+Statistikrouten über die Modulregistrierung auflösen. Die globale Ansicht und alle fünf Bereichsansichten verwenden StatisticsPage. Bei Änderungen an Navigation und Auswertung zusätzlich .local-checks/statistics.mjs, journeys.mjs und goal.mjs gegen den lokalen Produktionsbuild prüfen. Die fünf Formularaktionen der Schule bleiben über Unterbereiche und konfigurierbare Schnellaktionen verfügbar.

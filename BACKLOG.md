@@ -167,3 +167,7 @@ Offen bleiben Tests an echten Geräten mit Gerätesperre, Browserberechtigungen 
 ## Abschnitt 9
 
 Erledigt sind die schrittweise Anzeige langer Listen, die gemeinsame Dialogsteuerung und Korrekturen für Notenverweise und Habit-Verläufe. Offen bleiben die vollständige Kontrastprüfung, echte Mobilgeräte mit Bildschirmtastatur, Screenreader und der Lasttest auf langsamer Hardware. Besonders die erste Anzeige von Aufgaben, Büchern und Statistiken dauert im großen Testbestand noch rund 0,9 Sekunden.
+
+### Ergänzung zu Abschnitt 9 – Schule und Statistiken
+
+Erledigt sind die vereinfachte Schulübersicht, responsive Kennzahlenkarten, Zeitraumsteuerung, fünf eigene Statistikrouten und die Unterscheidung von Singular und Plural in den Detailauswertungen. Beim Jahresleseziel besteht kein Korrekturauftrag. Die Regression prüft weiterhin zwei Abschlüsse und gleicht Dashboard, globale Statistik und Lesestatistik ab.

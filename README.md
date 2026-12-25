@@ -630,3 +630,17 @@ Das Einstiegsskript sank komprimiert von 154,19 auf 151,80 kB. Der geringe Zeitu
 Lint, TypeScript, Produktionsbuild, Git-Diff-Prüfung, alle 124 lokalen Tests und die isolierten SQL-Migrationen in PGlite bestanden. Die Tests umfassen unter anderem ältere Speicherstände, Export und Import, Aufgabenserien, Papierkorb und Häufigkeitsverläufe.
 
 In Edge liefen alle zehn funktionalen Skripte unter .local-checks erfolgreich. Darunter waren das Leseziel mit zwei aufeinanderfolgenden Abschlüssen und Neuladen, die Buchsuche bei Open Library, die erneute Benotung nach Löschen einer Note, Rückgängig, Erinnerungen und Fokus. quality.mjs prüfte elf Seiten in je zwei Fensterformaten für 320, 375, 390, 430, 768, 1024, 1280 und 1920 Pixel. Alle 176 Ansichten bestanden die automatischen Prüfungen auf horizontalen Überlauf und erkennbare Namen sichtbarer Bedienelemente. Tastatur und Dialoge sowie Kontraststichproben in zwölf Designkombinationen bestanden. Diese Prüfungen ersetzen weder eine vollständige WCAG-Prüfung noch Tests mit Screenreadern und realen Mobilgeräten.
+
+### Ergänzung zu Abschnitt 9 – Schule und Statistiken
+
+Die Grundregeln für Filter, Karten und Diagramme lagen in einer Medienabfrage bis 620 Pixel. Sie gelten nun auf allen Bildschirmgrößen. Bis 510 Pixel steht eine Kennzahl pro Zeile, bis 1100 zwei und darüber drei. Die Pfeile verschieben feste Zeitabschnitte. Bei freier Auswahl und Gesamtzeitraum werden die Grenzen direkt angezeigt.
+
+Die Hauptnavigation öffnet #/statistics mit allen aktiven Auswertungen und Vorperiodenvergleich für feste Zeiträume. Die Tracker öffnen #/statistics/tasks, #/statistics/school, #/statistics/sport, #/statistics/reading oder #/statistics/habits. Beide Statistikzugänge im Lesebereich verwenden dieselbe Seite. Ist die Gesamtübersicht deaktiviert, bleiben die Einzelrouten erreichbar. Inaktive Module führen beim Direktaufruf zum Dashboard.
+
+Das Fachmittel gewichtet jedes aktive Fach mit einem Durchschnitt gleich und trennt Noten von Punkten. Trainingsplanung zählt Terminstarts im aktiven Kalender. Erfasste Sportaktivitäten bestimmen Dauer und absolvierte Einheiten. Die Leseauswertung ordnet Seiten den abgeschlossenen Büchern zu. Die zusätzliche Kalenderübersicht und das Jahresziel beziehen sich auf das Enddatum des Filters. Die bisherige Berechnung des Jahresleseziels bleibt unverändert.
+
+In der Schulübersicht entfiel nur die untere Aktionsgruppe. Noten, Prüfungen, Hausaufgaben und Lernzeit bieten weiterhin die Formulare an. Der Timer ist unter Lernzeit verfügbar. Fach hinzufügen und Statistiken bleiben oben.
+
+Bei einem Speicherfehler im Notizeditor darf der Hashwechsel die Eingaben nicht verwerfen. Die App liest die Adresse nach den Navigationsprüfungen des Editors erneut. Der Fehlerfall wurde bei 375 und 1280 Pixeln reproduziert und nach der Korrektur erfolgreich geprüft.
+
+Nachprüfung mit 128 lokalen Tests, Lint, TypeScript, Produktionsbuild, Git-Diff-Prüfung, PGlite und elf funktionalen Edge-Skripten. Die Statistikprüfung umfasst alle fünf Bereiche, globale Navigation, sieben Filter, acht Breiten und zwölf Designkombinationen. Die bisherige Layoutprüfung mit 176 Ansichten bestand ebenfalls. Die erneute Einzelmessung nach obigem Verfahren ergab im Median 26 ms für den Start, 914 ms für Aufgaben, 926 ms für Lesen, 433 ms für den Kalender, 909 ms für Statistiken und 28 ms für die Suche. Die erweiterte Statistikansicht enthält 430 DOM-Elemente. Das Einstiegsskript umfasst 152,05 kB gzip.

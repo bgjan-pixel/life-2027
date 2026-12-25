@@ -1,4 +1,3 @@
-import {useSpace} from '../hooks/useSpace'
 import { SportManager } from '../components/SportManager'
 import { iconInk } from '../lib/iconInk'
 import { useState } from 'react'
@@ -46,7 +45,6 @@ export function SportPage({
   onCreateCategory,
   onNavigate,
 }: SportPageProps) {
- const statsEnabled=!useSpace().space.hidden.includes('statistics')
   const [period, setPeriod] = useState<SportPeriod>('year')
   const [editing, setEditing] = useState<SportActivity>()
   const [formOpen, setFormOpen] = useState(false)
@@ -97,13 +95,13 @@ export function SportPage({
           <Plus size={18} />
           Einheit hinzufügen
         </button>
-        {statsEnabled&&(<button
+        <button
           type="button"
           className="button secondary"
           onClick={() => onNavigate('statistics')}
         >
           <BarChart3 size={18} /> Statistiken
-        </button>)}
+        </button>
       </header>
       {!!categories.length && (
         <div className="task-tools">

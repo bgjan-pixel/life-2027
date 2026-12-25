@@ -41,7 +41,18 @@ try {
     await modal.getByText('Fach aus Vorlage wählen').click()
     await button('Mathematik').click()
     await save()
-    await button('Prüfung hinzufügen').click()
+    assert.equal(await page.locator('.school-actions').count(), 0)
+    for (const [tab, add] of [
+      ['Noten', 'Note'],
+      ['Hausaufgaben', 'Hausaufgabe'],
+      ['Lernzeit', 'Manuell erfassen'],
+      ['Prüfungen', 'Prüfung'],
+    ]) {
+      await button(tab).click()
+      await button(add).click()
+      await modal.waitFor()
+      if (tab !== 'Prüfungen') await page.keyboard.press('Escape')
+    }
     await modal.getByLabel('Thema', { exact: true }).fill('Testprüfung')
     await modal.locator('.reminder summary').click()
     await modal.getByLabel('Zum Termin', { exact: true }).check()

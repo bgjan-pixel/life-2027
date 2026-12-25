@@ -10,15 +10,11 @@ import type { HabitPeriod, HabitProgress } from '../types/habit'
 
 interface HabitRadarProps {
   data: HabitProgress[]
-  period: HabitPeriod
-  onPeriodChange: (period: HabitPeriod) => void
+  period?: HabitPeriod
+  onPeriodChange?: (period: HabitPeriod) => void
 }
 
-export function HabitRadar({
-  data,
-  period,
-  onPeriodChange,
-}: HabitRadarProps) {
+export function HabitRadar({ data, period, onPeriodChange }: HabitRadarProps) {
   const chartData = data.map((item) => ({
     habit: item.habit.name,
     value: item.percentage,
@@ -28,25 +24,31 @@ export function HabitRadar({
     <section className="card radar-card">
       <div className="card-heading">
         <div>
-          <p className="eyebrow">Main-Habits</p>
+          <p className="eyebrow">{period ? 'Main-Habits' : 'Habit-Radar'}</p>
           <h2>Mein Fortschritt</h2>
         </div>
-        <div className="segmented-control" aria-label="Zeitraum">
-          {(['week', 'month', 'year'] as HabitPeriod[]).map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={period === item ? 'active' : ''}
-              onClick={() => onPeriodChange(item)}
-            >
-              {item === 'week' ? 'Woche' : item === 'month' ? 'Monat' : 'Jahr'}
-            </button>
-          ))}
-        </div>
+        {onPeriodChange && (
+          <div className="segmented-control" aria-label="Zeitraum">
+            {(['week', 'month', 'year'] as HabitPeriod[]).map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={period === item ? 'active' : ''}
+                onClick={() => onPeriodChange(item)}
+              >
+                {item === 'week'
+                  ? 'Woche'
+                  : item === 'month'
+                    ? 'Monat'
+                    : 'Jahr'}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {chartData.length > 0 ? (
-        <div className="radar-chart" aria-label="Radar-Diagramm der Main-Habits">
+        <div className="radar-chart" aria-label="Radar-Diagramm der Habits">
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart data={chartData} outerRadius="72%">
               <PolarGrid stroke="#D4C5E2" />

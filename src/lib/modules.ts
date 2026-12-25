@@ -141,6 +141,7 @@ export function navigation(s: Space) {
   ]
 }
 export function resolvePage(route: string, s: Space): AppPage {
+  if (statisticsArea(route, s)) return 'statistics'
   return authPages.includes(route as AuthPageName)
     ? (route as AuthPageName)
     : (navigation(s).find((i) => i.id === route)?.id ?? 'dashboard')
@@ -150,4 +151,11 @@ export function visibleActions(s: Space) {
     .filter((entry) => entry.active)
     .flatMap((entry) => entry.actions)
   return s.actions.filter((id) => id==='timer'||allowed.includes(id))
+}
+
+export function statisticsArea(route: string, space: Space) {
+  if (!route.startsWith('statistics/')) return undefined
+  return registered(space).find(
+    (entry) => entry.active && entry.statistics && route === 'statistics/' + entry.id,
+  )?.id
 }

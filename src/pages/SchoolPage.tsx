@@ -118,7 +118,6 @@ export function SchoolPage({
   onToggleTask,
   quickId,quick,finish,onNavigate,
 }: SchoolPageProps) {
- const statsEnabled=!useSpace().space.hidden.includes('statistics')
   const [view, setView] = useState<SchoolView>('overview')
   const [form, setForm] = useState<
     | 'subject'
@@ -279,13 +278,13 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
           <Plus size={18} />
           Fach hinzufügen
         </button>
-        {statsEnabled&&(<button
+        <button
           type="button"
           className="button secondary"
           onClick={() => onNavigate('statistics')}
         >
           <BarChart3 size={18} /> Statistiken
-        </button>)}
+        </button>
       </header>
 
       <div className="school-tabs">
@@ -464,24 +463,6 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
               )}
             </section>
           </div>
-
-          <section className="school-actions">
-            <button type="button" onClick={() => setView('learning')}>
-              Lerntimer öffnen
-            </button>
-            <button type="button" onClick={() => openForm('grade')}>
-              <Plus size={18} /> Note hinzufügen
-            </button>
-            <button type="button" onClick={() => openForm('exam')}>
-              <Plus size={18} /> Prüfung hinzufügen
-            </button>
-            <button type="button" onClick={() => openForm('homework')}>
-              <Plus size={18} /> Hausaufgabe hinzufügen
-            </button>
-            <button type="button" onClick={() => openForm('learning')}>
-              <Plus size={18} /> Lernzeit hinzufügen
-            </button>
-          </section>
         </>
       )}
 

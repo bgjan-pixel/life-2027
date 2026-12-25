@@ -30,25 +30,22 @@ function habit(overrides: Partial<Habit> = {}): Habit {
 }
 
 test('Zeitraumauswahl unterstützt Monat, Quartal und Jahr', () => {
-  assert.deepEqual(
-    getPeriodRange('month', new Date(2027, 1, 15)),
-    { start: '2027-02-01', end: '2027-02-28' },
-  )
-  assert.deepEqual(
-    getPeriodRange('quarter', new Date(2027, 4, 15)),
-    { start: '2027-04-01', end: '2027-06-30' },
-  )
-  assert.deepEqual(
-    getPeriodRange('year', new Date(2027, 6, 1)),
-    { start: '2027-01-01', end: '2027-12-31' },
-  )
+  assert.deepEqual(getPeriodRange('month', new Date(2027, 1, 15)), {
+    start: '2027-02-01',
+    end: '2027-02-28',
+  })
+  assert.deepEqual(getPeriodRange('quarter', new Date(2027, 4, 15)), {
+    start: '2027-04-01',
+    end: '2027-06-30',
+  })
+  assert.deepEqual(getPeriodRange('year', new Date(2027, 6, 1)), {
+    start: '2027-01-01',
+    end: '2027-12-31',
+  })
 })
 
 test('Monats- und Jahreswechsel verschiebt den Referenzzeitraum', () => {
-  assert.equal(
-    shiftPeriod('month', new Date(2027, 0, 15), 1).getMonth(),
-    1,
-  )
+  assert.equal(shiftPeriod('month', new Date(2027, 0, 15), 1).getMonth(), 1)
   assert.equal(
     shiftPeriod('year', new Date(2027, 0, 15), 1).getFullYear(),
     2028,
@@ -104,11 +101,10 @@ test('Aufgabenstatistik zählt jeden vorgesehenen Termin genau einmal', () => {
     updatedAt: '',
   }
   const categories: TaskCategory[] = []
-  const result = taskStatistics(
-    [task],
-    categories,
-    { start: '2027-01-01', end: '2027-01-03' },
-  )
+  const result = taskStatistics([task], categories, {
+    start: '2027-01-01',
+    end: '2027-01-03',
+  })
   assert.equal(result.completed, 1)
   assert.equal(result.open, 2)
 })
@@ -130,4 +126,56 @@ test('Archivierte Habits werden nicht ausgewertet', () => {
     new Date(2027, 0, 31),
   )
   assert.equal(result.perHabit.length, 0)
+})
+
+import { defaults } from '../src/lib/personal.ts'
+import { resolvePage, statisticsArea } from '../src/lib/modules.ts'
+import { quantify, schoolMeans } from '../src/lib/statistics.ts'
+test('Bereichsstatistik hängt nur vom eigenen aktiven Modul ab', () => {
+  const s = defaults()
+  s.hidden = ['statistics']
+  assert.equal(resolvePage('statistics', s), 'dashboard')
+  for (const id of ['reading', 'school', 'sport', 'tasks', 'habits'] as const) {
+    const route = 'statistics/' + id
+    assert.equal(resolvePage(route, s), 'statistics')
+    assert.equal(statisticsArea(route, s), id)
+    assert.equal(resolvePage(route, { ...s, hidden: [id] }), 'dashboard')
+  }
+  assert.equal(resolvePage('statistics/notes', s), 'dashboard')
+})
+test('Kennzahlen verwenden Singular nur für eins', () => {
+  for (const [one, many] of [
+    ['Buch', 'Bücher'],
+    ['Einheit', 'Einheiten'],
+    ['Prüfung', 'Prüfungen'],
+  ]) {
+    for (const n of [0, 1, 2])
+      assert.equal(quantify(n, one, many), n + ' ' + (n === 1 ? one : many))
+  }
+})
+test('Fachmittel nach System getrennt, fehlende Werte ignoriert', () => {
+  const subjects = (
+    [
+      ['grades', 2],
+      ['points', 14],
+      ['grades', 1],
+      ['points', null],
+    ] as const
+  ).map(([gradingSystem, average]) => ({ subject: { gradingSystem }, average }))
+  assert.deepEqual(schoolMeans(subjects), [
+    { system: 'grades', mean: 1.5 },
+    { system: 'points', mean: 14 },
+  ])
+})
+
+import { trainingDays } from '../src/lib/statistics.ts'
+test('Trainingskalender trennt Planung und erfasste Einheiten am gleichen Tag', () => {
+  const date = '2026-12-25'
+  assert.deepEqual(
+    trainingDays([date, date, '2026-12-24'], [date, '2026-12-26'], {
+      start: date,
+      end: date,
+    }),
+    [{ date, completed: 2, planned: 1 }],
+  )
 })

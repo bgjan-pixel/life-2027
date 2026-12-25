@@ -1,4 +1,4 @@
-import {frequencyForDate} from './frequency.ts'
+import { frequencyForDate } from './frequency.ts'
 import type { Habit } from '../types/habit'
 import type { Task, TaskCategory } from '../types/task'
 import type { SportActivity, SportCategory } from '../types/sport'
@@ -308,6 +308,7 @@ export function sportStatistics(
         86400000,
     ) + 1
   return {
+    minutes,
     count: filtered.length,
     activeDays: new Set(filtered.map((a) => a.date)).size,
     mean: minutes
@@ -339,6 +340,7 @@ export function schoolStatistics(school: SchoolData, range: DateRange) {
       const average = calculateSubjectAverage(subject, entries)
       return {
         subject,
+        history: entries.sort((a, b) => a.date.localeCompare(b.date)),
         average,
         targetStatus: targetStatus(
           average,
@@ -395,6 +397,9 @@ export function readingStatisticsForRange(
     goal ?? { year: referenceDate.getFullYear(), books: 12 },
   )
   return {
+    goalBooks: goal?.books ?? 12,
+    calendar: readingStatistics(reading.books, referenceDate),
+    averageDurationDays: stats.averageDurationDays,
     completedBooks: completed.length,
     authors: [...authors]
       .map(([author, count]) => ({ author, count }))
@@ -414,4 +419,50 @@ export function readingStatisticsForRange(
     averageRating: stats.averageRating,
     genreCounts: stats.genreCounts,
   }
+}
+
+export function quantify(n: number, one: string, many: string) {
+  return n.toLocaleString('de-DE') + ' ' + (n === 1 ? one : many)
+}
+export function schoolMeans(
+  subjects: {
+    subject: { gradingSystem: 'grades' | 'points' }
+    average: number | null
+  }[],
+) {
+  return (['grades', 'points'] as const).flatMap((system) => {
+    const values = subjects.flatMap((s) =>
+      s.subject.gradingSystem === system && s.average !== null
+        ? [s.average]
+        : [],
+    )
+    return values.length
+      ? [
+          {
+            system,
+            mean: values.reduce((sum, n) => sum + n, 0) / values.length,
+          },
+        ]
+      : []
+  })
+}
+
+export function trainingDays(
+  completed: string[],
+  planned: string[],
+  range: DateRange,
+) {
+  const days = new Map<
+    string,
+    { date: string; completed: number; planned: number }
+  >()
+  function count(date: string, kind: 'completed' | 'planned') {
+    if (date < range.start || date > range.end) return
+    const day = days.get(date) ?? { date, completed: 0, planned: 0 }
+    day[kind]++
+    days.set(date, day)
+  }
+  for (const date of completed) count(date, 'completed')
+  for (const date of planned) count(date, 'planned')
+  return [...days.values()].sort((a, b) => a.date.localeCompare(b.date))
 }

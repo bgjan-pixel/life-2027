@@ -391,3 +391,7 @@ Lokale Erinnerungen und ein gemeinsamer Fokusmodus sind integriert. Native Zuste
 ## Abschnitt 9
 
 Die lokale Prüfung umfasst Listen, Kalender, Statistiken, Formulare und Datenbeziehungen. Als Nächstes in 7.3.5 die ID-Erzeugung aller Module inventarisieren und eine kollisionsfreie Zuordnung alter IDs samt abhängigen Verweisen zunächst an synthetischen Exporten testen. Danach in 7.4 die Kontotrennung für ältere lokale Tracker absichern. Vor Veröffentlichung stehen reale Geräte, Screenreader, Hintergrundverhalten und die separat freizugebende Datenbankprüfung aus.
+
+### Ergänzung zu Abschnitt 9 – Schule und Statistiken
+
+Die Statistikansichten nutzen gemeinsame Zeiträume, Berechnungen und Karten. Der globale Menüpunkt und die Einzelrouten sind unabhängig schaltbar über die Sichtbarkeit der jeweiligen Module. Die Browserprüfung deckt Direktaufruf, Verlauf, Neuladen, Modulfilter, alle sechs Designs in beiden Helligkeitsmodi und acht Breiten ab. Auf echten Geräten bleiben Datumseingaben, Bildschirmtastatur und Screenreader zu prüfen. Der nächste technische Schritt bleibt 7.3.5.

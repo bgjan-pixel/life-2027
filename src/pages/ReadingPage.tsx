@@ -1,5 +1,4 @@
 import {Batch} from '../components/Batch'
-import {useSpace} from '../hooks/useSpace'
 import { ManagerDialog } from '../components/ManagerDialog'
 import { Discover } from '../components/BookDiscovery'
 import { known } from '../lib/books'
@@ -8,19 +7,6 @@ import { genres as presets } from '../data/templates'
 import { bookGenres } from '../lib/readingCalculations'
 import { useMemo, useState } from 'react'
 import { BarChart3, Grid2X2, List, Plus } from 'lucide-react'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
 import { BookCard } from '../components/BookCard'
 import { BookForm } from '../components/BookForm'
 import { ReadingProgressModal } from '../components/ReadingProgressModal'
@@ -35,12 +21,11 @@ import {
   matchesReadingFilters,
   calculateReadingGoal,
   calculateReadingProgress,
-  readingStatistics,
   updateReadingProgress,
 } from '../lib/readingCalculations'
 
 type ReadingView =
-  'overview' | 'reading' | 'read' | 'wishlist' | 'paused' | 'all' | 'statistics'
+  'overview' | 'reading' | 'read' | 'wishlist' | 'paused' | 'all'
 
 interface ReadingPageProps {
   goalYear: number
@@ -53,7 +38,7 @@ interface ReadingPageProps {
   onNavigate: (page: 'statistics') => void
 }
 
-const viewLabels: { id: ReadingView; label: string }[] = [
+const viewLabels: { id: ReadingView | 'statistics'; label: string }[] = [
   { id: 'overview', label: 'Übersicht' },
   { id: 'reading', label: 'Aktuell am Lesen' },
   { id: 'read', label: 'Gelesene Bücher' },
@@ -72,7 +57,6 @@ export function ReadingPage({
   setData,
   quickId,quick,finish,onNavigate,
 }: ReadingPageProps) {
- const statsEnabled=!useSpace().space.hidden.includes('statistics')
   const [view, setView] = useState<ReadingView>('overview')
   const [layout, setLayout] = useState<'grid' | 'list'>('grid')
   const [formOpen, setFormOpen] = useState(false)
@@ -98,7 +82,6 @@ export function ReadingPage({
   }
 
   const goalStats = calculateReadingGoal(data.books, goal)
-  const stats = useMemo(()=>readingStatistics(data.books,today),[data.books])
 
   const filteredBooks = useMemo(() => {
     let result = data.books.filter((book) => !book.isArchived)
@@ -266,13 +249,13 @@ const entryForm=<BookForm
         >
           <Plus size={18} /> Buch hinzufügen
         </button>
-        {statsEnabled&&(<button
+        <button
           type="button"
           className="button secondary"
           onClick={() => onNavigate('statistics')}
         >
           <BarChart3 size={18} /> Statistiken
-        </button>)}
+        </button>
       </header>
       <Discover data={data} save={setData} add={saveBook} />
       <div className="reading-tabs">
@@ -281,14 +264,14 @@ const entryForm=<BookForm
             key={item.id}
             type="button"
             className={view === item.id ? 'active' : ''}
-            onClick={() => setView(item.id)}
+            onClick={() => item.id==='statistics'?onNavigate('statistics'):setView(item.id)}
           >
             {item.label}
           </button>
         ))}
       </div>
 
-      {view !== 'statistics' && (
+
         <section className="reading-filter-card card">
           <div>
             <input
@@ -388,7 +371,6 @@ const entryForm=<BookForm
             </button>
           </div>
         </section>
-      )}
 
       {view === 'overview' && (
         <section className="reading-goal-card card">
@@ -478,7 +460,7 @@ const entryForm=<BookForm
         </section>
       )}
 
-      {view !== 'statistics' ? (
+
         <section className={`book-collection ${layout}`}>
           <Batch rows={filteredBooks} key={view+search}>{(book) => (
             <BookCard
@@ -499,86 +481,6 @@ const entryForm=<BookForm
             <div className="empty-state">Keine Bücher in dieser Ansicht.</div>
           )}
         </section>
-      ) : (
-        <section className="reading-statistics">
-          <div className="reading-stat-grid">
-            <StatCard
-              label="Gelesene Bücher diese Woche"
-              value={stats.weekBooks}
-            />
-            <StatCard
-              label="Gelesene Bücher diesen Monat"
-              value={stats.monthBooks}
-            />
-            <StatCard label="Gelesene Bücher im Jahr" value={stats.yearBooks} />
-            <StatCard
-              label="Gelesene Seiten diese Woche"
-              value={stats.weekPages}
-            />
-            <StatCard
-              label="Gelesene Seiten diesen Monat"
-              value={stats.monthPages}
-            />
-            <StatCard label="Gelesene Seiten im Jahr" value={stats.yearPages} />
-            <StatCard
-              label="Durchschnittliche Bewertung"
-              value={stats.averageRating?.toLocaleString('de-DE') ?? '—'}
-            />
-            <StatCard
-              label="Durchschnittliche Lesedauer"
-              value={
-                stats.averageDurationDays
-                  ? `${stats.averageDurationDays} Tage`
-                  : '—'
-              }
-            />
-          </div>
-          <details className="insight card">
-            <summary>Monatsverlauf und Genres</summary>
-            <div className="reading-chart-grid">
-              <section className="card reading-chart-card">
-                <h2>Monatliche Bücheranzahl</h2>
-                <ResponsiveContainer width="100%" height={280}>
-                  <BarChart data={stats.monthlyBooks}>
-                    <CartesianGrid vertical={false} stroke="#EBE5F3" />
-                    <XAxis dataKey="label" />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip />
-                    <Bar dataKey="count" fill="#EDD6E1" radius={[8, 8, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </section>
-              <section className="card reading-chart-card">
-                <h2>Entwicklung gelesener Seiten</h2>
-                <ResponsiveContainer width="100%" height={280}>
-                  <LineChart data={stats.monthlyPages}>
-                    <XAxis dataKey="label" />
-                    <YAxis />
-                    <Tooltip />
-                    <Line dataKey="pages" stroke="#78668E" strokeWidth={2} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </section>
-              <section className="card reading-chart-card">
-                <h2>Genres</h2>
-                <ResponsiveContainer width="100%" height={280}>
-                  <PieChart>
-                    <Pie
-                      data={stats.genreCounts}
-                      dataKey="count"
-                      nameKey="genre"
-                      outerRadius="70%"
-                      fill="#EDD6E1"
-                    />
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-              </section>
-            </div>
-          </details>
-        </section>
-      )}
-
       {formOpen && (
         entryForm
       )}
@@ -590,15 +492,6 @@ const entryForm=<BookForm
         />
       )}
     </div>
-  )
-}
-
-function StatCard({ label, value }: { label: string; value: string | number }) {
-  return (
-    <article className="card reading-stat-card">
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </article>
   )
 }
 

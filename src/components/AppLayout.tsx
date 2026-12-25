@@ -1,9 +1,9 @@
 import {ModalLayer} from '../components/ModalLayer'
-import { pageFromHash } from '../lib/auth/authCallback'
-import { useEffect, useState, type ReactNode } from 'react'
+
+import { useState, type ReactNode } from 'react'
 import { Menu, X } from 'lucide-react'
 import { StorageErrorNotice } from './StorageErrorNotice'
-import { navigation, resolvePage, type AppPage } from '../lib/modules'
+import { navigation, type AppPage } from '../lib/modules'
 import { useSpace } from '../hooks/useSpace'
 export type { AppPage }
 export function AppLayout({
@@ -19,15 +19,7 @@ export function AppLayout({
   const navigationItems = navigation(space)
   const [moreOpen, setMoreOpen] = useState(false)
 
-  useEffect(() => {
-    const handleHash = () =>
-      onNavigate(resolvePage(pageFromHash(window.location.hash), space))
-    window.addEventListener('hashchange', handleHash)
-    return () => window.removeEventListener('hashchange', handleHash)
-  }, [onNavigate, space])
-
   function navigate(nextPage: AppPage) {
-    window.location.hash = `/${nextPage}`
     onNavigate(nextPage)
     setMoreOpen(false)
   }

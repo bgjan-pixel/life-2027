@@ -60,6 +60,14 @@ try {
     await count(2)
     await go('dashboard')
     await page.getByText('2 / 12 Bücher · 2026').waitFor()
+    for(const route of ['statistics','statistics/reading']){
+      await go(route)
+      await button('Jahr').click()
+      await page.locator('.statistics-kpi[data-area=reading] strong').first().waitFor()
+      assert.equal(await page.locator('.statistics-kpi[data-area=reading] strong').first().innerText(),'2')
+      if(route==='statistics') await page.locator('summary').filter({hasText:'Lesen'}).click()
+      await page.getByText('Jahresziel 2026 · 2 / 12').waitFor()
+    }
     await go('reading')
     const edit=async()=>page.locator('.book-card').filter({hasText:'Eins'}).getByTitle('Bearbeiten').first().click()
     await edit()

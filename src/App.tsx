@@ -9,14 +9,14 @@ import { Theme, Setup } from './components/Setup'
 import { appStorage } from './lib/storage'
 import './design.css'
 import { pageFromHash } from './lib/auth/authCallback'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, useEffect } from 'react'
 import { AppLayout, type AppPage } from './components/AppLayout'
 import { Dashboard } from './pages/Dashboard'
 
 
 import { useAuth } from './lib/auth/useAuth'
 import { PersonalContext, usePersonalSpace } from './hooks/useSpace'
-import { resolvePage } from './lib/modules'
+import { resolvePage, statisticsArea } from './lib/modules'
 import { NotesPage, NoteEditor } from './pages/NotesPage'
 import { QuickActions } from './components/QuickActions'
 import { TaskForm } from './components/TaskForm'
@@ -58,7 +58,20 @@ function ProfileApp({ owner }: { owner: string }) {
   )
   const page = resolvePage(requested, personal.space)
   const [calendarYear] = useState(() => new Date().getFullYear())
-  const [focus, setFocus] = useState<string>()
+  const focus = statisticsArea(requested, personal.space)
+  useEffect(() => {
+    // A note editor can veto navigation by restoring the previous URL.
+    let pending: number | undefined
+    const sync = () => {
+      window.clearTimeout(pending)
+      pending = window.setTimeout(() => setPage(pageFromHash(window.location.hash)), 0)
+    }
+    window.addEventListener('hashchange', sync)
+    return () => {
+      window.clearTimeout(pending)
+      window.removeEventListener('hashchange', sync)
+    }
+  }, [])
   const [habits, setHabits] = personal.field('habits')
   const [tasks, setTasks] = personal.field('tasks')
   const [categories, setCategories] = personal.field('taskCategories')
@@ -197,9 +210,14 @@ function ProfileApp({ owner }: { owner: string }) {
   function navigate(nextPage: AppPage) {
     if (pageFromHash(window.location.hash) !== nextPage)
       window.location.hash = '/' + nextPage
-    if (nextPage !== page)
-      setFocus(nextPage === 'statistics' ? page : undefined)
+
     setPage(nextPage)
+  }
+
+  function showStatistics() {
+    const route = 'statistics/' + page
+    window.location.hash = '/' + route
+    setPage(route)
   }
 
   const data = {
@@ -373,7 +391,7 @@ function ProfileApp({ owner }: { owner: string }) {
               onToggleEntry={toggleEntry}
               onArchive={archiveHabit}
               onDelete={deleteHabit}
-              onNavigate={navigate}
+              onNavigate={showStatistics}
             />
           )}
           {page === 'tasks' && (
@@ -388,7 +406,7 @@ function ProfileApp({ owner }: { owner: string }) {
               onDelete={deleteTask}
               onToggle={toggleTask}
               onCreateCategory={createCategory}
-              onNavigate={navigate}
+              onNavigate={showStatistics}
             />
           )}
           </Suspense>{page === 'sport' && (
@@ -408,7 +426,7 @@ function ProfileApp({ owner }: { owner: string }) {
                 onSaveActivity={saveSportActivity}
                 onDeleteActivity={deleteSportActivity}
                 onCreateCategory={createSportCategory}
-                onNavigate={navigate}
+                onNavigate={showStatistics}
               />
             </Suspense>
           )}
@@ -429,7 +447,7 @@ function ProfileApp({ owner }: { owner: string }) {
                 onSaveTask={saveTask}
                 onDeleteTask={deleteTask}
                 onToggleTask={toggleTask}
-                onNavigate={navigate}
+                onNavigate={showStatistics}
               />
             </Suspense>
           )}
@@ -446,7 +464,7 @@ function ProfileApp({ owner }: { owner: string }) {
                 setGoalYear={setGoalYear}
                 data={readingData}
                 setData={setReadingData}
-                onNavigate={navigate}
+                onNavigate={showStatistics}
               />
             </Suspense>
           )}
@@ -461,7 +479,7 @@ function ProfileApp({ owner }: { owner: string }) {
               }
             >
               <StatisticsPage
-                focus={focus}
+                key={focus??"global"} focus={focus}
                 habits={habits}
                 tasks={tasks}
                 taskCategories={categories}
