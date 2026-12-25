@@ -175,3 +175,10 @@ Phase 7.3 ist technisch umgesetzt:
 - Termine aus taskRows für aktive und abgeschlossene Aufgaben sowie Hausaufgaben ableiten. Keine Kopien anlegen. Jahresziele nach lokalem Abschlussdatum auswerten.
 - Für Symbolauswahlen IconPicker und iconInk verwenden. Timer aus Zeitstempeln rekonstruieren, Pausen ausschließen.
 - Nächster Abschnitt ist die Modulregistrierung laut ROADMAP. Sichtbarkeit und Datenverfügbarkeit getrennt behandeln. Lokale Tracker sind weiterhin browsergebunden.
+
+## Lokale Erweiterung nach Abschnitt 4
+
+- Schema 4 akzeptiert ältere Sicherungen. Vor Migration oder Datenkorrektur den Originalbestand sichern. Nur gültige Abschlussdaten zählen. Im Dashboard und Lesetracker dieselbe Jahresberechnung verwenden.
+- Neue Bereiche in src/lib/modules.ts registrieren. Die ID dient als Route. Ausblenden wirkt auf die Oberfläche. Abhängige Daten wie Hausaufgaben bleiben erhalten.
+- Notizen, Navigation und Schnellaktionen über den aktuellen Profilbereich speichern. Keine Gastdaten automatisch zuordnen. Die älteren Tracker bleiben bis 7.4 gemeinsam. Export und Import auf die Profilgrenze prüfen.
+- SQL 006 ist nur lokal geprüft. Keine Freigabe für Echtmigrationen oder Veröffentlichung. Isolierte Zusatzprüfungen unter .local-checks sind in README.md beschrieben.

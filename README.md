@@ -547,3 +547,23 @@ Lokal bestanden sind Lint, 101 Node-Tests, TypeScript und Vite-Build. Zusätzlic
 ### Nachprüfung des Jahresleseziels
 
 Der Vorher-Test mit zwei regulären Abschlüssen für 2026 ergab bereits 0 → 1 → 2. Reproduzierbar scheiterte die zentrale Validierung bei einem synthetischen v2-Buch mit deutschem Datum. Ein fehlendes Datum schloss einzelne Bücher aus. Das gewählte Zieljahr ging beim Neuladen verloren. Der konkrete Inhalt persönlicher Bücher wurde nicht ausgelesen. Eindeutige deutsche Datumswerte und ISO-Zeitstempel werden nun vor der Validierung auf den angegebenen Kalendertag abgebildet. Vor einer Korrektur im zentralen Speicher bleibt der Originaltext gesichert. Unbekannte Abschlussdaten lassen sich über „Welche Bücher zählen?“ ergänzen. Unter „Lesen“ und auf dem Dashboard gilt dieselbe Berechnung. Der Test `node .local-checks/goal.mjs` prüft beide Breiten, Schnellaktion, Formular, Wechsel 2026/27, Neuladen, Dashboard, Altbestand und Nachtrag. Der Browser-Test mit Open Library prüft außerdem ein übernommenes Buch mit Abschlussdatum.
+
+Zusätzlich enthielt das Dashboard eine statische zweite Lesekarte mit null Seiten und einem veralteten Hinweis zum Jahresziel. Diese Karte und der Ziele-Platzhalter sind entfernt. Der Bibliotheksfilter verändert die Jahreszählung nicht.
+
+### Module und Schnellaktionen
+
+Unter Einstellungen → Personalisierung → Meine Lebensbereiche lassen sich Bereiche ausblenden, favorisieren und innerhalb ihrer Gruppe mit Pfeilen oder Ziehen verschieben. Dashboard und Einstellungen bleiben verfügbar. Auf dem Handy enthält „Mehr“ die übrigen Seiten. Die ID ist zugleich die Hash-Route. Die Registrierung in `src/lib/modules.ts` steuert Navigation, Dashboard, Statistik und Schnellaktionen. Ausblenden ändert keine Tracker-Daten.
+
+Das Plus öffnet Aufgabe, Training und Notiz. Bis zu vier Einträge sind wählbar. Ausgeblendete Aktionen behalten ihren Platz in der Auswahl. Ohne aktive Aktion entfällt das Plus. Die Formulare speichern im jeweiligen Tracker. Fehlt ein aktives Fach, beginnt die Schulaktion mit der Fachanlage.
+
+### Notizen und lokale Profile
+
+Text und Checkliste können in derselben Karte stehen. Kategorien entstehen durch Eingabe und sind anschließend wiederverwendbar. Listenpunkte bleiben unabhängig von Aufgaben. Löschen verschiebt die Karte in den lokalen Papierkorb. Der Editor speichert nach 350 ms Pause und beim Verlassen. Bei einem Fehler den Text vor einem erneuten Laden kopieren.
+
+Schema 4 belässt Alttracker im gemeinsamen Browserbestand. Vor der Migration bleibt der Originaltext gesichert. Nur Navigation, Schnellaktionen und Notizen sind ab jetzt nach Gast bzw. Konto-ID getrennt. Export und Zurücksetzen betreffen die gemeinsamen Tracker und das aktuelle Profil. Der Import verweigert fremde Profilbereiche. Ein älteres Backup ohne Profilbereich lässt bestehende Notizen unangetastet. Diese Zuordnung schützt innerhalb der Anwendung. Personen mit Zugriff auf das Browserprofil können den lokalen Speicher lesen. Es gibt keine automatische Cloud-Übernahme.
+
+SQL 006 ergänzt `user_settings.navigation` und `notes` mit Eigentümerprüfung, Revision und Löschzeitpunkt. Der JSON-Inhalt ist für die Notizfelder einschließlich Checkliste vorgesehen. Die Migration wurde ausschließlich in PGlite geprüft. Geräteübergreifende Konfliktauflösung und Trennung der älteren Tracker gehören zu 7.4.
+
+### Lokale Abnahme
+
+Nach `npm run build` verwendet `node .local-checks/personal.mjs` wie die weiteren Edge-Skripte ein isoliertes Browserprofil mit synthetischen Daten. Der Test umfasst Direktformulare, Profiloptionen, Schulaufgaben bei deaktivierter Aufgabenseite, Autosave, Archiv, Papierkorb und simulierte Schreibfehler bei 375 und 1280 Pixeln. `node .local-checks/verify.mjs` verwendet eine flüchtige PostgreSQL-Instanz mit simulierten Rollen für alle sechs Migrationen. Die Zusatzprüfungen benötigen separat installiertes playwright-core mit Edge bzw. @electric-sql/pglite.

@@ -131,9 +131,9 @@ Ergänzung zu F01–F08. Aufwand wie oben in Personentagen. Prüfungen und Einsc
 | A6–A8 | Aufgaben · Verwaltung im Dialog, alle Abschlüsse einzeln suchen und zurücknehmen, Schulansicht synchron | P1 | 2–4 | F01/F06 | 1 | lokal geprüft |
 | A9–A10 | Sport · gemeinsamer Picker, Vorlagen, eigene Sportarten umordnen und sicher archivieren | P1 | 3–5 | F07 | 2 | lokal geprüft, Sync offen |
 | A11 | Timer · vier Modi, Pausen ausschließen, Neustart und einmalige Speicherung | P1 | 3–5 | Schema 3 | 2 | lokal geprüft, Gerätesignale offen |
-| B1–B2 | Modulregister und sortierbare Navigation · Ausblenden ohne Datenverlust, Dashboard und Einstellungen immer erreichbar | P0 | 5–9 | Kontozuordnung T74 | 3 | offen |
-| C1–C2 | Ein Plus · Aufgabe, Training, Notiz direkt öffnen, bis vier Aktionen mit Tastatur und Fokusführung | P1 | 3–5 | B1, D1 | 4 | offen |
-| D1–D6 | Notizen · Text, Checklisten, Suche, Farben, Pins, Archiv, Autosave und Wiederherstellung | P1 | 7–12 | B1, T74 | 4 | offen |
+| B1–B2 | Modulregister und sortierbare Navigation · Ausblenden ohne Datenverlust, Dashboard und Einstellungen immer erreichbar | P0 | 5–9 | Kontozuordnung T74 | 3 | lokal umgesetzt, Geräteabnahme offen |
+| C1–C2 | Ein Plus · Aufgabe, Training, Notiz direkt öffnen, bis vier Aktionen mit Tastatur und Fokusführung | P1 | 3–5 | B1, D1 | 4 | lokal umgesetzt, Geräteabnahme offen |
+| D1–D6 | Notizen · Text, Checklisten, Suche, Farben, Pins, Archiv, Autosave und Wiederherstellung | P1 | 7–12 | B1, T74 | 4 | lokal umgesetzt, Geräteabnahme offen |
 | B3–B4, E5 | Überspringbares Onboarding nur für neue Konten, sortierbare Widgets, Größen und Favoriten | P2 | 7–12 | B1 | 5 | offen |
 | H1–H2 | Sechs Farbthemen mit Hell/Dunkel/System und Kontrastprüfung | P2 | 3–6 | B1 | 5 | offen |
 | E1–E4 | Suche, Kalender, Wochenplan und Rückblick aus aktiven Originaldaten ohne Dubletten | P1 | 12–20 | B1, D1 | 6 | offen |
@@ -141,3 +141,9 @@ Ergänzung zu F01–F08. Aufwand wie oben in Personentagen. Prüfungen und Einsc
 | G1–G3 | Erinnerungen und Zentrale nur nach Zustimmung, aufgabenbezogener Fokus mit Timer | P2 | 7–12 | B1, A11 | 8 | Timer-Fokus vorhanden, Rest offen |
 | H3–H6 | Formulare, sichere mobile Ränder, Tastatur, Statistik und Leistung je Modul prüfen | P1 | 5–10 | B1 | 9 | teilweise, Dialoghöhe und Fokus verbessert |
 | I1–I2 | Eigene Lebensbereiche mit konfigurierbaren Vorlagen und persönlicher Sichtbarkeit | P2 | separat schätzen | B1, T74 | später | vorgemerkt |
+
+## Nachprüfung · Lesen und Personalisierung
+
+- 2026 mit zwei gültigen Daten im Browser bestätigt. Alte Datumsformate, fehlende Daten, die vergessene Jahresauswahl und die widersprüchliche statische Lesekarte sind bearbeitet. Die Ursache bei den persönlichen Büchern bleibt ohne deren Daten unbestätigt.
+- Offen bleiben echte Bildschirmtastaturen, Safe Areas und Screenreader sowie Konflikte bei zeitgleichen Schreibzugriffen mehrerer Geräte. Die lokale Revisionsprüfung kann zeitversetzte Änderungen erkennen.
+- SQL 006 vor produktiver Nutzung zusammen mit den Erweiterungen 004 und 005 prüfen. Reale Tests für Notizen und Navigation benötigen eine eigene Freigabe. Die vorherige RLS-Abnahme deckt die neue Tabelle nicht ab.

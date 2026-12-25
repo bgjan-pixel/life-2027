@@ -358,16 +358,16 @@ Status: offen
 
 Der erweiterte Jahresziel-Tracker bleibt ausdrücklich zurückgestellt.
 
-## Lokale Erweiterung · Stand nach Abschnitt 2
+## Lokale Erweiterung · Stand nach Abschnitt 4
 
 1. Lesen, Empfehlungen und offene bzw. erledigte Aufgaben lokal korrigiert.
 2. Gemeinsame Symbole, Sportverwaltung und vier Lernmodi lokal integriert. Schema 3, SQL 005 nur isoliert geprüft. Geräte- und Dialogabnahme offen.
-3. **Als Nächstes** die statische navigationItems-Liste in AppLayout.tsx und validPages in App.tsx durch eine typisierte Modulregistrierung ersetzen. Zunächst mit unveränderter Standardnavigation testen. Anschließend aktive Reihenfolge, Favoriten und Sichtbarkeit über die vorhandene Settings-/Repository-Schicht mit getrennter Gast- und Kontozuordnung implementieren. Deaktivieren darf weder Daten löschen noch die schulische Aufgabenquelle abschalten.
-4. Notizen und ein globales Plus mit drei Standardaktionen und maximal vier konfigurierbaren Einträgen.
-5. Widgets, Onboarding, Favoriten und Farbthemen.
+3. Modulregister, Navigation und Favoriten lokal umgesetzt. Die Schulansicht nutzt auch bei ausgeblendetem Aufgabenbereich die gemeinsamen Aufgaben.
+4. Notizen und globales Plus lokal integriert. Schema 4 speichert pro Profil. SQL 006 nur isoliert ausgeführt.
+5. Als Nächstes die Widget-IDs aus dem Modulregister für die individuelle Dashboard-Reihenfolge verwenden. Beim Ausblenden eines Moduls die Reihenfolge behalten und die Wiederherstellung testen. Danach Onboarding und Farbthemen.
 6. Globale Suche, Kalender, Wochenplanung und Rückblick.
 7. Papierkorb und konfliktbewusstes Rückgängigmachen.
 8. Erinnerungen, Benachrichtigungszentrale und aufgabenbezogener Fokus.
 9. Geräte-, Bedienungs-, Statistik- und Performanceabnahme über alle Module.
 
-Abschnitte 3–9 sind offen. Die technischen Freigabeschritte 7.3.5–7.5 bleiben erforderlich. Individuell definierte Tracker sind eine spätere eigenständige Erweiterung.
+Abschnitte 5–9 sind offen. Die technischen Freigabeschritte 7.3.5–7.5 bleiben erforderlich. Individuell definierte Tracker sind eine spätere eigenständige Erweiterung.
