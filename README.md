@@ -82,9 +82,10 @@ Phase noch nicht integriert.
 
 Die Supabase-Authentifizierung und Datenbankvorbereitung sind technisch
 implementiert. Beide bestätigten synthetischen Konten sind vorhanden und
-manuell nutzbar. Der frühere Integrationstest meldete
-`Invalid login credentials`. 7.3.1 trennt die Testbefehle. Diagnose und
-realer Nachweis der Benutzerisolation bleiben für 7.3.2 und 7.3.3 offen.
+manuell nutzbar. Die realen Einzeltests für Auth, die bisherige RLS-Suite und
+Passwortwechsel einschließlich Wiederherstellung wurden vom Betreiber als
+erfolgreich bestätigt. Der frühere Fehler `Invalid login credentials` ist
+nicht mehr reproduzierbar. Seine Ursache bleibt ungeklärt.
 
 Die SQL-Migrationen, Auth-Redirects, Registrierung, E-Mail-Bestätigung,
 Anmeldung, Sitzungswiederherstellung, Anzeigenamenänderung, Abmelden und
@@ -256,7 +257,7 @@ Nach der SQL-Einrichtung sind real zu testen:
 |---|---|
 | `npm run test` | Feste Liste lokaler Tests mit simulierten Sitzungen, auch bei vollständiger Testkonfiguration |
 | `npm run test:supabase-auth` | Reale Anmeldung A, dann B, Identitätsprüfung und lokale Abmeldung nur der Testsitzungen |
-| `npm run test:supabase-rls` | Reale Abfragen aller 20 Tabellen, gegenseitige Profil- und Habit-Proben, Fremdschlüsselprüfung, Schreiben und Löschen synthetischer Daten |
+| `npm run test:supabase-rls` | Reale Abfragen aller 20 Tabellen, beidseitige Schreibtests einschließlich temporärem Profilersatz und Wiederherstellung |
 | `npm run test:supabase-password` | Ändert das Passwort von A, prüft es in einer separaten Sitzung, stellt es einmal wieder her und prüft das Original |
 
 Der Sammelbefehl ist entfernt. GitHub Actions verwendet ausschließlich die
@@ -303,8 +304,60 @@ ursprünglichen Prüfschritt gemeldet. Die vollständige Befundliste steht in RO
 Die Migrationen wurden zusätzlich in einer isolierten PGlite-PostgreSQL-
 Umgebung ausgeführt. Dabei wurden Tabellen, RLS, Benutzerisolation und
 Löschverhalten geprüft. Sämtliche PL/pgSQL-Funktionen und Trigger wurden
-ebenfalls ausgeführt und auf ihre Fehlerfälle geprüft. Die reale
-Supabase-Ausführung bleibt dennoch erforderlich.
+ebenfalls ausgeführt und auf ihre Fehlerfälle geprüft.
 
-Bis diese manuellen Tests erfolgreich sind, gilt Phase 7.3 als technisch
-umgesetzt, aber nicht vollständig abgeschlossen.
+### Reale RLS-Matrix 7.3.3
+
+Am 25.12.2026 bestanden 496 Prüfungen und 40 zusätzliche Endkontrollen.
+Die Spalten gelten jeweils für **jede** genannte Operation. Anonym werden
+SELECT, INSERT, UPDATE und DELETE einmal geprüft (80). Beide Konten prüfen
+eigene Daten mit denselben vier Operationen (160), fremde mit SELECT,
+UPDATE und DELETE (120), falsche Eigentümer beim INSERT und Wechsel beim
+UPDATE (80). Jede der 14 Beziehungen wird in beiden Richtungen beim INSERT
+und UPDATE geprüft (56). Das eigene DELETE zählt bei der Bereinigung.
+
+| Tabelle | Anonym | Eigen | Fremd | Falsche ID | Wechsel | Fremde Referenz | Anzahl |
+|---|---|---|---|---|---|---|---:|
+| profiles | 42501 | 1 | 0 | 42501 | 42501 | – | 22 |
+| habits | 42501 | 1 | 0 | 42501 | 42501 | – | 22 |
+| habit_frequency_history | 42501 | 1 | 0 | 42501 | 42501 | habit_id | 26 |
+| habit_entries | 42501 | 1 | 0 | 42501 | 42501 | habit_id | 26 |
+| task_categories | 42501 | 1 | 0 | 42501 | 42501 | – | 22 |
+| tasks | 42501 | 1 | 0 | 42501 | 42501 | category_id, subject_id | 30 |
+| task_completion_history | 42501 | 1 | 0 | 42501 | 42501 | task_id | 26 |
+| sport_categories | 42501 | 1 | 0 | 42501 | 42501 | – | 22 |
+| sport_activities | 42501 | 1 | 0 | 42501 | 42501 | category_id | 26 |
+| school_subjects | 42501 | 1 | 0 | 42501 | 42501 | – | 22 |
+| school_grades | 42501 | 1 | 0 | Trigger | Trigger | subject_id*, exam_id | 30 |
+| school_exams | 42501 | 1 | 0 | 42501 | 42501 | subject_id, linked_grade_id | 30 |
+| school_learning_sessions | 42501 | 1 | 0 | 42501 | 42501 | subject_id | 26 |
+| school_timetable_entries | 42501 | 1 | 0 | 42501 | 42501 | subject_id | 26 |
+| school_holidays | 42501 | 1 | 0 | 42501 | 42501 | – | 22 |
+| school_learning_timers | 42501 | 1 | 0 | 42501 | 42501 | subject_id | 26 |
+| reading_books | 42501 | 1 | 0 | 42501 | 42501 | – | 22 |
+| reading_progress_entries | 42501 | 1 | 0 | 42501 | 42501 | book_id | 26 |
+| reading_goals | 42501 | 1 | 0 | 42501 | 42501 | – | 22 |
+| user_settings | 42501 | 1 | 0 | 42501 | 42501 | – | 22 |
+
+1 und 0 sind exakte Zeilenzahlen. 42501 bedeutet fehlende Berechtigung.
+Ein Strich bedeutet, dass es außer der separat geprüften Konto-ID keinen
+Fremdschlüssel gibt. Fremde Referenzen müssen 23503 liefern. Bei
+`school_grades.subject_id` (Stern), falscher ID und Eigentümerwechsel
+greift bereits der Notentrigger mit P0001 und der Meldung
+„Unbekanntes Schulfach fuer Note.“. Das belegt die Ablehnung, lässt die
+nachgelagerte Policy bzw. den Constraint in diesen Fällen aber ungeprüft.
+
+Nur exklusiv genutzte synthetische Konten verwenden. Timer und Einstellungen
+müssen leer und das Leseziel 2099 frei sein. Die Suite ersetzt die beiden
+synthetischen Profile kurzzeitig, hält die Originale nur im Arbeitsspeicher
+und vergleicht nach dem Wiedereinfügen alle Felder. Bei Prozessabbruch
+kann ein Profil fehlen oder ein Testprofil zurückbleiben. Vor einem neuen
+Lauf beide Profile prüfen und gegebenenfalls aus eigener Sicherung
+wiederherstellen. Keine parallelen Änderungen vornehmen.
+
+Die Bereinigung läuft in umgekehrter Reihenfolge mit Laufkennung in
+`device_id`. Beide Konten prüften anschließend je Tabelle die Testschlüssel
+einschließlich negativer Proben. In 38 Fällen waren die Ergebnisse leer,
+in zwei Fällen entsprach das Profil dem Original. Die Prüfung umfasst die
+Sicht beider Konten über die API. Sie schließt unsichtbare Restdaten oder
+Seitenkanäle durch globale IDs nicht aus. 7.3.4 und 7.3.5 bleiben offen.

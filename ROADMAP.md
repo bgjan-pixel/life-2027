@@ -141,7 +141,7 @@ Status: technisch umgesetzt; manuelle Prüfung der Einstellungsseite offen
 
 ## Phase 7.3 — Supabase und Benutzerkonten
 
-Status: technisch umgesetzt; echter RLS-Integrationstest mit zwei Testkonten offen
+Status: technisch umgesetzt; realer RLS-Test bestanden, 7.3.4 und 7.3.5 offen
 
 - Zentraler, typisierte Supabase-Client und Umgebungsvalidierung
 - Öffentlicher Publishable Key ausschließlich im Frontend
@@ -179,15 +179,13 @@ Status: technisch umgesetzt; echter RLS-Integrationstest mit zwei Testkonten off
   der Bereinigung, geprüfte Löschung und konkrete SQLSTATE-Prüfungen.
   Das frühere automatische Ändern von Testdaten und Passwörtern entfällt.
   Abbruchrisiko und manuelle Wiederherstellung sind in README.md beschrieben.
-- **7.3.2 offen** – Fehlerort mit isolierter Anmeldung bestimmen. Die frühere
-  Bereinigung konnte den Erstfehler verdecken. Beim lokalen Vergleich waren
-  alle sechs Variablen eindeutig vorhanden, ohne erkennbare Parser- oder
-  Prozessabweichung. Projektzuordnung und tatsächliche Testumgebung prüfen.
-- **7.3.3 offen** – Reale Benutzerisolation belegen. Alle 20 Tabellen haben
-  Basisprüfungen, gegenseitige Schreibproben betreffen bisher vor allem
-  Profile und Habits. Weitere Bereiche und Fremdschlüssel abdecken.
-  Statische SQL-Tests und die dokumentierte, separat ausgeführte PGlite-Prüfung
-  ersetzen diesen Nachweis nicht. Reproduzierbarkeit der SQL-Tests verbessern.
+- **7.3.2 geprüft** – Reale Anmeldungen beider Konten sowie Passwortwechsel
+  und Wiederherstellung von A vom Betreiber bestätigt. Der frühere Fehler
+  ist nicht reproduzierbar. Keine gesicherte Ursachenfeststellung.
+- **7.3.3 abgeschlossen** – Reale Prüfung am 25.12.2026 mit 496 bestandenen
+  Fällen für 20 Tabellen und 14 Beziehungen sowie 40 Endkontrollen.
+  Beide synthetischen Profile vollständig wiederhergestellt. Matrix und
+  Grenzen des Nachweises (Notentrigger, API-Sicht, Abbruchrisiko) in README.md.
 - **7.3.4 offen** – Verbindungsstatus nach Auth-Ereignissen auf verbleibendes
   `checking` prüfen. Teilerfolge zwischen Auth-Metadaten und Profil behandeln.
   Callback-Routen (`auth-reset` gegenüber `#/auth/reset`, ebenso Bestätigung)

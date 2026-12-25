@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { configuration, login, managed, passwordCycle, type Client } from './supabaseHarness.ts'
-import { denied, empty } from './supabaseRls.ts'
+import { denied, empty, links, tables } from './supabaseRls.ts'
 
 const uid = '11111111-1111-4111-8111-111111111111'
 const source = `VITE_SUPABASE_URL=https://test.invalid
@@ -95,4 +95,20 @@ test('Nur erwartete SQL-Fehler und echte leere Ergebnisse gelten', () => {
   assert.throws(() => denied({ error: null }))
   assert.throws(() => empty({ data: null, error: null }))
   assert.throws(() => empty({ data: [{}], error: null }))
+})
+
+test('RLS-Suite erfasst alle Tabellen und zusammengesetzten Fremdschlüssel', () => {
+  const sql = ['001_phase7_3_profiles', '002_phase7_3_tracker_tables']
+    .map(name => readFileSync('supabase/migrations/202612230' + name + '.sql', 'utf8')).join('\n')
+  const schema = [...sql.matchAll(/create table if not exists public\.(\w+)/gi)].map(match => match[1])
+  assert.equal(schema.length, 20)
+  assert.deepEqual([...tables].sort(), schema.sort())
+  const keys = [...sql.matchAll(/alter table public\.(\w+)\s+add constraint \w+\s+foreign key \((\w+), user_id\)\s+references public\.(\w+)/gi)]
+  assert.equal(keys.length, 14)
+  assert.deepEqual(tables.flatMap(table => Object.entries(links[table] ?? {})
+    .map(([field, parent]) => [table, field, parent])).sort(), keys.map(match => match.slice(1)).sort())
+})
+
+test('Beliebige Triggerfehler sind kein Isolationsnachweis', () => {
+  assert.throws(() => denied({ error: { code: 'P0001', message: 'anderer Fehler' } }, 'P0001'))
 })

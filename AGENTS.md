@@ -125,9 +125,12 @@ Phase 7.3 ist technisch umgesetzt:
 - Korrekte Fremdschlüssel-Löschregeln und RLS bereits in Migration 2
 - Vollständige lokale Datenstruktur einschließlich Lerntimer
 - Keine automatische Übernahme lokaler Trackerdaten
-- Die manuellen Authentifizierungstests waren erfolgreich. Beide bestätigten
-  synthetischen Konten sind vorhanden. Der frühere Integrationstest meldete
-  `Invalid login credentials`. Die Ursache ist offen.
+- Reale Authentifizierung und Passwortwechsel mit Wiederherstellung von A
+  durch den Betreiber bestätigt. Der frühere Anmeldefehler ist nicht mehr
+  reproduzierbar, seine Ursache ungeklärt.
+- 7.3.3 real bestanden mit 496 Prüfungen für 20 Tabellen und 14 Beziehungen
+  sowie 40 Endkontrollen einschließlich beider wiederhergestellter Profile.
+  Der Notentrigger greift teils vor RLS. Details stehen in README.md.
 
 ## Testregeln ab 7.3.1
 
@@ -139,7 +142,8 @@ Phase 7.3 ist technisch umgesetzt:
   Vor Schreibtests die Konto-IDs unabhängig prüfen und lokal freigeben.
   Keine Secrets, Rohfehler oder Sitzungen protokollieren. Kein Service-Role-Key.
 - Vorgehen und Wiederherstellung stehen in README.md. Die ROADMAP enthält
-  alle offenen Befunde. Nach 7.3.1 folgen getrennt Diagnose, realer RLS-Nachweis,
-  Auth-Stabilisierung und Prüfung der globalen IDs (7.3.2 bis 7.3.5).
+  alle offenen Befunde. RLS ersetzt kurzzeitig beide synthetischen
+  Profile. Bei Abbruch ist die Wiederherstellung gefährdet. Keine parallele
+  Nutzung. Offen sind Auth-Stabilisierung (7.3.4) und globale IDs (7.3.5).
   Keine Synchronisierung, Capacitor-Integration oder Veröffentlichung vor
   Abschluss von 7.3. Lokale Tracker bleiben vom Konto unabhängig.
