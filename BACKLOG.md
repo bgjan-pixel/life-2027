@@ -159,3 +159,7 @@ Kalender, Suche und Wochenplanung lokal integriert. Spätere Ergänzungen sind S
 ## Abschnitt 7
 
 Für weitere Datentypen sind eigene Abhängigkeitsregeln erforderlich. Kategorien und Fächer werden bei der Rückholung als Referenzen berücksichtigt. Für Schulnoten und Prüfungen müssen vor einer eigenständigen Wiederherstellung die wechselseitige Verknüpfung und mögliche Ersatznoten geprüft werden. Persönliche Ziele sind weiterhin zurückgestellt. Es gibt keine automatische Aufbewahrungsfrist. Profilgebundene Papierkorbdaten sind bei der späteren Kontotrennung mitzunehmen.
+
+## Abschnitt 8
+
+Offen bleiben Tests an echten Geräten mit Gerätesperre, Browserberechtigungen und Hintergrunddrosselung sowie ein späterer plattformspezifischer Zustelladapter. Keine externen Push-Dienste eingerichtet.

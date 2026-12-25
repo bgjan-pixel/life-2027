@@ -1,3 +1,4 @@
+import {AlertSettings} from '../components/Alerts'
 import { Trash } from '../components/Recovery'
 import { Design } from '../components/Setup'
 import { Preferences } from '../components/Preferences'
@@ -234,7 +235,7 @@ export function SettingsPage({
           <Design />
         </details>
       </Preferences>
-      <Trash />
+      <AlertSettings/><Trash />
       <AccountSettings onNavigate={onNavigate} />
 
       <section className="card settings-card">

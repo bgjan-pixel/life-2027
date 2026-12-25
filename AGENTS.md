@@ -196,3 +196,7 @@ Kalender und Suche leiten Einträge über project aus den aktiven Quellen ab. Nu
 Lokales Schema 7. Alle UI-Änderungen an Trackern über usePersonalSpace.field und Profiländerungen über update verarbeiten. Keine getrennten Speicher-Effekte ergänzen. Der Adapter schreibt den gesamten Übergang inklusive Papierkorb gemeinsam. Nur der aktive Profilbereich gehört in Export und Wiederherstellung. Unbekannte oder veraltete Zustände dürfen keine neuen Daten ersetzen. Kein automatischer Ablauf für gelöschte Einträge. Vor endgültigem Löschen ausdrücklich bestätigen.
 
 Zusätzliche lokale Browserprüfungen stehen unter .local-checks. Vorher Produktionsbuild erstellen. Die isolierte SQL-Prüfung umfasst 001 bis 007. Keine realen Migrationen, keine Änderung der bisherigen Freigabegrenzen.
+
+## Abschnitt 8
+
+Lokales Schema 8 ergänzt profilbezogene Regeln, Zustellstände, Fokus und Sitzungen. Änderungen mit der Quelle zusammen speichern. Keine Berechtigungsabfrage ohne Benutzeraktion. Der vorhandene Lerntimer ist die einzige Zeitbasis. SQL 008 ausschließlich isoliert testen. Keine Freigabe zur Veröffentlichung.

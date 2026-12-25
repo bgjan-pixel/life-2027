@@ -1,3 +1,4 @@
+import { useReminder } from '../components/Reminder'
 import { useEffect, useRef, useState } from 'react'
 import { useClock } from '../hooks/useClock'
 import { Search, ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
@@ -179,6 +180,7 @@ export function EventForm({
   close: () => void
 }) {
   const { space, update } = useSpace()
+  const reminder = useReminder('event', item?.id)
   const [start, set] = useState(item?.date ?? date)
   const [end, until] = useState(item?.end ?? date)
   const [all, day] = useState(!item?.time)
@@ -199,7 +201,7 @@ export function EventForm({
           const form = new FormData(e.currentTarget)
           const v = (key: string) => String(form.get(key) ?? '')
           const entry: Appointment = {
-            id: item?.id ?? crypto.randomUUID(),
+            id: reminder.id,
             date: start,
             end,
             time: all ? undefined : v('time'),
@@ -215,17 +217,19 @@ export function EventForm({
             warn('Bitte einen Titel eingeben.')
             return
           }
-          if (
-            update((s) => ({
-              ...s,
-              events: [
-                ...(s.events ?? []).filter((a) => a.id !== entry.id),
-                entry,
-              ],
-            }))
-          )
-            close()
-          else warn('Termin konnte nicht gespeichert werden.')
+          reminder.save(() => {
+            if (
+              update((s) => ({
+                ...s,
+                events: [
+                  ...(s.events ?? []).filter((a) => a.id !== entry.id),
+                  entry,
+                ],
+              }))
+            )
+              close()
+            else warn('Termin konnte nicht gespeichert werden.')
+          })
         }}
       >
         <h2>{item ? 'Termin bearbeiten' : 'Neuer Termin'}</h2>
@@ -311,6 +315,7 @@ export function EventForm({
           <small>Änderungen gelten für die gesamte Serie.</small>
         )}
         {error && <p role="alert">{error}</p>}
+        {reminder.control}
         <div className="modal-actions">
           {item && (
             <button

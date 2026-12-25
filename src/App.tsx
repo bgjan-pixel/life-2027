@@ -1,3 +1,6 @@
+import { Alerts } from './components/Alerts'
+import { FocusDialog } from './components/StudyTimer'
+import { Timer } from 'lucide-react'
 import { UndoToast } from './components/Recovery'
 import { Lookup, Planner, EventForm } from './pages/Planner'
 import type { Entry } from './lib/planner'
@@ -214,6 +217,8 @@ function ProfileApp({ owner }: { owner: string }) {
     date?: string,
   ) {
     switch (action) {
+      case 'timer':
+        return <FocusDialog close={close} />
       case 'event':
         return (
           <EventForm
@@ -312,7 +317,23 @@ function ProfileApp({ owner }: { owner: string }) {
         />
       ) : (
         <AppLayout page={page} onNavigate={navigate}>
-          {!page.startsWith('auth-') && <Lookup data={data} open={open} />}
+          {!page.startsWith('auth-') && (
+            <div className="global-tools">
+              <button
+                className="button secondary"
+                aria-label="Fokus öffnen"
+                onClick={() => personal.openFocus()}
+              >
+                <Timer size={18} />
+                {personal.space.focus?.running ? 'Läuft' : 'Fokus'}
+              </button>
+              <Lookup data={data} open={open} />
+              <Alerts open={open} focus={() => personal.openFocus()} />
+            </div>
+          )}
+          {personal.focused && (
+            <FocusDialog close={() => personal.showFocus(false)} />
+          )}
           {page === 'calendar' && <Planner data={data} open={open} />}
           {editing && (
             <Suspense fallback={<p>Lädt …</p>}>
@@ -329,7 +350,6 @@ function ProfileApp({ owner }: { owner: string }) {
           {page === 'notes' && <NotesPage />}
           {page === 'dashboard' && (
             <Dashboard
-              setSchoolData={setSchoolData}
               goalYear={goalYear}
               habits={habits}
               tasks={tasks}

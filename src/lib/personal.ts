@@ -77,7 +77,7 @@ export const labels = {
   exams: 'Prüfungen',
   homework: 'Hausaufgaben',
   plan: 'Stundenplan',
-  timer: 'Lerntimer',
+  timer: 'Fokus',
   learning: 'Lernzeit',
   reading: 'Jahresleseziel',
   books: 'Aktuelle Bücher',
@@ -140,8 +140,105 @@ const journal = z
   })
   .strict()
 export type Journal = z.infer<typeof journal>
+const minute = z.iso.time({ precision: -1 })
+const timestamp = z.number().int().min(0).max(8640000000000000)
+export const kinds = ['task', 'habit', 'exam', 'event', 'focus'] as const
+const rule = z
+  .object({
+    kind: z.enum(['task', 'habit', 'exam', 'event']),
+    id: z.string().min(1),
+    since: timestamp,
+    offsets: z
+      .array(
+        z.union([
+          z.literal(0),
+          z.literal(5),
+          z.literal(10),
+          z.literal(15),
+          z.literal(30),
+          z.literal(60),
+          z.literal(1440),
+          z.literal(10080),
+        ]),
+      )
+      .refine((a) => new Set(a).size === a.length),
+    clock: minute,
+    custom: z.iso.datetime({ local: true, precision: -1 }).optional(),
+  })
+  .strict()
+export type Rule = z.infer<typeof rule>
+const notice = z
+  .object({
+    read: z.boolean().optional(),
+    removed: z.boolean().optional(),
+    sent: timestamp.optional(),
+    snooze: timestamp.optional(),
+  })
+  .strict()
+export type Notice = z.infer<typeof notice>
+const prefs = z
+  .object({
+    muted: areas,
+    blocked: z.array(z.enum(kinds)).refine(unique),
+    sound: z.boolean(),
+    browser: z.boolean(),
+    pause: z.boolean(),
+    from: minute.optional(),
+    until: minute.optional(),
+  })
+  .strict()
+export type Prefs = z.infer<typeof prefs>
+export const initialPrefs: Prefs = {
+  muted: [],
+  blocked: [],
+  sound: false,
+  browser: false,
+  pause: true,
+}
+const focus = z
+  .object({
+    id: z.string().uuid(),
+    subjectId: z.string(),
+    taskId: z.string().optional(),
+    occurrence: z.iso.date().optional(),
+    running: z.boolean(),
+    startedAt: z.iso.datetime().optional(),
+    accumulatedSeconds: z.number().int().nonnegative(),
+    mode: z.enum(['pomodoro', 'deep', 'custom', 'stopwatch']),
+    focusMinutes: z.number().int().min(1).max(1440).optional(),
+    breakMinutes: z.number().int().min(0).max(1440).optional(),
+    topic: z.string().optional(),
+    note: z.string().optional(),
+    ending: z.boolean().optional(),
+  })
+  .strict()
+  .refine((t) => !t.running || !!t.startedAt)
+export type Focus = z.infer<typeof focus>
+const session = z
+  .object({
+    id: z.string().uuid(),
+    finishedAt: z.iso.datetime(),
+    seconds: z.number().int().positive(),
+    rest: z.number().int().nonnegative(),
+    note: z.string(),
+    topic: z.string(),
+    taskId: z.string().optional(),
+    subjectId: z.string().optional(),
+  })
+  .strict()
 export const spaceSchema = z
   .object({
+    rules: z
+      .array(rule)
+      .refine((a) => unique(a.map((r) => r.kind + ':' + r.id)))
+      .optional(),
+    notices: z.record(z.string(), notice).optional(),
+    alerts: prefs.optional(),
+    focus: focus.optional(),
+    sessions: z
+      .array(session)
+      .refine((a) => unique(a.map((r) => r.id)))
+      .optional(),
     layout: z
       .array(card)
       .refine((a) => unique(a.map((c) => c.id)))

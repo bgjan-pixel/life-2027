@@ -27,6 +27,19 @@ if (rows[0].genres.length !== 1 || rows[0].genres[0] !== rows[0].genre)
   throw Error('migration')
 console.log('legacy genre passed')
 await db.exec(
+  "set role authenticated;set app.owner='11111111-1111-1111-1111-111111111111'",
+)
+for (const table of ['focus_sessions', 'reminder_rules']) {
+  await db.exec(
+    'insert into ' +
+      table +
+      "(id,user_id,content) values(gen_random_uuid(),auth.uid(),'{}')",
+  )
+  if ((await db.query('select * from ' + table)).rows.length !== 1)
+    throw Error('own access')
+}
+
+await db.exec(
   "set role authenticated;set app.owner='11111111-1111-1111-1111-111111111111'; insert into calendar_events(id,user_id,content) values(gen_random_uuid(),auth.uid(),'{}')",
 )
 if ((await db.query('select * from calendar_events')).rows.length !== 1)
@@ -42,6 +55,8 @@ await db.exec(
   `set role authenticated;set app.owner='22222222-2222-2222-2222-222222222222';`,
 )
 for (const table of [
+  'focus_sessions',
+  'reminder_rules',
   'calendar_events',
   'notes',
   'sport_categories',

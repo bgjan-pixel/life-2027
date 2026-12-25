@@ -383,3 +383,7 @@ Abschnitt 6 lokal umgesetzt. Die Anschlussarbeit am Papierkorb ist in Abschnitt 
 ## Abschnitt 7
 
 Lokale Abschnitte 5, 6 und 7 sind integriert. Der nächste fachliche Schritt in Abschnitt 8 ist ein lokales, profilbezogenes Erinnerungsmodell mit stabilen Verweisen auf Aufgaben- und Kalendertermine. Zuerst das Ausblenden deaktivierter Bereiche und gelöschter Vorkommen mit synthetischen Daten prüfen. Vor Cloud-Synchronisierung und Veröffentlichung bleiben globale IDs, Kontotrennung und die ausstehende Geräteabnahme erforderlich.
+
+## Abschnitt 8
+
+Lokale Erinnerungen und ein gemeinsamer Fokusmodus sind integriert. Der nächste Schritt ist die übergreifende Abnahme in Abschnitt 9. Native Zustellung, Live-Migrationen und Cloud-Synchronisierung bleiben ausstehend.

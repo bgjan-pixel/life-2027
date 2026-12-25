@@ -1,3 +1,9 @@
+import type { State } from './recovery.ts'
+import type { Focus } from './personal.ts'
+import {
+  isOccurrenceScheduled,
+  toggleTaskOccurrence,
+} from './taskRecurrence.ts'
 import type { LearningTimer, SchoolData } from '../types/school'
 import { toDateKey } from './schoolCalculations.ts'
 
@@ -28,7 +34,7 @@ export function timerState(timer: LearningTimer, now: number) {
   const onBreak = !!focus && !finished && elapsed >= focus
   const studied = focus ? Math.min(elapsed, focus) : elapsed
   return {
-    elapsed,
+    elapsed: finished ? total : elapsed,
     studied,
     finished,
     onBreak,
@@ -72,5 +78,88 @@ export function saveFocus(
         createdAt,
       },
     ],
+  }
+}
+
+export function completeFocus(
+  s: State,
+  id: string,
+  now: number,
+  done: boolean,
+  repeat?: string,
+): State {
+  const t = s.space.focus
+  if (!t || t.id !== id || s.space.sessions?.some((v) => v.id === id)) return s
+  const result = timerState(t, now)
+  if (!result.studied) return s
+  const finishedAt = new Date(now).toISOString()
+  const subjectId =
+    !s.space.hidden.includes('school') &&
+    s.data.school.subjects.some((v) => v.id === t.subjectId)
+      ? t.subjectId
+      : undefined
+  const task = s.data.tasks.find((v) => v.id === t.taskId)
+  const tasks =
+    done &&
+    task &&
+    t.occurrence &&
+    !s.space.hidden.includes(task.source === 'school' ? 'school' : 'tasks') &&
+    isOccurrenceScheduled(task, t.occurrence) &&
+    !task.completionHistory.some((c) => c.occurrenceDate === t.occurrence)
+      ? s.data.tasks.map((v) =>
+          v.id === task.id ? toggleTaskOccurrence(v, t.occurrence!) : v,
+        )
+      : s.data.tasks
+  const session = {
+    id,
+    finishedAt,
+    subjectId,
+    taskId: t.taskId,
+    seconds: result.studied,
+    rest: Math.max(0, result.elapsed - result.studied),
+    topic: t.topic ?? '',
+    note: t.note ?? '',
+  }
+  const school = s.data.school
+  const learningSessions =
+    subjectId && !school.learningSessions.some((v) => v.id === id)
+      ? [
+          ...school.learningSessions,
+          {
+            id,
+            subjectId,
+            date: toDateKey(new Date(now)),
+            durationMinutes: Math.round(result.studied / 60),
+            createdAt: finishedAt,
+            topic: t.topic,
+            notes: t.note,
+          },
+        ]
+      : school.learningSessions
+  return {
+    data: { ...s.data, tasks, school: { ...school, learningSessions } },
+    space: {
+      ...s.space,
+      focus: repeat
+        ? {
+            ...t,
+            id: repeat,
+            running: true,
+            startedAt: finishedAt,
+            accumulatedSeconds: 0,
+            note: '',
+            ending: false,
+          }
+        : undefined,
+      sessions: [...(s.space.sessions ?? []), session],
+    },
+  }
+}
+export function pauseFocus(timer: Focus, now: number, ending = false): Focus {
+  return {
+    ...timer,
+    running: false,
+    accumulatedSeconds: timerState(timer, now).elapsed,
+    ending,
   }
 }

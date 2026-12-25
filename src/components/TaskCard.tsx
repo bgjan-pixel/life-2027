@@ -1,3 +1,5 @@
+import { useSpace } from '../hooks/useSpace'
+import { Timer } from 'lucide-react'
 import { HabitIcon } from './HabitIcon'
 import { Check, Pencil, Trash2 } from 'lucide-react'
 import type { Task, TaskCategory } from '../types/task'
@@ -28,6 +30,7 @@ export function TaskCard({
   onEdit,
   onDelete,
 }: TaskCardProps) {
+  const { openFocus } = useSpace()
   const category = categories.find((item) => item.id === task.categoryId)
   const completion = task.completionHistory.find(
     (c) => c.occurrenceDate === occurrenceDate,
@@ -87,6 +90,15 @@ export function TaskCard({
       </div>
 
       <div className="task-card-actions">
+        {!completed && (
+          <button
+            type="button"
+            aria-label={'Fokus für ' + task.title}
+            onClick={() => openFocus(task.id, occurrenceDate)}
+          >
+            <Timer size={17} />
+          </button>
+        )}
         <button type="button" title="Bearbeiten" onClick={onEdit}>
           <Pencil size={17} />
         </button>

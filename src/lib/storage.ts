@@ -226,6 +226,29 @@ export class LocalStorageAdapter implements AppStorage {
     return result
   }
 
+  refreshNotices(owner: string) {
+    this.initialize()
+    if (this.isBlocked()) return
+    const latest = readCentralEnvelope(this.storage)?.envelope.data
+    const comparable = (data?: AppData | null) => {
+      if (!data) return ''
+      const { spaces, ...shared } = data
+      return JSON.stringify([
+        shared,
+        { ...spaces?.[owner], revision: 0, notices: undefined },
+      ])
+    }
+    if (!latest || comparable(latest) !== comparable(this.currentData)) return
+    const space = latest.spaces?.[owner]
+    if (
+      !space ||
+      space.revision <= (this.currentData?.spaces?.[owner]?.revision ?? 0)
+    )
+      return
+    this.currentData = latest
+    return space
+  }
+
   commitProfile(owner: string, data: AppData) {
     this.initialize()
     const latest = readCentralEnvelope(this.storage)?.envelope.data

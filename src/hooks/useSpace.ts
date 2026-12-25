@@ -2,10 +2,12 @@ import {
   createContext,
   useContext,
   useRef,
+  useEffect,
   useState,
   type SetStateAction,
 } from 'react'
-import { defaults, type Space } from '../lib/personal'
+import { withRule } from '../lib/alerts'
+import { defaults, type Rule, type Space } from '../lib/personal'
 import { appStorage } from '../lib/storage'
 import { emptyAppData } from '../lib/storage/persistence'
 import { capture, changes, recover, type State } from '../lib/recovery'
@@ -17,8 +19,67 @@ export function usePersonalSpace(owner: string) {
     return { data, space: spaces?.[owner] ?? defaults() }
   })
   const current = useRef(state)
+  const staged = useRef<Rule | undefined>(undefined)
+  function saveWith(rule: Rule, save: () => void) {
+    staged.current = rule
+    try {
+      save()
+    } finally {
+      staged.current = undefined
+    }
+  }
+  const [focused, showFocus] = useState(false)
+  function openFocus(taskId?: string, occurrence?: string) {
+    const { space, data } = current.current
+    if (taskId) {
+      const busy =
+        space.focus?.startedAt ||
+        space.focus?.accumulatedSeconds ||
+        (owner === 'guest' && data.school.timer)
+      if (busy && space.focus?.taskId !== taskId) {
+        if (!confirm('Es gibt bereits eine Sitzung. Diese zuerst öffnen?'))
+          return
+      } else if (!busy) {
+        const task = data.tasks.find((v) => v.id === taskId)
+        if (
+          !task ||
+          !update((s) => ({
+            ...s,
+            focus: {
+              mode: 'stopwatch',
+              subjectId: '',
+              ...s.focus,
+              id: crypto.randomUUID(),
+              running: false,
+              accumulatedSeconds: 0,
+              taskId,
+              occurrence,
+              topic: task.title,
+            },
+          }))
+        )
+          return
+      }
+    }
+    showFocus(true)
+  }
   const [error, warn] = useState('')
   const [history, show] = useState<Toast[]>([])
+  useEffect(() => {
+    function refresh() {
+      try {
+        const space = appStorage.refreshNotices(owner)
+        if (space) {
+          current.current = { ...current.current, space }
+          set(current.current)
+        }
+      } catch {
+        warn('Lokaler Speicher ist nicht verfügbar.')
+      }
+    }
+    window.addEventListener('storage', refresh)
+    return () => window.removeEventListener('storage', refresh)
+  }, [owner])
   const counter = useRef(0)
   function dismiss(id: number) {
     show((list) => list.filter((t) => t.id !== id))
@@ -27,6 +88,9 @@ export function usePersonalSpace(owner: string) {
     const before = current.current
     try {
       const result = change(before)
+      const rule = staged.current
+      staged.current = undefined
+      if (rule) result.space = withRule(result.space, rule)
       const next = {
         data: result.data,
         space: { ...result.space, revision: before.space.revision + 1 },
@@ -89,6 +153,11 @@ export function usePersonalSpace(owner: string) {
   }
   return {
     ...state,
+    saveWith,
+    commit,
+    openFocus,
+    focused,
+    showFocus,
     update,
     field,
     owner,

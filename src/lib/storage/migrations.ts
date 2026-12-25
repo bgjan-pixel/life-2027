@@ -100,7 +100,8 @@ const migrationRegistry: Migration[] = [
   {fromVersion:3,toVersion:4,migrate:data=>data},
   {fromVersion:4,toVersion:5,migrate:data=>data},
   {fromVersion:5,toVersion:6,migrate:data=>data},
-  {fromVersion:6,toVersion:CURRENT_SCHEMA_VERSION,migrate:data=>data},
+  {fromVersion:6,toVersion:7,migrate:data=>data},
+  {fromVersion:7,toVersion:CURRENT_SCHEMA_VERSION,migrate:data=>data},
 ]
 
 export function migrateAppData(

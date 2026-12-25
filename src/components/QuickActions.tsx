@@ -80,8 +80,8 @@ export function QuickActions({
           {open ? <X /> : <Plus />}
         </button>
       </div>
-      {picked === 'note' && children(picked, close)}
-      {picked && picked !== 'note' && (
+      {(picked === 'note' || picked === 'timer') && children(picked, close)}
+      {picked && picked !== 'note' && picked !== 'timer' && (
         <dialog
           className="quick-dialog"
           aria-label={actions[picked][0]}

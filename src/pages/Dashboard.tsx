@@ -51,7 +51,6 @@ interface DashboardProps {
   categories: TaskCategory[]
   sportActivities: SportActivity[]
   sportCategories: SportCategory[]
-  setSchoolData: React.Dispatch<React.SetStateAction<SchoolData>>
   schoolData: SchoolData
   goalYear: number
   readingData: ReadingData
@@ -62,7 +61,6 @@ interface DashboardProps {
 }
 
 export function Dashboard({
-  setSchoolData,
   categories,
   goalYear,
   habits,
@@ -480,7 +478,7 @@ const describe=(e:typeof events[number])=>e.date+' · '+e.title
           ),
           timer: (
             <section className="card">
-              <StudyTimer data={schoolData} setData={setSchoolData} />
+              <StudyTimer/>
             </section>
           ),
           learning: list(

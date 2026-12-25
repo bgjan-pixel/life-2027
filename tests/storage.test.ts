@@ -1,3 +1,6 @@
+import {schedule,mark,pending,quiet,before} from '../src/lib/alerts.ts'
+import {initialPrefs,type Rule,type Focus} from '../src/lib/personal.ts'
+import {completeFocus,pauseFocus} from '../src/lib/focusTimer.ts'
 import {bin,capture,changes,recover,type State} from '../src/lib/recovery.ts'
 import {project,review,schoolWeek} from '../src/lib/planner.ts'
 import {standard,widget} from '../src/lib/personal.ts'
@@ -692,12 +695,12 @@ test('Mehrere Rücknahmen lassen fremde Änderungen bestehen und blockieren vera
  assert.deepEqual(restored.data.reading,deleted.original.reading)
  assert.throws(()=>undo.apply(restored))
 })
-test('Schema 6 auf 7, Schreibfehler und fremder Tab lassen den letzten intakten Bestand erhalten',()=>{
+test('Schema 6 auf aktuelle Version, Schreibfehler und fremder Tab lassen den letzten intakten Bestand erhalten',()=>{
  const disk=new MemoryStorage(),s=trashed()
  disk.setItem(CURRENT_STORAGE_KEY,JSON.stringify({schemaVersion:6,updatedAt:removedAt,data:s.original}))
  const repo=createLocalStorageAdapter(disk),other=createLocalStorageAdapter(disk)
  repo.initialize();other.initialize()
- assert.equal(JSON.parse(disk.getItem(CURRENT_STORAGE_KEY)!).schemaVersion,7)
+ assert.equal(JSON.parse(disk.getItem(CURRENT_STORAGE_KEY)!).schemaVersion,CURRENT_SCHEMA_VERSION)
  assert.ok([...disk.values.keys()].some(k=>k.includes('migration-backup.v6.')))
  repo.commitProfile('guest',{...s.data,spaces:{guest:s.space}})
  assert.throws(()=>other.commitProfile('guest',s.original))
@@ -722,4 +725,116 @@ test('Status, Archiv und Kategorien lassen sich auf den vorherigen Inhalt zurüc
  assert.deepEqual(restored.data,a.data)
  assert.equal(restored.space.notes[0].archived,true)
  assert.ok(restored.space.notes[0].revision>b.space.notes[0].revision)
+})
+
+const moment=+new Date(2027,0,18,10,0)
+const taskRule:Rule={id:'task-a',kind:'task',since:+new Date(2027,0,10),offsets:[0,5],clock:'10:00'}
+test('Erinnerungen für Hausaufgaben folgen der Serie und überspringen abgeschlossene Vorkommen',()=>{
+ const d=syntheticData(),s=defaults()
+ s.rules=[taskRule]
+ const rows=schedule(d,s,moment)
+ assert.equal(rows[0].entry.date,'2027-01-18')
+ assert.equal(pending(rows,moment).length,2)
+ const sent=mark(s,rows.map(r=>r.key),{sent:moment})
+ assert.equal(pending(schedule(d,sent,moment),moment).length,0)
+ const delayed=mark(sent,[rows[0].key],{snooze:moment+300000,sent:undefined})
+ assert.equal(pending(schedule(d,delayed,moment),moment).length,0)
+ assert.equal(pending(schedule(d,delayed,moment+300000),moment+300000).length,1)
+ assert.equal(d.tasks[0].dueDate,'2027-01-11')
+ s.hidden=['school']
+ assert.equal(schedule(d,s,moment).length,0)
+ s.hidden=[]
+ s.alerts={...initialPrefs,blocked:['task']}
+ assert.equal(schedule(d,s,moment).length,0)
+ s.alerts={...initialPrefs,muted:['school']}
+ assert.equal(schedule(d,s,moment).length,0)
+ assert.equal(schedule({...d,tasks:[]},{...s,alerts:initialPrefs},moment).length,0)
+})
+test('Einmalige Zeitpunkte kollidieren nicht mit relativen Erinnerungen, Ruhezeiten über Mitternacht',()=>{
+ const d=syntheticData(),s=defaults()
+ d.tasks[0].recurrence={type:'once'}
+ d.tasks[0].dueDate='2027-01-18'
+ s.rules=[{...taskRule,offsets:[0],custom:'2027-01-18T10:00'}]
+ assert.equal(schedule(d,s,moment).length,1)
+ assert.equal(schedule(d,mark(s,schedule(d,s,moment).map(v=>v.key),{removed:true}),moment).length,0)
+ const p={...initialPrefs,from:'22:00',until:'07:00'}
+ assert.ok(quiet(p,new Date(2027,0,18,23)))
+ assert.ok(quiet(p,new Date(2027,0,19,6)))
+ assert.ok(!quiet(p,new Date(2027,0,19,7)))
+ assert.equal(new Date(before('2027-03-28','10:00',1440)).getHours(),10)
+})
+test('Historische Frequenzen, archivierte Habits und Kalender-Serien',()=>{
+ const d=syntheticData(),s=defaults()
+ const h=d.habits[0]
+ h.frequencyHistory[1].frequency={type:'weekdays',weekdays:[1]}
+ s.rules=[{...taskRule,kind:'habit',id:h.id,offsets:[0],since:+new Date(2027,0,1)}]
+ const rows=schedule(d,s,moment)
+ assert.equal(rows[0].entry.date,'2027-01-03')
+ assert.ok(rows.some(v=>v.entry.date==='2027-01-18'))
+ assert.ok(!rows.some(v=>v.entry.date==='2027-01-19'))
+ h.isArchived=true
+ assert.equal(schedule(d,s,moment).length,0)
+ const event=trashed().space.events![0]
+ s.events=[{...event,deletedAt:undefined}]
+ s.rules=[{...taskRule,kind:'event',id:event.id,offsets:[0]}]
+ assert.equal(pending(schedule(d,s,moment),moment).length,2)
+ s.events[0].deletedAt=removedAt
+ assert.equal(schedule(d,s,moment).length,0)
+})
+function focusFixture():Focus{return {id:crypto.randomUUID(),mode:'pomodoro',subjectId:'',running:true,startedAt:new Date(moment).toISOString(),accumulatedSeconds:0}}
+test('Fokus ohne Schule, dauerhafte Pause und einmaliger Aufgabenabschluss',()=>{
+ const d=syntheticData(),s=defaults(),t=focusFixture()
+ s.hidden=['school']
+ d.tasks[0].source=undefined
+ s.focus=pauseFocus({...t,taskId:'task-a',occurrence:'2027-01-18'},moment+1600000,true)
+ const disk=new MemoryStorage(),repo=createLocalStorageAdapter(disk)
+ repo.saveData({...d,spaces:{guest:s}})
+ const restored=createLocalStorageAdapter(disk).loadData()!.spaces!.guest
+ const result=completeFocus({data:d,space:restored},t.id,moment+5000000,true)
+ assert.equal(result.space.sessions![0].seconds,1500)
+ assert.equal(result.space.sessions![0].rest,100)
+ assert.equal(result.data.school.learningSessions.length,d.school.learningSessions.length)
+ assert.equal(result.data.tasks[0].completionHistory.length,2)
+ assert.equal(completeFocus(result,t.id,moment+6000000,true),result)
+})
+test('Explizite Fachzuordnung und allgemeiner Fokus bleiben getrennt',()=>{
+ const data=syntheticData(),space=defaults()
+ const t=focusFixture()
+ space.focus=t
+ const general=completeFocus({data,space},t.id,moment+90000,false)
+ assert.equal(general.data.school.learningSessions.length,data.school.learningSessions.length)
+ space.focus={...t,subjectId:'subject-a'}
+ const study=completeFocus({data,space},t.id,moment+90000,false)
+ assert.equal(study.data.school.learningSessions.length,data.school.learningSessions.length+1)
+ assert.equal(study.data.school.learningSessions.at(-1)?.durationMinutes,2)
+})
+test('Schema 7 → 8 sichert Original, isoliert Fokus und exportiert Regeln samt Zustellstand',()=>{
+ const disk=new MemoryStorage(),s=defaults()
+ disk.setItem(CURRENT_STORAGE_KEY,JSON.stringify({schemaVersion:7,updatedAt:removedAt,data:syntheticData()}))
+ const repo=createLocalStorageAdapter(disk)
+ const d=repo.loadData()!
+ assert.ok([...disk.values.keys()].some(k=>k.includes('migration-backup.v7.')))
+ s.rules=[taskRule];s.focus=focusFixture()
+ const state=mark(s,['test'],{read:true,sent:moment})
+ repo.saveData({...d,spaces:{guest:state}})
+ const text=repo.exportData()
+ repo.resetData();repo.importData(text)
+ assert.deepEqual(repo.loadData()?.spaces?.guest,state)
+ assert.equal(repo.loadData(crypto.randomUUID())?.spaces,undefined)
+ assert.equal(spaceSchema.safeParse({...s,focus:{...s.focus,startedAt:undefined}}).success,false)
+ assert.equal(spaceSchema.safeParse({...s,rules:[taskRule,taskRule]}).success,false)
+})
+
+test('Zwei Tabs gleichen Zustellstatus ab und können keinen veralteten Stand überschreiben',()=>{
+ const disk=new MemoryStorage(),a=createLocalStorageAdapter(disk),b=createLocalStorageAdapter(disk)
+ const data=syntheticData(),space=defaults()
+ space.rules=[taskRule]
+ a.saveData({...data,spaces:{guest:space}})
+ b.initialize()
+ const due=pending(schedule(data,space,moment),moment)
+ const sent={...mark(space,due.map(n=>n.key),{sent:moment}),revision:1}
+ a.commitProfile('guest',{...data,spaces:{guest:sent}})
+ assert.throws(()=>b.commitProfile('guest',{...data,spaces:{guest:space}}))
+ const latest=b.refreshNotices('guest')!
+ assert.equal(pending(schedule(data,latest,moment),moment).length,0)
 })

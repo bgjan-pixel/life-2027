@@ -1,3 +1,4 @@
+import { useReminder } from './Reminder'
 import { CategoryPicker } from './CategoryPicker'
 import { useState } from 'react'
 import { X } from 'lucide-react'
@@ -38,6 +39,7 @@ export function TaskForm({
   onCreateCategory,
   onClose,
 }: TaskFormProps) {
+  const reminder = useReminder('task', task?.id)
   const [title, setTitle] = useState(task?.title ?? '')
   const [description, setDescription] = useState(task?.description ?? '')
   const [dueDate, setDueDate] = useState(task?.dueDate ?? defaultDueDate)
@@ -62,27 +64,30 @@ export function TaskForm({
     const selectedCategory = categoryId || undefined
 
     const now = new Date().toISOString()
-    onSave({
-      source:task?.source,subjectId:task?.subjectId,
-      id: task?.id ?? crypto.randomUUID(),
-      title: title.trim(),
-      description: description.trim(),
-      dueDate,
-      dueTime: dueTime || undefined,
-      priority,
-      categoryId: selectedCategory,
-      recurrence:
-        recurrenceType === 'custom'
-          ? {
-              type: 'custom',
-              interval: Math.max(1, interval),
-              unit,
-            }
-          : { type: recurrenceType },
-      completionHistory: task?.completionHistory ?? [],
-      createdAt: task?.createdAt ?? now,
-      updatedAt: now,
-    })
+    reminder.save(() =>
+      onSave({
+        source: task?.source,
+        subjectId: task?.subjectId,
+        id: reminder.id,
+        title: title.trim(),
+        description: description.trim(),
+        dueDate,
+        dueTime: dueTime || undefined,
+        priority,
+        categoryId: selectedCategory,
+        recurrence:
+          recurrenceType === 'custom'
+            ? {
+                type: 'custom',
+                interval: Math.max(1, interval),
+                unit,
+              }
+            : { type: recurrenceType },
+        completionHistory: task?.completionHistory ?? [],
+        createdAt: task?.createdAt ?? now,
+        updatedAt: now,
+      }),
+    )
   }
 
   return (
@@ -221,6 +226,7 @@ export function TaskForm({
             Fälligkeitsdatum. Verspätetes Abhaken verschiebt den Termin nicht.
           </p>
 
+          {reminder.control}
           <div className="modal-actions">
             <button
               type="button"

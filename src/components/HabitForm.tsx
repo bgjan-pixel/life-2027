@@ -1,3 +1,4 @@
+import { useReminder } from './Reminder'
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import type { Habit, HabitFrequency, HabitFrequencyType } from '../types/habit'
@@ -21,6 +22,7 @@ function frequencyFromHabit(habit?: Habit): HabitFrequency {
 
 export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
   const initialFrequency = frequencyFromHabit(habit)
+  const reminder = useReminder('habit', habit?.id)
   const [name, setName] = useState(habit?.name ?? '')
   const [icon, setIcon] = useState(habit?.icon ?? 'Sparkles')
   const [color, setColor] = useState(habit?.color ?? '#AA96C1')
@@ -78,20 +80,22 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
       })
     }
 
-    onSave({
-      id: habit?.id ?? crypto.randomUUID(),
-      name: name.trim(),
-      icon,
-      color,
-      startDate,
-      isMain,
-      isArchived: habit?.isArchived ?? false,
-      isExample: false,
-      entries: habit?.entries ?? [],
-      frequencyHistory,
-      createdAt: habit?.createdAt ?? now,
-      updatedAt: now,
-    })
+    reminder.save(() =>
+      onSave({
+        id: reminder.id,
+        name: name.trim(),
+        icon,
+        color,
+        startDate,
+        isMain,
+        isArchived: habit?.isArchived ?? false,
+        isExample: false,
+        entries: habit?.entries ?? [],
+        frequencyHistory,
+        createdAt: habit?.createdAt ?? now,
+        updatedAt: now,
+      }),
+    )
   }
 
   return (
@@ -215,6 +219,7 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
             frühere Einträge maßgeblich.
           </p>
 
+          {reminder.control}
           <div className="modal-actions">
             <button
               type="button"

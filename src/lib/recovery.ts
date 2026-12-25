@@ -175,6 +175,12 @@ export function recover(
             ],
     )
   }
+  if(purge){
+    space.rules=space.rules?.filter(r=>!selected.has(identity(r.kind,r.id)))
+    if(space.notices)space.notices=Object.fromEntries(Object.entries(space.notices).filter(([key])=>{
+      try{const [kind,id]=JSON.parse(key);return !selected.has(identity(kind,id))}catch{return true}
+    }))
+  }
   space.notes = restore(space.notes, 'note')
   if (space.events) space.events = restore(space.events, 'event')
   return { data, space }

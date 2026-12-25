@@ -21,7 +21,7 @@ export function Board({
   const { space, update } = useSpace()
   const [editing, edit] = useState(false)
   const available = [
-    'year',
+    'timer','year',
     'stars',
     ...registered(space)
       .filter((e) => e.active)

@@ -122,7 +122,7 @@ export const actions: Record<Action, [string, LucideIcon]> = {
   homework: ['Hausaufgabe', School],
   grade: ['Note', Star],
   learning: ['Lernzeit', Clock],
-  timer: ['Lerntimer', Timer],
+  timer: ['Fokus', Timer],
   event: ['Kalendertermin', CalendarDays],
 }
 export function registered(s: Space) {
@@ -149,5 +149,5 @@ export function visibleActions(s: Space) {
   const allowed = registered(s)
     .filter((entry) => entry.active)
     .flatMap((entry) => entry.actions)
-  return s.actions.filter((id) => allowed.includes(id))
+  return s.actions.filter((id) => id==='timer'||allowed.includes(id))
 }

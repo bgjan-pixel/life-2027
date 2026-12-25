@@ -1,3 +1,4 @@
+import {useReminder} from '../components/Reminder'
 import {schoolWeek} from '../lib/planner'
 import {useSpace} from '../hooks/useSpace'
 import { iconInk } from '../lib/iconInk'
@@ -129,7 +130,7 @@ export function SchoolPage({
     | null
   >(null)
   const [editingId, setEditingId] = useState<string>()
-  const profile=useSpace().space
+  const {space:profile,openFocus}=useSpace()
  const [weekType, setWeekType] = useState<'A' | 'B'>(()=>schoolWeek(new Date(),profile))
   const [chartSubjectId, setChartSubjectId] = useState(
     data.subjects.find((s) => !s.isArchived)?.id ?? '',
@@ -244,7 +245,7 @@ export function SchoolPage({
   )
 
 const needsSubject=quick&&!quickId&&activeSubjects.length===0
- if(!needsSubject&&quick==='timer')return <div className="modal-backdrop"><section className="card note-editor" role="dialog" aria-label="Lerntimer"><button onClick={finish}>Schließen</button><StudyTimer data={data} setData={setData}/></section></div>
+ if(!needsSubject&&quick==='timer')return <div className="modal-backdrop"><section className="card note-editor" role="dialog" aria-label="Lerntimer"><button onClick={finish}>Schließen</button><StudyTimer school/></section></div>
  const entryForm=<SchoolForm key={needsSubject?"setup":"entry"} continueAfterSubject={!!needsSubject}
           mode={needsSubject?'subject':quick==='timer'?'subject':quick??form!}
           data={data}
@@ -718,7 +719,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
                     style={{ backgroundColor: subject?.color ?? '#D4DDF0' }}
                   />
                   <div>
-                    <strong>{exam.topic}</strong>
+                    <strong>{exam.topic}</strong><button type="button" onClick={()=>openForm('exam',exam.id)}>Prüfung bearbeiten</button>
                     <small>
                       {subject?.name} · {exam.type} · {exam.date}
                       {exam.time ? ` · ${exam.time}` : ''}
@@ -804,7 +805,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
                 onClick={() => onToggleTask(task, occurrenceDate)}
               >
                 {completedAt ? 'Wieder öffnen' : 'Erledigen'}
-              </button>
+              </button>{!completedAt&&<button className="button secondary" onClick={()=>openFocus(task.id,occurrenceDate)}>Fokus</button>}
               <button
                 type="button"
                 aria-label="Hausaufgabe löschen"
@@ -835,7 +836,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
               <Plus size={17} /> Manuell erfassen
             </button>
           </div>
-          <StudyTimer data={data} setData={setData} />
+          <StudyTimer school/>
           <div className="learning-stats">
             <div>
               <strong>{learningMinutes(data.learningSessions)} Min.</strong>
@@ -1032,6 +1033,8 @@ function SchoolForm({continueAfterSubject,
   onSaveHomework: (task: Task) => void
   onClose: () => void
 }) {
+  const reminder=useReminder(mode==='exam'?'exam':'task',editingId)
+  const existingExam=mode==='exam'?data.exams.find(e=>e.id===editingId):undefined
   const today = formToday
   const [query, search] = useState('')
   const [subject, setSubject] = useState(
@@ -1042,13 +1045,13 @@ function SchoolForm({continueAfterSubject,
       ? data.exams.find((exam) => exam.id === editingId)
       : undefined
   const [subjectId, setSubjectId] = useState(
-    linkedExam?.subjectId ?? data.subjects.find(s=>!s.isArchived)?.id ?? '',
+    existingExam?.subjectId??linkedExam?.subjectId ?? data.subjects.find(s=>!s.isArchived)?.id ?? '',
   )
   const [value, setValue] = useState('')
-  const [date, setDate] = useState(today)
-  const [time, setTime] = useState('')
-  const [topic, setTopic] = useState('')
-  const [notes, setNotes] = useState('')
+  const [date, setDate] = useState(existingExam?.date??today)
+  const [time, setTime] = useState(existingExam?.time??'')
+  const [topic, setTopic] = useState(existingExam?.topic??'')
+  const [notes, setNotes] = useState(existingExam?.notes??'')
   const [duration, setDuration] = useState('')
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium')
@@ -1059,8 +1062,8 @@ function SchoolForm({continueAfterSubject,
   const [room, setRoom] = useState('')
   const [endDate, setEndDate] = useState(today)
   const [holidayName, setHolidayName] = useState('')
-  const [performanceType, setPerformanceType] = useState('Schulaufgabe')
-  const [customPerformanceType, setCustomPerformanceType] = useState('')
+  const [performanceType, setPerformanceType] = useState(existingExam?'Eigene Leistungsart':'Schulaufgabe')
+  const [customPerformanceType, setCustomPerformanceType] = useState(existingExam?.type??'')
   const [weight, setWeight] = useState('1')
   const [groupText, setGroupText] = useState(
     (subject as Subject).weightingGroups
@@ -1130,8 +1133,8 @@ function SchoolForm({continueAfterSubject,
         createdAt: now,
       })
     } else if (mode === 'exam') {
-      onSaveExam({
-        id: crypto.randomUUID(),
+      reminder.save(()=>onSaveExam({
+        id: reminder.id,
         subjectId,
         type:
           performanceType === 'Eigene Leistungsart'
@@ -1140,10 +1143,10 @@ function SchoolForm({continueAfterSubject,
         date,
         time: time || undefined,
         topic,
-        studyMaterial: notes,
+        studyMaterial: existingExam?.studyMaterial??notes,
         notes,
-        createdAt: now,
-      })
+        createdAt: existingExam?.createdAt??now,linkedGradeId:existingExam?.linkedGradeId,
+      }))
     } else if (mode === 'learning') {
       onSaveLearning({
         id: crypto.randomUUID(),
@@ -1174,8 +1177,8 @@ function SchoolForm({continueAfterSubject,
         isManual: true,
       })
     } else if (mode === 'homework') {
-      onSaveHomework({
-        id: crypto.randomUUID(),
+      reminder.save(()=>onSaveHomework({
+        id: reminder.id,
         title,
         description: notes,
         dueDate: date,
@@ -1186,7 +1189,7 @@ function SchoolForm({continueAfterSubject,
         completionHistory: [],
         createdAt: now,
         updatedAt: now,
-      })
+      }))
     }
     if(!continueAfterSubject)onClose()
   }
@@ -1735,7 +1738,7 @@ function SchoolForm({continueAfterSubject,
             </>
           )}
 
-          <div className="modal-actions">
+          {(mode==='exam'||mode==='homework')&&reminder.control}<div className="modal-actions">
             <button
               type="button"
               className="button secondary"

@@ -89,9 +89,12 @@ export interface Database {
       }>
       reading_progress_entries: GenericTable
       reading_goals: GenericTable
+      reminder_rules: GenericTable<{content:Json}>
+      focus_sessions: GenericTable<{content:Json}>
       calendar_events: GenericTable<{content:Json}>
       notes: GenericTable<{content:Json}>
       user_settings: GenericTable<{
+        notification_settings: Json
         weekly_plans: Json
         navigation: Json
         custom_genres: string[]
