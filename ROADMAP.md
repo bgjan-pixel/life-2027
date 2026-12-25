@@ -141,7 +141,7 @@ Status: technisch umgesetzt; manuelle Prüfung der Einstellungsseite offen
 
 ## Phase 7.3 — Supabase und Benutzerkonten
 
-Status: technisch umgesetzt; realer RLS-Test bestanden, 7.3.4 und 7.3.5 offen
+Realer RLS-Test bestanden. 7.3.4 ist lokal technisch abgeschlossen. 7.3.5 und die Sammelabnahme vor Veröffentlichung sind offen.
 
 - Zentraler, typisierte Supabase-Client und Umgebungsvalidierung
 - Öffentlicher Publishable Key ausschließlich im Frontend
@@ -186,10 +186,21 @@ Status: technisch umgesetzt; realer RLS-Test bestanden, 7.3.4 und 7.3.5 offen
   Fällen für 20 Tabellen und 14 Beziehungen sowie 40 Endkontrollen.
   Beide synthetischen Profile vollständig wiederhergestellt. Matrix und
   Grenzen des Nachweises (Notentrigger, API-Sicht, Abbruchrisiko) in README.md.
-- **7.3.4 offen** – Verbindungsstatus nach Auth-Ereignissen auf verbleibendes
-  `checking` prüfen. Teilerfolge zwischen Auth-Metadaten und Profil behandeln.
-  Callback-Routen (`auth-reset` gegenüber `#/auth/reset`, ebenso Bestätigung)
-  bei Direktaufruf und Reload testen. Laufzeittests für Sitzungswechsel ergänzen.
+- **7.3.4 technisch abgeschlossen für die lokale Entwicklung** – Mit einem simulierten
+  Login blieb der alte Provider auf `checking`. Die neue Sitzungsverwaltung
+  prüft zeitversetzt mit Frist und verwirft veraltete Antworten. Bereinigte
+  Callback-Routen unterstützen beide Hash-Formen und einen einmaligen
+  PKCE-Austausch. Profiländerungen schreiben ausschließlich die Profilzeile.
+  18 neue lokale Tests decken unter anderem Konto- und Tokenwechsel,
+  Netzwerkausfälle, verspätete Antworten, Profilfehler und Links ab.
+  Im Browser bestätigt wurden Start und Direktrouten, Registrierung und
+  Erstbestätigung, Anmeldung, Reload, Abmeldung, Kontowechsel, Profiländerung,
+  Offline-Fehlerbehandlung und automatische Wiederverbindung.
+  Keine Veröffentlichungsfreigabe. Erneuter Mailversand (Versandlimit)
+  und alle übrigen offenen Fälle laut README.md sind für die Sammelabnahme
+  vor Veröffentlichung ausstehend. Automatisierbare Prüfungen vorziehen.
+  Ein Timeout lässt den tatsächlichen Schreibstand offen. Vor Wiederholung
+  nachlesen. Keine Dashboard- oder SQL-Änderung vorgesehen.
 - **7.3.5 offen** – Globale Text-Primärschlüssel kollidieren bei unveränderter
   Übernahme fester IDs von Standardsportarten und Beispiel-Habits mehrerer
   Konten. Eindeutigkeit und Erhalt aller abhängigen Beziehungen klären.
@@ -212,6 +223,10 @@ Status: technisch umgesetzt; realer RLS-Test bestanden, 7.3.4 und 7.3.5 offen
 
 Status: offen
 
+- **Pflicht für 7.4** – Die im Browser erneut bestätigte gemeinsame Sicht
+  auf lokale Trackerdaten beim Kontowechsel beheben. Daten nach Konto trennen,
+  bestehende Daten nur mit Zustimmung zuordnen und den Wechsel zwischen
+  Konten sowie die Abmeldung automatisiert auf Datenisolation prüfen.
 - Local-first Speicherung und Sync-Queue
 - Server-Revisions und Geräte-ID
 - Offline- und Retry-Verhalten

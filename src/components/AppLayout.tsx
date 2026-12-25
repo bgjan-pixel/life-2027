@@ -1,3 +1,4 @@
+import { pageFromHash } from '../lib/auth/authCallback'
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   BarChart3,
@@ -43,7 +44,7 @@ const navigationItems = [
 ] as const
 
 function readPage(): AppPage {
-  const hash = window.location.hash.replace('#/', '')
+  const hash = pageFromHash(window.location.hash)
   return navigationItems.some((item) => item.id === hash) ||
     authPages.includes(hash as AuthPageName)
     ? (hash as AppPage)

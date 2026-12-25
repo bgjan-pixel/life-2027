@@ -144,6 +144,21 @@ Phase 7.3 ist technisch umgesetzt:
 - Vorgehen und Wiederherstellung stehen in README.md. Die ROADMAP enthält
   alle offenen Befunde. RLS ersetzt kurzzeitig beide synthetischen
   Profile. Bei Abbruch ist die Wiederherstellung gefährdet. Keine parallele
-  Nutzung. Offen sind Auth-Stabilisierung (7.3.4) und globale IDs (7.3.5).
+  Nutzung.
+- 7.3.4 ist für die lokale Entwicklung technisch abgeschlossen. Der mit Mocks reproduzierte Stillstand bei
+  `checking` wurde behoben. 18 neue lokale Verhaltenstests ergänzen die Suite.
+  Die Browser-Abnahme ist teilweise bestätigt. Keine Veröffentlichungsfreigabe.
+  Offene Fälle aus README.md vor der Veröffentlichung gesammelt abnehmen.
+- Prüfungen möglichst automatisieren. Manuelle Benutzertests auf wesentliche
+  Abläufe und nicht zuverlässig automatisierbare Fälle begrenzen.
+- Beim Kontowechsel bleiben lokale Trackerdaten im selben Browserprofil
+  sichtbar. Ihre Trennung nach Konto ist Pflichtbestandteil von 7.4.
+- Auth-Ereignisse synchron entgegennehmen und SDK-Aufrufe zeitversetzt
+  starten. Sitzungswechsel müssen ältere Antworten entwerten.
+  `profiles.display_name` ist maßgeblich. Auth-Metadaten dienen als Startwert.
+  PKCE-Codes einmal verarbeiten und aus der URL entfernen. Nach einem Timeout
+  den Stand erneut lesen, keine automatischen Schreibwiederholungen.
+- Globale IDs (7.3.5) bleiben offen. Der visuelle Fehler der Auth-Eingaben
+  gehört zu 8.1. Der persönliche Jahresziel-Tracker bleibt zurückgestellt.
   Keine Synchronisierung, Capacitor-Integration oder Veröffentlichung vor
   Abschluss von 7.3. Lokale Tracker bleiben vom Konto unabhängig.

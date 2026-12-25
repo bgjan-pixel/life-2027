@@ -16,7 +16,9 @@ export function authErrorMessage(error: unknown): string {
     if (message.includes('password')) {
       return 'Das Passwort konnte nicht verarbeitet werden.'
     }
-    return error.message
+    if (error.name === 'TimeoutError') {
+      return 'Zeitüberschreitung. Bitte prüfe den aktuellen Stand vor einem erneuten Versuch.'
+    }
   }
   return 'Die Anfrage konnte nicht verarbeitet werden.'
 }

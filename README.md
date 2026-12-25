@@ -155,7 +155,8 @@ Schreibvorgänge vorgenommen.
   typisierten Client. `src/lib/supabase/config.ts` validiert ausschließlich
   öffentliche Frontend-Konfiguration.
 - **Authentifizierung:** `src/lib/auth/AuthContext.tsx` verwaltet Sitzungen,
-  Profile und Auth-Callbacks. Der lokale Speicher wird nicht automatisch einem
+  Auth-Callbacks und bindet die Sitzungs- und Profilverwaltung aus
+  `src/lib/auth/authState.ts` an React an. Der lokale Speicher wird nicht automatisch einem
   Benutzerkonto zugeordnet.
 - **Aufgaben-Wiederholungen:** `src/lib/taskRecurrence.ts` berechnet Termine
   immer vom ursprünglichen Fälligkeitsdatum aus. Monatsenden werden auf den
@@ -360,4 +361,151 @@ Die Bereinigung läuft in umgekehrter Reihenfolge mit Laufkennung in
 einschließlich negativer Proben. In 38 Fällen waren die Ergebnisse leer,
 in zwei Fällen entsprach das Profil dem Original. Die Prüfung umfasst die
 Sicht beider Konten über die API. Sie schließt unsichtbare Restdaten oder
-Seitenkanäle durch globale IDs nicht aus. 7.3.4 und 7.3.5 bleiben offen.
+Seitenkanäle durch globale IDs nicht aus. Phase 7.3.5 bleibt offen.
+
+
+## Phase 7.3.4 – Authentifizierung stabilisieren
+
+**Für die lokale Entwicklung technisch abgeschlossen. Keine Freigabe zur
+Veröffentlichung.** Die Browser-Abnahme ist teilweise bestätigt. Die
+verbleibenden Prüfungen sind vor der Veröffentlichung gesammelt abzunehmen.
+
+Beim Kontowechsel waren die lokalen Trackerdaten im selben Browserprofil
+erneut gemeinsam sichtbar. Die Anmeldung trennt diese Daten derzeit nicht.
+Die Trennung nach Konto und die sichere Zuordnung vorhandener Daten mit
+ausdrücklicher Zustimmung sind Pflichtbestandteile von Phase 7.4.
+
+### Befunde und Entscheidungen
+
+- Beim alten Provider ergab ein simulierter Login nach dem Start ohne
+  Sitzung dauerhaft `signed-in` mit `checking`. Der Ereignispfad startete
+  keine abschließende Benutzerprüfung. Beim Lesen des Codes fielen außerdem
+  ungeschützte Profilantworten, zwei getrennte Namensänderungen und
+  unterschiedliche Hash-Routen auf. Diese Risiken wurden mit lokalen Tests
+  geprüft. Es gab keinen neuen realen Fehlernachweis auf Supabase.
+- `authState.ts` trennt Sitzungsstatus, Erreichbarkeit und Profilfehler.
+  Ohne Sitzung bedeutet „Konfiguriert“ nur, dass die Konfiguration vorliegt.
+  `getUser()` prüft die Sitzung. Eine explizite Ablehnung durch den Server
+  kann bei erreichbarem Dienst zu „Sitzung nicht bestätigt“ führen.
+  Bei Netzfehlern bleibt eine nicht abgelaufene lokale Sitzung erkennbar.
+  Der Browser meldet Offline- und Onlinewechsel. Bei ausbleibendem Signal
+  kann man die Prüfung in den Einstellungen wiederholen. Cloud-Synchronisierung
+  bleibt deaktiviert. Lokale Tracker sind weiterhin browsergebunden.
+- Der Listener plant SDK-Anfragen im nächsten Ereigniszyklus ein.
+  Initialisierung, Tokenwechsel, Abmeldung und Kontowechsel entwerten ältere
+  Antworten. Eine gleichartige Anmeldung mit bereits geprüftem Token
+  benötigt keine neue Anfrage. Die Oberfläche wartet pro Anfrage höchstens
+  15 Sekunden. Ein Timeout bricht eine laufende Serveroperation nicht sicher
+  ab. Vor erneutem Speichern den aktuellen Stand prüfen.
+- Der Registrierungstrigger übernimmt den ersten Namen aus den Auth-Metadaten.
+  Danach ist ausschließlich `profiles.display_name` maßgeblich. Eine Änderung
+  aktualisiert genau diese Zeile und prüft zurückgegebene ID und Namen.
+  So entfällt ein zweiter Schreibvorgang mit möglichem Teilerfolg.
+  Der Metadatenwert kann dauerhaft abweichen. Er ist kein Ersatz bei fehlendem
+  Profil. Bei unklarer Antwort erscheint ein Fehler und die App liest erneut.
+  Es gibt keine automatische Wiederholung des Schreibens.
+- Interne Seiten `auth-confirm` und `auth-reset` akzeptieren auch
+  `#/auth/confirm` und `#/auth/reset`. Die oben dokumentierten Redirects
+  bleiben gleich. Die App bereinigt erkannte Callback-Parameter vor dem
+  Austausch und verarbeitet denselben Versuch auch unter React StrictMode
+  nur einmal. Die Referrer-Richtlinie ist `no-referrer`. Der erste HTTP-Aufruf
+  kann weiterhin Query-Parameter enthalten. Keine vollständigen Callback-URLs,
+  Netzwerkexporte oder Rohfehler teilen.
+- Ein direkter Seitenaufruf beweist keine Bestätigung. Nach erfolgreichem
+  PKCE-Austausch merkt sich der aktuelle Verlaufseintrag Modus, Konto-ID,
+  Anmeldezeit und Ablaufzeit für maximal 15 Minuten. Dies steuert die Anzeige
+  beim Reload. Die Berechtigung prüft Supabase über die Sitzung. Nach dem
+  Reset wird der Vermerk entfernt. Bei Reload während des Austauschs,
+  fehlendem PKCE-Verifier oder abgelaufenem Link ggf. eine neue Mail anfordern.
+- `npm run test` umfasst 87 lokale Tests, davon 18 neue Verhaltenstests in
+  `tests/auth.test.ts`. Diese verwenden simulierte SDK- und Adapterantworten
+  für Sitzungen, Netzwerk, Profil, PKCE und Fehlerbehandlung. Sie prüfen
+  keine echte Mailzustellung oder Browser-Navigation.
+
+### Manuelle Browser-Abnahme 7.3.4
+
+**Im Browser bestätigt** wurden App-Start und direkte Auth-Routen,
+Registrierung und erstmalige E-Mail-Bestätigung, Anmeldung, Reload,
+Abmeldung, Kontowechsel, Profiländerung, Offline-Fehlerbehandlung und
+automatische Wiederherstellung der Verbindung.
+
+**Ausstehend für die Sammelabnahme vor Veröffentlichung** sind alle
+weiteren Teilprüfungen. Diese gelten ausdrücklich nicht als bestanden.
+
+| Prüfbereich | Offener Nachweis |
+|---|---|
+| Erneute Bestätigungsmail | Versandlimit erreicht. Zustellung, neuer Link und einmalige Verarbeitung beim Reload noch offen. |
+| Fehler und Wiederholung | Ungültige Formulareingaben, falsches Passwort, gezielt blockierte Profil- und Auth-Anfragen, Zeitüberschreitung und erneutes Lesen |
+| Mehrere Tabs | Kontowechsel unter gedrosseltem Netzwerk und verspätete Antworten |
+| Sitzungsdauer | Automatische Token-Erneuerung, Offline-Ablauf und anschließende Wiederherstellung |
+| Passwort-Reset | Vollständiger Mail- und Browserablauf einschließlich Reload und Wiederherstellung |
+| Fehlerlinks | Abgelaufene, ungültige und bereits verwendete Links |
+| Regression | Zurück/Vorwärts, mobile und Desktop-Navigation sowie Erhalt der Trackerdaten |
+
+Die folgende Anleitung dient als Referenz. Bestätigte Schritte nur bei
+relevanten Änderungen wiederholen. Offene Fälle möglichst automatisieren
+und Ergebnisse getrennt von manuellen Nachweisen dokumentieren. Manuelle
+Benutzertests auf wesentliche Abläufe und nicht zuverlässig automatisierbare
+Prüfungen beschränken.
+
+Mit `npm.cmd run dev` starten und `http://localhost:5173/` in einem
+isolierten Browserprofil öffnen. Nur synthetische Konten und ein dafür
+vorgesehenes Testpostfach verwenden. Für Registrierung und Passwort-Reset
+ein separates, ausdrücklich dafür freigegebenes Testkonto verwenden.
+Keine persönlichen Daten oder Passwörter von A/B ändern. Links im selben
+Browserprofil öffnen, in dem die Mail angefordert wurde. Pro Schritt nur
+Browser, Ergebnis und ggf. bereinigte Fehlermeldung festhalten.
+
+1. **Start und Direktaufrufe.** Abgemeldet Einstellungen öffnen. Erwartet
+   werden „Nicht angemeldet“, „Konfiguriert“ und „Noch nicht aktiviert“.
+   Jeweils `#/auth-confirm`, `#/auth/confirm`, `#/auth-reset` und
+   `#/auth/reset` direkt öffnen und neu laden. Keine falsche Bestätigung,
+   kein freigegebenes Reset-Formular. Auch angemeldet wiederholen.
+2. **Registrierung.** Ungültige Eingaben prüfen, dann mit einer neuen
+   Testadresse registrieren. Die Bestätigungsseite muss erscheinen.
+   Adresse für den erneuten Versand eingeben. Auf die Versandbestätigung
+   oder eine verständliche Wartezeitmeldung achten. Den neuesten Link öffnen.
+   Bestätigung und richtige Sitzung prüfen. Nach Reload darf kein zweiter
+   Codeaustausch erfolgen. In der Adresszeile dürfen keine Codes bleiben.
+3. **Login und Reload.** Abmelden, einmal mit falschem und dann mit richtigem
+   Passwort anmelden. Die Einstellungen müssen das richtige Konto und nach
+   kurzer Prüfung „Verbindung geprüft“ zeigen. Seite neu laden und denselben
+   Zustand prüfen. Bei Abmeldung müssen Profil und Eingaben verschwinden.
+4. **Profil.** Ursprünglichen synthetischen Namen merken, ändern, neu laden
+   und vergleichen. In den Browser-Entwicklertools nur Anfragen an
+   `*/rest/v1/profiles*` blockieren. Speichern muss einen Fehler anzeigen.
+   Blockade aufheben, „Verbindung und Profil erneut prüfen“ wählen, Namen
+   vergleichen und Ausgangswert wiederherstellen. Kein automatischer
+   zweiter Schreibversuch.
+5. **Netzwerk.** Im Netzwerktab „Offline“ einschalten. Lokale Sitzung
+   und Nichterreichbarkeit müssen getrennt erscheinen. Wieder online
+   schalten. Die Prüfung muss selbstständig enden. Bei blockierten
+   Auth-Anfragen spätestens nach der Frist eine Fehlermeldung oder
+   Nichterreichbarkeit erwarten. Sperre entfernen und erneut prüfen.
+6. **Kontowechsel.** In zwei Tabs desselben Browserprofils mit gedrosseltem
+   Netzwerk Profil A laden, abmelden und B anmelden. Nach Rückkehr zur
+   normalen Geschwindigkeit dürfen weder Name noch Formularentwürfe von A
+   bei B erscheinen. Abmeldung in beiden Tabs prüfen.
+7. **Token und Ablauf.** Tab im Vordergrund bis zur regulären automatischen
+   Token-Erneuerung offen lassen. Die Verbindung muss die Prüfung wieder
+   abschließen. Für einen zweiten Durchlauf vor der Erneuerung offline
+   gehen und die Gültigkeitsdauer abwarten. Keine aktive abgelaufene Sitzung
+   anzeigen. Wieder online gehen und Wiederherstellung oder erneute Anmeldung
+   prüfen. Keine Token kopieren oder Laufzeiten im Dashboard ändern.
+8. **Passwort vergessen und Reset.** Im separaten Testkonto Reset-Mail
+   anfordern. Den gültigen Link öffnen und nach abgeschlossener Prüfung
+   einmal neu laden. Abweichende Passwörter müssen abgewiesen werden.
+   Nur am dafür freigegebenen Testkonto den Wechsel abschließen. Reload
+   darf das Formular nicht erneut freigeben. Abmelden, neues Passwort
+   prüfen und über die Kontoeinstellungen den Ausgangszustand wiederherstellen.
+9. **Fehlerlinks.** Verwendete Bestätigungs- und Reset-Links erneut öffnen.
+   Außerdem einen abgelaufenen Testlink und einen ungültigen Link prüfen,
+   etwa `/?auth=reset&error=access_denied#/auth/reset`. Keine Erfolgsmeldung
+   oder Rohdaten anzeigen. Erneute Mailanforderung muss möglich sein.
+10. **Regression.** Browser-Zurück/Vorwärts, Navigation auf Handybreite und
+    Desktop sowie unveränderte lokale Trackerdaten prüfen. Den visuellen
+    Eingabefeldfehler für 8.1 getrennt erfassen.
+
+Vor der Veröffentlichung die offenen Nachweise dokumentieren. Falls ein
+Redirect abgewiesen wird, Befund ohne Link dokumentieren und vor Änderungen
+am Supabase-Dashboard die Zustimmung einholen.

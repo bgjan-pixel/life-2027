@@ -10,7 +10,7 @@ export interface AuthAdapter {
   getSession(): Promise<Session | null>
   getUser(): Promise<User | null>
   onAuthStateChange(
-    listener: (session: Session | null) => void,
+    listener: (session: Session | null, event: string) => void,
   ): () => void
   signUp(
     displayName: string,
@@ -21,9 +21,8 @@ export interface AuthAdapter {
   signIn(email: string, password: string): Promise<void>
   resendConfirmation(email: string, redirectTo: string): Promise<void>
   resetPassword(email: string, redirectTo: string): Promise<void>
-  exchangeCodeForSession(code: string): Promise<void>
+  exchangeCodeForSession(code: string, flowId?: string): Promise<Session>
   updatePassword(password: string): Promise<void>
-  updateDisplayName(displayName: string): Promise<void>
   signOut(): Promise<void>
   getProfile(userId: string): Promise<AuthProfile | null>
   updateProfile(
@@ -52,10 +51,10 @@ export class SupabaseAuthAdapter implements AuthAdapter {
   }
 
   onAuthStateChange(
-    listener: (session: Session | null) => void,
+    listener: (session: Session | null, event: string) => void,
   ): () => void {
     const result = this.client.auth.onAuthStateChange(
-      (_event, session) => listener(session),
+      (event, session) => listener(session, event),
     )
     return () => result.data.subscription.unsubscribe()
   }
@@ -107,21 +106,16 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     if (result.error) throw result.error
   }
 
-  async exchangeCodeForSession(code: string): Promise<void> {
+  async exchangeCodeForSession(code: string, flowId?: string): Promise<Session> {
     const result =
-      await this.client.auth.exchangeCodeForSession(code)
+      await this.client.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined)
     if (result.error) throw result.error
+    if (!result.data.session) throw new Error()
+    return result.data.session
   }
 
   async updatePassword(password: string): Promise<void> {
     const result = await this.client.auth.updateUser({ password })
-    if (result.error) throw result.error
-  }
-
-  async updateDisplayName(displayName: string): Promise<void> {
-    const result = await this.client.auth.updateUser({
-      data: { display_name: displayName },
-    })
     if (result.error) throw result.error
   }
 

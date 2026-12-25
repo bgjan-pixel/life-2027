@@ -32,9 +32,11 @@ export interface AuthContextValue {
   session: Session | null
   user: User | null
   profile: AuthProfile | null
+  profileError: string | null
   connectionStatus: ConnectionStatus
   configurationError: string | null
   callbackMode: AuthCallbackMode | null
+  callbackPending: boolean
   callbackError: string | null
   signUp(
     displayName: string,

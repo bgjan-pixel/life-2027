@@ -1,3 +1,4 @@
+import { pageFromHash } from './lib/auth/authCallback'
 import { lazy, Suspense, useState } from 'react'
 import { AppLayout, type AppPage } from './components/AppLayout'
 import { useHabits } from './hooks/useHabits'
@@ -23,7 +24,7 @@ const SchoolPage = lazy(() => import('./pages/SchoolPage'))
 const ReadingPage = lazy(() => import('./pages/ReadingPage'))
 
 function initialPage(): AppPage {
-  const value = window.location.hash.replace('#/', '')
+  const value = pageFromHash(window.location.hash)
   const validPages: AppPage[] = [
     'dashboard',
     'school',
@@ -174,6 +175,7 @@ function App() {
   }
 
   function navigate(nextPage: AppPage) {
+    if (pageFromHash(window.location.hash) !== nextPage) window.location.hash = '/' + nextPage
     setPage(nextPage)
   }
 
@@ -269,6 +271,7 @@ function App() {
       {page === 'settings' && <SettingsPage onNavigate={navigate} />}
       {authPages.includes(page as (typeof authPages)[number]) && (
         <AuthPage
+          key={page}
           mode={page.replace('auth-', '') as AuthPageMode}
           onNavigate={navigate}
         />

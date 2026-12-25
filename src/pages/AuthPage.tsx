@@ -131,7 +131,7 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
       return
     }
 
-    if (mode === 'reset') {
+    if (mode === 'reset' && auth.callbackMode === 'reset' && !auth.callbackError) {
       const validation = validatePassword(password)
       if (!validation.valid) {
         setError(validation.message ?? 'Ungültiges Passwort.')
@@ -145,11 +145,18 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
       const result = await auth.updatePassword(password)
       setBusy(false)
       if (result.error) setError(result.error)
-      else setSuccess('Dein Passwort wurde erfolgreich geändert.')
+      else {
+        auth.clearCallback()
+        setPassword('')
+        setConfirmPassword('')
+        setSuccess('Dein Passwort wurde erfolgreich geändert.')
+      }
     }
   }
 
   async function resendConfirmation() {
+    setError('')
+    setSuccess('')
     const validation = validateEmail(email)
     if (!validation.valid) {
       setError(validation.message ?? 'Ungültige E-Mail-Adresse.')
@@ -159,7 +166,10 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
     const result = await auth.resendConfirmation(email.trim())
     setBusy(false)
     if (result.error) setError(result.error)
-    else setSuccess('Die Bestätigungs-Mail wurde erneut gesendet.')
+    else {
+      auth.clearCallback()
+      setSuccess('Die Bestätigungs-Mail wurde erneut gesendet.')
+    }
   }
 
   const title =
@@ -179,7 +189,20 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
         <p className="eyebrow">Mein Konto</p>
         <h1>{title}</h1>
 
-        {mode === 'confirm' ? (
+        {auth.callbackPending ? (
+          <p role="status">Link wird geprüft …</p>
+        ) : mode === 'reset' && (auth.callbackMode !== 'reset' || auth.callbackError) ? (
+          success ? <p className="settings-success" role="status">{success}</p> : (
+            <>
+              <p className="settings-error" role="alert">
+                {auth.callbackError ?? 'Zum Zurücksetzen benötigst du einen gültigen Link.'}
+              </p>
+              <button type="button" className="button secondary" onClick={() => onNavigate('auth-forgot')}>
+                Neuen Link anfordern
+              </button>
+            </>
+          )
+        ) : mode === 'confirm' ? (
           <div className="auth-confirm">
             {auth.callbackError ? (
               <p className="settings-error" role="alert">
@@ -211,6 +234,11 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
               onClick={() => void resendConfirmation()}
             >
               Bestätigungsmail erneut senden
+            </button>
+            {error && <p className="settings-error" role="alert">{error}</p>}
+            {success && <p className="settings-success" role="status">{success}</p>}
+            <button type="button" className="auth-text-button" onClick={() => onNavigate('auth-login')}>
+              Zur Anmeldung
             </button>
           </div>
         ) : (

@@ -26,6 +26,11 @@ export function AccountSettings({
   onNavigate,
 }: AccountSettingsProps) {
   const auth = useAuth()
+  return <AccountForm key={auth.user?.id ?? 'guest'} onNavigate={onNavigate} />
+}
+
+function AccountForm({ onNavigate }: AccountSettingsProps) {
+  const auth = useAuth()
   const [displayNameDraft, setDisplayNameDraft] = useState<
     string | null
   >(null)
@@ -38,7 +43,6 @@ export function AccountSettings({
   const displayName =
     displayNameDraft ??
     auth.profile?.display_name ??
-    auth.user?.user_metadata.display_name ??
     ''
 
   async function saveDisplayName(event: FormEvent) {
@@ -52,9 +56,9 @@ export function AccountSettings({
     setBusy(true)
     const result = await auth.updateDisplayName(displayName.trim())
     setBusy(false)
+    setDisplayNameDraft(null)
     if (result.error) setError(result.error)
     else {
-      setDisplayNameDraft(null)
       setSuccess('Der Anzeigename wurde aktualisiert.')
     }
   }
@@ -119,8 +123,8 @@ export function AccountSettings({
           <span>Anmeldestatus</span>
           <strong>
             {auth.status === 'signed-in'
-              ? 'Aktiv angemeldet'
-              : 'Nicht angemeldet'}
+              ? auth.connectionStatus === 'offline' ? 'Lokale Sitzung vorhanden' : 'Angemeldet'
+              : auth.status === 'error' ? 'Sitzung nicht bestätigt' : 'Nicht angemeldet'}
           </strong>
         </div>
         <div>
@@ -132,6 +136,20 @@ export function AccountSettings({
           <strong>Noch nicht aktiviert</strong>
         </div>
       </div>
+
+      {auth.profileError && <p className="settings-error" role="alert">{auth.profileError}</p>}
+      {!auth.configurationError && (
+        <button type="button" className="button secondary"
+          disabled={busy || auth.connectionStatus === 'checking'}
+          onClick={() => {
+            setDisplayNameDraft(null)
+            setError('')
+            setSuccess('')
+            void auth.refreshConnection()
+          }}>
+          Verbindung und Profil erneut prüfen
+        </button>
+      )}
 
       {auth.status === 'signed-in' && auth.user ? (
         <>
@@ -154,6 +172,7 @@ export function AccountSettings({
             <label>
               Anzeigename
               <input
+                disabled={busy || !auth.profile || auth.connectionStatus !== 'connected'}
                 value={displayName}
                 onChange={(event) =>
                   setDisplayNameDraft(event.target.value)
@@ -165,7 +184,7 @@ export function AccountSettings({
             <button
               type="submit"
               className="button secondary"
-              disabled={busy}
+              disabled={busy || !auth.profile || auth.connectionStatus !== 'connected'}
             >
               Anzeigename speichern
             </button>
