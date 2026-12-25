@@ -1,6 +1,7 @@
-import {Design} from '../components/Setup'
-import {Preferences} from '../components/Preferences'
-import {useSpace} from '../hooks/useSpace'
+import { Trash } from '../components/Recovery'
+import { Design } from '../components/Setup'
+import { Preferences } from '../components/Preferences'
+import { useSpace } from '../hooks/useSpace'
 import { useRef, useState } from 'react'
 import {
   appStorage,
@@ -48,7 +49,31 @@ function downloadName(): string {
 
 function previewRows(preview: BackupPreview): [string, number][] {
   return [
-    ['Notizen',Object.values(preview.data.spaces??{}).reduce((sum,s)=>sum+s.notes.length,0)],
+    [
+      'Notizen',
+      Object.values(preview.data.spaces ?? {}).reduce(
+        (sum, s) => sum + s.notes.filter((n) => !n.deletedAt).length,
+        0,
+      ),
+    ],
+    [
+      'Kalendertermine',
+      Object.values(preview.data.spaces ?? {}).reduce(
+        (sum, s) => sum + (s.events ?? []).filter((n) => !n.deletedAt).length,
+        0,
+      ),
+    ],
+    [
+      'Papierkorb',
+      Object.values(preview.data.spaces ?? {}).reduce(
+        (sum, s) =>
+          sum +
+          (s.removed?.length ?? 0) +
+          s.notes.filter((n) => n.deletedAt).length +
+          (s.events ?? []).filter((n) => n.deletedAt).length,
+        0,
+      ),
+    ],
     ['Habits', preview.counts.habits],
     ['Aufgaben', preview.counts.tasks],
     ['Aufgabenkategorien', preview.counts.taskCategories],
@@ -70,8 +95,8 @@ export function SettingsPage({
 }: {
   onNavigate: (page: AppPage) => void
 }) {
-  const {owner}=useSpace()
- const [status, setStatus] = useState<StorageStatus>(() =>
+  const { owner } = useSpace()
+  const [status, setStatus] = useState<StorageStatus>(() =>
     appStorage.getStatus(),
   )
   const [preview, setPreview] = useState<BackupPreview>()
@@ -116,7 +141,7 @@ export function SettingsPage({
 
     try {
       const text = await file.text()
-      const nextPreview = appStorage.previewImport(text,owner)
+      const nextPreview = appStorage.previewImport(text, owner)
       setImportText(text)
       setPreview(nextPreview)
     } catch (importError) {
@@ -142,7 +167,7 @@ export function SettingsPage({
     }
 
     try {
-      appStorage.importData(importText,owner)
+      appStorage.importData(importText, owner)
       setSuccess('Der Import war erfolgreich. Die App wird neu geladen.')
       window.location.reload()
     } catch (importError) {
@@ -196,13 +221,21 @@ export function SettingsPage({
           <p className="eyebrow">Einstellungen</p>
           <h1>Daten und Speicher</h1>
           <p className="page-subtitle">
-            Sicherungen enthalten die gemeinsamen lokalen Tracker sowie Notizen und Einstellungen des aktuellen Profils. Andere Profile behalten ihre Notizen und Einstellungen.
+            Sicherungen enthalten die gemeinsamen lokalen Tracker sowie Notizen,
+            Kalender, Wochenplanung, Papierkorb und Einstellungen des aktuellen
+            Profils. Andere Profile behalten ihre Notizen und Einstellungen.
           </p>
         </div>
       </header>
 
-      <Preferences><details><summary>Design</summary><Design/></details></Preferences>
-<AccountSettings onNavigate={onNavigate} />
+      <Preferences>
+        <details>
+          <summary>Design</summary>
+          <Design />
+        </details>
+      </Preferences>
+      <Trash />
+      <AccountSettings onNavigate={onNavigate} />
 
       <section className="card settings-card">
         <div className="card-heading">
@@ -241,8 +274,8 @@ export function SettingsPage({
           <p className="eyebrow">Sicherung</p>
           <h2>Daten exportieren</h2>
           <p>
-            Erstellt eine vollständige JSON-Datei aller lokalen
-            Anwendungsdaten inklusive Schema-Version und Exportzeitpunkt.
+            Erstellt eine vollständige JSON-Datei aller lokalen Anwendungsdaten
+            inklusive Schema-Version und Exportzeitpunkt.
           </p>
         </div>
         <button type="button" className="button primary" onClick={exportData}>
@@ -264,9 +297,7 @@ export function SettingsPage({
           type="file"
           accept=".json,application/json"
           hidden
-          onChange={(event) =>
-            void selectImportFile(event.target.files?.[0])
-          }
+          onChange={(event) => void selectImportFile(event.target.files?.[0])}
         />
         <button
           type="button"
@@ -311,7 +342,8 @@ export function SettingsPage({
           <h2>Lokale Daten zurücksetzen</h2>
           <p>
             Exportiere zuerst deine Daten. Das Zurücksetzen verlangt zwei
-            ausdrückliche Bestätigungen und erstellt vorher eine lokale Sicherung.
+            ausdrückliche Bestätigungen und erstellt vorher eine lokale
+            Sicherung.
           </p>
         </div>
         <div className="settings-actions">
@@ -322,11 +354,7 @@ export function SettingsPage({
           >
             Zuerst Daten exportieren
           </button>
-          <button
-            type="button"
-            className="button danger"
-            onClick={resetData}
-          >
+          <button type="button" className="button danger" onClick={resetData}>
             Tracker und dieses Profil zurücksetzen
           </button>
         </div>

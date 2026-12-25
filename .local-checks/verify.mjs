@@ -83,4 +83,19 @@ if (
 )
   throw Error('sport migration')
 console.log('sport and timer migration and RLS passed')
+for (const table of ['notes', 'calendar_events', 'reading_books']) {
+  const changed = await db.query(
+    'update ' +
+      table +
+      ' set deleted_at=now() where deleted_at is null returning id',
+  )
+  if (changed.rows.length !== 1) throw Error('soft delete')
+  const restored = await db.query(
+    'update ' +
+      table +
+      ' set deleted_at=null where deleted_at is not null returning id',
+  )
+  if (restored.rows.length !== 1) throw Error('restore')
+}
+console.log('isolated soft delete and restore passed')
 await db.close()

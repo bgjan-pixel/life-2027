@@ -226,6 +226,18 @@ export class LocalStorageAdapter implements AppStorage {
     return result
   }
 
+  commitProfile(owner: string, data: AppData) {
+    this.initialize()
+    const latest = readCentralEnvelope(this.storage)?.envelope.data
+    const scoped = (value?: AppData | null) => {
+      if (!value) return null
+      const { spaces, ...shared } = value
+      return JSON.stringify([shared, spaces?.[owner]])
+    }
+    if (scoped(latest) !== scoped(this.currentData))
+      throw Error('Neuerer Datenstand in anderem Tab')
+    this.saveData(data, owner)
+  }
   saveSpace(owner: string, next: Space) {
     this.initialize()
     if (this.isBlocked()) throw new StorageUnavailableError('Speicher gesperrt')

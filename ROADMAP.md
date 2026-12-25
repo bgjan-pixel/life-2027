@@ -358,19 +358,19 @@ Status: offen
 
 Der erweiterte Jahresziel-Tracker bleibt ausdrücklich zurückgestellt.
 
-## Lokale Erweiterung · Stand nach Abschnitt 4
+## Lokale Erweiterung · Stand nach Abschnitt 7
 
 1. Lesen, Empfehlungen und offene bzw. erledigte Aufgaben lokal korrigiert.
 2. Gemeinsame Symbole, Sportverwaltung und vier Lernmodi lokal integriert. Schema 3, SQL 005 nur isoliert geprüft. Geräte- und Dialogabnahme offen.
 3. Modulregister, Navigation und Favoriten lokal umgesetzt. Die Schulansicht nutzt auch bei ausgeblendetem Aufgabenbereich die gemeinsamen Aufgaben.
 4. Notizen und globales Plus lokal integriert. Schema 4 speichert pro Profil. SQL 006 nur isoliert ausgeführt.
-5. Als Nächstes die Widget-IDs aus dem Modulregister für die individuelle Dashboard-Reihenfolge verwenden. Beim Ausblenden eines Moduls die Reihenfolge behalten und die Wiederherstellung testen. Danach Onboarding und Farbthemen.
-6. Globale Suche, Kalender, Wochenplanung und Rückblick.
-7. Papierkorb und konfliktbewusstes Rückgängigmachen.
+5. Persönliches Dashboard mit Widgets, Favoriten, Design und überspringbarer Ersteinrichtung lokal umgesetzt.
+6. Globale Suche, Kalender, Wochenplanung und Rückblick lokal umgesetzt.
+7. Profilbezogener Papierkorb und geprüfte Rücknahmen lokal umgesetzt.
 8. Erinnerungen, Benachrichtigungszentrale und aufgabenbezogener Fokus.
 9. Geräte-, Bedienungs-, Statistik- und Performanceabnahme über alle Module.
 
-Abschnitte 5–9 sind offen. Die technischen Freigabeschritte 7.3.5–7.5 bleiben erforderlich. Individuell definierte Tracker sind eine spätere eigenständige Erweiterung.
+Abschnitte 8 und 9 bleiben offen. Die technischen Freigabeschritte 7.3.5–7.5 bleiben erforderlich. Individuell definierte Tracker sind eine spätere eigenständige Erweiterung.
 
 ## Abschnitt 5
 
@@ -378,4 +378,8 @@ Layout, Einrichtung und Design sind lokal umgesetzt. Kalenderkarten folgen mit A
 
 ## Abschnitt 6
 
-Abschnitt 6 lokal umgesetzt. Nächster Schritt ist der gemeinsame Papierkorb mit konfliktgeprüftem Rückgängigmachen.
+Abschnitt 6 lokal umgesetzt. Die Anschlussarbeit am Papierkorb ist in Abschnitt 7 beschrieben.
+
+## Abschnitt 7
+
+Lokale Abschnitte 5, 6 und 7 sind integriert. Der nächste fachliche Schritt in Abschnitt 8 ist ein lokales, profilbezogenes Erinnerungsmodell mit stabilen Verweisen auf Aufgaben- und Kalendertermine. Zuerst das Ausblenden deaktivierter Bereiche und gelöschter Vorkommen mit synthetischen Daten prüfen. Vor Cloud-Synchronisierung und Veröffentlichung bleiben globale IDs, Kontotrennung und die ausstehende Geräteabnahme erforderlich.

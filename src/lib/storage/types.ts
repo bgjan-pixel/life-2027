@@ -53,6 +53,7 @@ export interface AppStorage {
   subscribeStatus(listener: () => void): () => void
   isBlocked(): boolean
   loadData(owner?: string): AppData | null
+  commitProfile(owner:string,data:AppData):void
   saveSpace(owner: string, next: import('../personal.ts').Space): void
   saveData(data: AppData, owner?: string): void
   loadHabits(): AppData['habits'] | null

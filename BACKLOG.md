@@ -134,10 +134,10 @@ Ergänzung zu F01–F08. Aufwand wie oben in Personentagen. Prüfungen und Einsc
 | B1–B2 | Modulregister und sortierbare Navigation · Ausblenden ohne Datenverlust, Dashboard und Einstellungen immer erreichbar | P0 | 5–9 | Kontozuordnung T74 | 3 | lokal umgesetzt, Geräteabnahme offen |
 | C1–C2 | Ein Plus · Aufgabe, Training, Notiz direkt öffnen, bis vier Aktionen mit Tastatur und Fokusführung | P1 | 3–5 | B1, D1 | 4 | lokal umgesetzt, Geräteabnahme offen |
 | D1–D6 | Notizen · Text, Checklisten, Suche, Farben, Pins, Archiv, Autosave und Wiederherstellung | P1 | 7–12 | B1, T74 | 4 | lokal umgesetzt, Geräteabnahme offen |
-| B3–B4, E5 | Überspringbares Onboarding nur für neue Konten, sortierbare Widgets, Größen und Favoriten | P2 | 7–12 | B1 | 5 | offen |
-| H1–H2 | Sechs Farbthemen mit Hell/Dunkel/System und Kontrastprüfung | P2 | 3–6 | B1 | 5 | offen |
-| E1–E4 | Suche, Kalender, Wochenplan und Rückblick aus aktiven Originaldaten ohne Dubletten | P1 | 12–20 | B1, D1 | 6 | offen |
-| F1–F2 | Papierkorb und Rücknahme mit Referenzprüfung und Bestätigung vor endgültiger Löschung | P1 | 6–10 | T74 | 7 | offen |
+| B3–B4, E5 | Überspringbares Onboarding bei leerem lokalen Erststart, sortierbare Widgets, Größen und Favoriten | P2 | 7–12 | B1 | 5 | lokal umgesetzt, Geräteabnahme offen |
+| H1–H2 | Sechs Farbthemen mit Hell/Dunkel/System und Kontrastprüfung | P2 | 3–6 | B1 | 5 | lokal umgesetzt, Geräteabnahme offen |
+| E1–E4 | Suche, Kalender, Wochenplan und Rückblick aus aktiven Originaldaten ohne Dubletten | P1 | 12–20 | B1, D1 | 6 | lokal umgesetzt, Geräteabnahme offen |
+| F1–F2 | Papierkorb und Rücknahme mit Referenzprüfung und Bestätigung vor endgültiger Löschung | P1 | 6–10 | T74 | 7 | lokal umgesetzt, Geräteabnahme offen |
 | G1–G3 | Erinnerungen und Zentrale nur nach Zustimmung, aufgabenbezogener Fokus mit Timer | P2 | 7–12 | B1, A11 | 8 | Timer-Fokus vorhanden, Rest offen |
 | H3–H6 | Formulare, sichere mobile Ränder, Tastatur, Statistik und Leistung je Modul prüfen | P1 | 5–10 | B1 | 9 | teilweise, Dialoghöhe und Fokus verbessert |
 | I1–I2 | Eigene Lebensbereiche mit konfigurierbaren Vorlagen und persönlicher Sichtbarkeit | P2 | separat schätzen | B1, T74 | später | vorgemerkt |
@@ -155,3 +155,7 @@ Dashboard, Favoriten, Design und Einrichtung lokal umgesetzt. Farbkontraste auf 
 ## Abschnitt 6
 
 Kalender, Suche und Wochenplanung lokal integriert. Spätere Ergänzungen sind Serienausnahmen, Erinnerungen und ein Abgleich geplanter mit absolvierten Trainings.
+
+## Abschnitt 7
+
+Für weitere Datentypen sind eigene Abhängigkeitsregeln erforderlich. Kategorien und Fächer werden bei der Rückholung als Referenzen berücksichtigt. Für Schulnoten und Prüfungen müssen vor einer eigenständigen Wiederherstellung die wechselseitige Verknüpfung und mögliche Ersatznoten geprüft werden. Persönliche Ziele sind weiterhin zurückgestellt. Es gibt keine automatische Aufbewahrungsfrist. Profilgebundene Papierkorbdaten sind bei der späteren Kontotrennung mitzunehmen.

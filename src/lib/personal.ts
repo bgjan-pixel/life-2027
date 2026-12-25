@@ -165,7 +165,9 @@ export const spaceSchema = z
   })
   .strict()
 export const ownerSchema = z.union([z.literal('guest'), z.string().uuid()])
-export type Space = z.infer<typeof spaceSchema>
+export type Space = z.infer<typeof spaceSchema> & {
+  removed?: import('./storage/schema.ts').Removed[]
+}
 export type Note = z.infer<typeof note>
 export function defaults(): Space {
   return {

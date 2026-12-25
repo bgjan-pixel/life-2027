@@ -183,6 +183,13 @@ export function EventForm({
   const [end, until] = useState(item?.end ?? date)
   const [all, day] = useState(!item?.time)
   const [error, warn] = useState('')
+  useEffect(() => {
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape') close()
+    }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [close])
   return (
     <div className="modal-backdrop">
       <form
@@ -305,6 +312,39 @@ export function EventForm({
         )}
         {error && <p role="alert">{error}</p>}
         <div className="modal-actions">
+          {item && (
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  !window.confirm(
+                    'Termin einschließlich aller Wiederholungen in den Papierkorb verschieben?',
+                  )
+                )
+                  return
+                const now = new Date().toISOString()
+                if (
+                  update((s) => ({
+                    ...s,
+                    events: s.events?.map((v) =>
+                      v.id === item.id
+                        ? {
+                            ...v,
+                            deletedAt: now,
+                            updatedAt: now,
+                            revision: v.revision + 1,
+                          }
+                        : v,
+                    ),
+                  }))
+                )
+                  close()
+                else warn('Termin konnte nicht gelöscht werden.')
+              }}
+            >
+              Termin löschen
+            </button>
+          )}
           <button type="button" onClick={close}>
             Abbrechen
           </button>

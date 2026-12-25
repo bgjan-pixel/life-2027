@@ -231,3 +231,63 @@
     grid-column: auto !important;
   }
 }
+
+.trash summary,
+.trash label,
+.undo,
+.undo button,
+.trash button {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+.trash summary {
+  font-weight: 700;
+}
+.trash article {
+  margin: 0.65rem 0;
+  padding: 0.85rem;
+  border-radius: 16px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.trash article label {
+  font-weight: 650;
+  white-space: pre-wrap;
+}
+.trash article input[type='checkbox'] {
+  width: 20px;
+  flex-shrink: 0;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.trash :is(input, select) {
+  max-width: 100%;
+}
+.undo {
+  position: fixed;
+  z-index: 35;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  right: 92px;
+  border-radius: 16px;
+  background: #42374e;
+  color: white;
+  padding: 0.65rem 0.85rem;
+  box-shadow: 0 6px 24px #241f2d30;
+  font-size: 0.88rem;
+  max-width: calc(100vw - 106px);
+  flex-wrap: wrap;
+}
+.undo button {
+  font-weight: 700;
+  padding: 0.35rem;
+}
+body:has(.modal-backdrop, dialog[open], .mobile-menu-backdrop) .undo {
+  display: none;
+}
+@media (max-width: 1024px) {
+  .undo {
+    bottom: calc(98px + env(safe-area-inset-bottom));
+  }
+}

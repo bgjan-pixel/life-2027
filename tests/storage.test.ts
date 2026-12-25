@@ -1,3 +1,4 @@
+import {bin,capture,changes,recover,type State} from '../src/lib/recovery.ts'
 import {project,review,schoolWeek} from '../src/lib/planner.ts'
 import {standard,widget} from '../src/lib/personal.ts'
 import {defaults,move,spaceSchema,type Note} from '../src/lib/personal.ts'
@@ -613,4 +614,112 @@ test('Kalender projiziert Serien, doppelte Tage, A/B-Wochen und Ferien ohne Trai
  const repo=createLocalStorageAdapter(new MemoryStorage())
  repo.saveData({...d,spaces:{guest:s}})
  assert.deepEqual(repo.previewImport(repo.exportData()).data.spaces?.guest.events,s.events)
+})
+
+const removedAt='2027-01-19T13:00:00.000Z'
+function trashed(){
+ const data=syntheticData()
+ data.tasks.push({...data.tasks[0],source:undefined,subjectId:undefined,id:'regular',title:'Privat'})
+ const after={...data,tasks:[],habits:[],sportActivities:[],reading:{...data.reading,books:[]}}
+ const space=capture(data,after,defaults(),removedAt)
+ space.notes=[{id:crypto.randomUUID(),title:'Notiz',text:'Probe',icon:'Book',color:'#abcdef',category:'Test',archived:true,favorite:true,pinned:false,revision:1,items:[],deletedAt:removedAt,createdAt:removedAt,updatedAt:removedAt}]
+ space.events=[{id:crypto.randomUUID(),title:'Probe',date:'2027-01-11',end:'2027-01-11',training:false,priority:'medium',category:'Test',repeat:'weekly',revision:2,updatedAt:removedAt,deletedAt:removedAt}]
+ return {data:after,space,original:data}
+}
+test('Sieben Papierkorbtypen ohne aktive Treffer, Serien- und Fortschrittsdaten bleiben vollständig',()=>{
+ const s=trashed()
+ const keys=bin(s).map(v=>v.key)
+ assert.equal(keys.length,7)
+ assert.deepEqual(project(s.data,s.space).filter(v=>v.kind!=='subject'&&v.kind!=='exam'),[])
+ assert.ok(review(s.data,s.space,'2027-01-11',new Date(2027,0,20)).includes('0 Trainings · 0 min'))
+ const restored=recover(s,keys,false,removedAt)
+ assert.deepEqual(restored.data,s.original)
+ assert.equal(restored.space.notes[0].archived,true)
+ assert.equal(restored.space.events?.[0].deletedAt,undefined)
+ assert.equal(bin(restored).length,0)
+ assert.ok(review(restored.data,restored.space,'2027-01-11',new Date(2027,0,20)).includes('1 Trainings · 45 min'))
+ assert.equal(project(restored.data,restored.space,{start:'2027-01-11',end:'2027-01-18'}).filter(v=>v.kind==='task').length,4)
+})
+test('Wiederherstellung ergänzt fehlende Referenzen und respektiert archivierte Kategorien',()=>{
+ const s=trashed()
+ s.data.sportCategories=[]
+ s.data.school={...s.data.school,subjects:[]}
+ s.data.taskCategories=[{...s.data.taskCategories[0],archived:true}]
+ const result=recover(s,['task:task-a','training:sport-a'],false,removedAt)
+ assert.deepEqual(result.data.sportCategories,s.original.sportCategories)
+ assert.deepEqual(result.data.school.subjects,s.original.school.subjects)
+ assert.equal(result.data.taskCategories[0].archived,true)
+ assert.equal(bin(result).length,5)
+ assert.throws(()=>recover({...s,data:s.original},['task:task-a'],false,removedAt),/ID/)
+ assert.equal(bin(s).length,7)
+})
+test('Endgültiges Löschen verändert nur die Auswahl, auch bei erneutem Laden',()=>{
+ const s=trashed(),disk=new MemoryStorage(),owner=crypto.randomUUID()
+ const selected=recover(s,['task:task-a'],true,removedAt)
+ assert.equal(bin(selected).length,6)
+ const repo=createLocalStorageAdapter(disk)
+ repo.commitProfile(owner,{...selected.data,spaces:{[owner]:selected.space}})
+ assert.equal(repo.loadData()?.spaces,undefined)
+ assert.equal(repo.exportData().includes('Testbuch'),false)
+ const exported=repo.exportData(owner)
+ assert.throws(()=>repo.importData(exported,crypto.randomUUID()))
+ repo.resetData(owner)
+ repo.importData(exported,owner)
+ const space=createLocalStorageAdapter(disk).loadData(owner)!.spaces![owner]
+ const state={data:selected.data,space}
+ assert.equal(bin(state).length,6)
+ const empty=recover(state,bin(state).map(v=>v.key),true,removedAt)
+ assert.equal(bin(empty).length,0)
+ assert.equal(empty.data.tasks.length,0)
+ assert.equal(empty.space.notes.length,0)
+ assert.equal(empty.space.events?.length,0)
+})
+test('Mehrere Rücknahmen lassen fremde Änderungen bestehen und blockieren veraltete Werte',()=>{
+ const a:State={data:syntheticData(),space:defaults()}
+ const b=structuredClone(a)
+ b.data.tasks[0].completionHistory=[]
+ const c=structuredClone(b)
+ c.data.habits[0].entries=[]
+ const t=changes(a,b)[0],h=changes(b,c)[0]
+ assert.deepEqual(h.apply(t.apply(c)),a)
+ assert.deepEqual(t.apply(h.apply(c)),a)
+ const newer=structuredClone(c)
+ newer.data.tasks[0].title='Neu'
+ assert.throws(()=>t.apply(newer),/Neuerer/)
+ const deleted=trashed()
+ const undo=changes({data:deleted.original,space:defaults()},deleted).find(v=>v.key==='book:book-a')!
+ const restored=undo.apply(deleted)
+ assert.deepEqual(restored.data.reading,deleted.original.reading)
+ assert.throws(()=>undo.apply(restored))
+})
+test('Schema 6 auf 7, Schreibfehler und fremder Tab lassen den letzten intakten Bestand erhalten',()=>{
+ const disk=new MemoryStorage(),s=trashed()
+ disk.setItem(CURRENT_STORAGE_KEY,JSON.stringify({schemaVersion:6,updatedAt:removedAt,data:s.original}))
+ const repo=createLocalStorageAdapter(disk),other=createLocalStorageAdapter(disk)
+ repo.initialize();other.initialize()
+ assert.equal(JSON.parse(disk.getItem(CURRENT_STORAGE_KEY)!).schemaVersion,7)
+ assert.ok([...disk.values.keys()].some(k=>k.includes('migration-backup.v6.')))
+ repo.commitProfile('guest',{...s.data,spaces:{guest:s.space}})
+ assert.throws(()=>other.commitProfile('guest',s.original))
+ const before=disk.getItem(CURRENT_STORAGE_KEY)
+ disk.failSetPrefixes=[CURRENT_STORAGE_KEY]
+ assert.throws(()=>repo.commitProfile('guest',s.original))
+ assert.equal(disk.getItem(CURRENT_STORAGE_KEY),before)
+})
+
+test('Status, Archiv und Kategorien lassen sich auf den vorherigen Inhalt zurücksetzen',()=>{
+ const s=trashed()
+ const a:State={data:s.original,space:recover(s,bin(s).map(v=>v.key),false,removedAt).space}
+ const b=structuredClone(a)
+ b.data.reading.books[0].status='read'
+ b.data.reading.books[0].completionDate='2027-01-19'
+ b.data.taskCategories[0].archived=true
+ b.data.sportCategories[0].archived=true
+ b.space.notes[0].archived=false
+ const history=changes(a,b)
+ assert.equal(history.length,4)
+ const restored=history.reduce((s,change)=>change.apply(s),b)
+ assert.deepEqual(restored.data,a.data)
+ assert.equal(restored.space.notes[0].archived,true)
+ assert.ok(restored.space.notes[0].revision>b.space.notes[0].revision)
 })

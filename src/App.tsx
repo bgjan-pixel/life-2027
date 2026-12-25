@@ -1,3 +1,4 @@
+import { UndoToast } from './components/Recovery'
 import { Lookup, Planner, EventForm } from './pages/Planner'
 import type { Entry } from './lib/planner'
 import type { Action } from './lib/personal'
@@ -7,11 +8,6 @@ import './design.css'
 import { pageFromHash } from './lib/auth/authCallback'
 import { lazy, Suspense, useState } from 'react'
 import { AppLayout, type AppPage } from './components/AppLayout'
-import { useHabits } from './hooks/useHabits'
-import { useTasks } from './hooks/useTasks'
-import { useSports } from './hooks/useSports'
-import { useSchool } from './hooks/useSchool'
-import { useReading } from './hooks/useReading'
 import { Dashboard } from './pages/Dashboard'
 import { HabitsPage } from './pages/HabitsPage'
 import { TasksPage } from './pages/TasksPage'
@@ -24,7 +20,7 @@ import { TaskForm } from './components/TaskForm'
 import { SportForm } from './components/SportForm'
 import { HabitForm } from './components/HabitForm'
 import './personal.css'
-import { SettingsPage } from './pages/SettingsPage'
+
 import { AuthPage, type AuthPageMode } from './pages/AuthPage'
 import type { Habit } from './types/habit'
 import type { Task, TaskCategory } from './types/task'
@@ -32,6 +28,9 @@ import type { SportActivity, SportCategory } from './types/sport'
 import { toggleTaskOccurrence } from './lib/taskRecurrence'
 import { authPages } from './lib/auth/pages'
 
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+)
 const StatisticsPage = lazy(() => import('./pages/StatisticsPage'))
 const SportPage = lazy(() => import('./pages/SportPage'))
 const SchoolPage = lazy(() => import('./pages/SchoolPage'))
@@ -55,17 +54,15 @@ function ProfileApp({ owner }: { owner: string }) {
   const page = resolvePage(requested, personal.space)
   const [calendarYear] = useState(() => new Date().getFullYear())
   const [focus, setFocus] = useState<string>()
-  const { habits, setHabits } = useHabits()
-  const { tasks, setTasks, categories, setCategories } = useTasks()
-  const {
-    activities: sportActivities,
-    setActivities: setSportActivities,
-    categories: sportCategories,
-    setCategories: setSportCategories,
-  } = useSports()
-  const { data: schoolData, setData: setSchoolData } = useSchool()
-  const { data: readingData, setData: setReadingData } = useReading()
-
+  const [habits, setHabits] = personal.field('habits')
+  const [tasks, setTasks] = personal.field('tasks')
+  const [categories, setCategories] = personal.field('taskCategories')
+  const [sportActivities, setSportActivities] =
+    personal.field('sportActivities')
+  const [sportCategories, setSportCategories] =
+    personal.field('sportCategories')
+  const [schoolData, setSchoolData] = personal.field('school')
+  const [readingData, setReadingData] = personal.field('reading')
   const goalYear = readingData.goalYear ?? calendarYear
   const setGoalYear = (year: number) =>
     setReadingData((current) => ({ ...current, goalYear: year }))
@@ -109,7 +106,9 @@ function ProfileApp({ owner }: { owner: string }) {
     const habit = habits.find((item) => item.id === habitId)
     if (
       habit &&
-      window.confirm(`Möchtest du "${habit.name}" wirklich löschen?`)
+      window.confirm(
+        `Möchtest du "${habit.name}" in den Papierkorb verschieben?`,
+      )
     ) {
       setHabits((current) => current.filter((item) => item.id !== habitId))
     }
@@ -136,7 +135,9 @@ function ProfileApp({ owner }: { owner: string }) {
     const task = tasks.find((item) => item.id === taskId)
     if (
       task &&
-      window.confirm(`Möchtest du "${task.title}" wirklich löschen?`)
+      window.confirm(
+        `Möchtest du "${task.title}" in den Papierkorb verschieben?`,
+      )
     ) {
       setTasks((current) => current.filter((item) => item.id !== taskId))
     }
@@ -162,7 +163,9 @@ function ProfileApp({ owner }: { owner: string }) {
     const activity = sportActivities.find((item) => item.id === activityId)
     if (
       activity &&
-      window.confirm('Möchtest du diese Sporteinheit wirklich löschen?')
+      window.confirm(
+        'Möchtest du diese Sporteinheit in den Papierkorb verschieben?',
+      )
     ) {
       setSportActivities((current) =>
         current.filter((item) => item.id !== activityId),
@@ -321,6 +324,7 @@ function ProfileApp({ owner }: { owner: string }) {
               )}
             </Suspense>
           )}
+          <UndoToast />
           {personal.error && <p role="alert">{personal.error}</p>}
           {page === 'notes' && <NotesPage />}
           {page === 'dashboard' && (
@@ -446,7 +450,11 @@ function ProfileApp({ owner }: { owner: string }) {
               />
             </Suspense>
           )}
-          {page === 'settings' && <SettingsPage onNavigate={navigate} />}
+          {page === 'settings' && (
+            <Suspense fallback={<p>Einstellungen werden geladen …</p>}>
+              <SettingsPage onNavigate={navigate} />
+            </Suspense>
+          )}
           {authPages.includes(page as (typeof authPages)[number]) && (
             <AuthPage
               key={page}

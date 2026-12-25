@@ -186,7 +186,7 @@ export function ReadingPage({
   }
 
   function deleteBook(book: Book) {
-    if (!window.confirm(`"${book.title}" wirklich löschen?`)) return
+    if (!window.confirm(`"${book.title}" in den Papierkorb verschieben?`)) return
     setData((current) => ({
       ...current,
       books: current.books.filter((item) => item.id !== book.id),

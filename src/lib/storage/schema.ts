@@ -2,7 +2,7 @@ import {ownerSchema,spaceSchema} from '../personal.ts'
 import {normalizeCompletionDate} from '../readingCalculations.ts'
 import { z } from 'zod'
 
-export const CURRENT_SCHEMA_VERSION = 6
+export const CURRENT_SCHEMA_VERSION = 7
 export const LEGACY_SCHEMA_VERSION = 1
 
 const dateKeySchema = z
@@ -407,6 +407,15 @@ export const readingDataSchema = z
   })
   .strict()
 
+const removed=z.discriminatedUnion('kind',[
+ z.object({kind:z.literal('task'),value:taskSchema,category:taskCategorySchema.optional(),subject:subjectSchema.optional()}).strict(),
+ z.object({kind:z.literal('habit'),value:habitSchema}).strict(),
+ z.object({kind:z.literal('training'),value:sportActivitySchema,category:sportCategorySchema.optional()}).strict(),
+ z.object({kind:z.literal('book'),value:bookSchema}).strict()
+])
+const removedRow=z.object({deletedAt:z.iso.datetime(),row:removed}).strict()
+export type Removed=z.infer<typeof removedRow>
+const storedSpace=spaceSchema.extend({removed:z.array(removedRow).refine(rows=>new Set(rows.map(r=>r.row.kind+':'+r.row.value.id)).size===rows.length).optional()})
 export const appDataSchema = z
   .object({
     habits: z.array(habitSchema),
@@ -416,14 +425,14 @@ export const appDataSchema = z
     sportActivities: z.array(sportActivitySchema),
     school: schoolDataSchema,
     reading: readingDataSchema,
-    spaces:z.record(ownerSchema,spaceSchema).optional(),
+    spaces:z.record(ownerSchema,storedSpace).optional(),
     settings: z.record(z.string(), z.unknown()).optional(),
   })
   .strict()
 
 export const storageEnvelopeSchema = z
   .object({
-    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5),z.literal(CURRENT_SCHEMA_VERSION)]),
+    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5),z.literal(6),z.literal(CURRENT_SCHEMA_VERSION)]),
     updatedAt: isoDateTimeSchema,
     data: appDataSchema,
   })
@@ -431,7 +440,7 @@ export const storageEnvelopeSchema = z
 
 export const backupEnvelopeSchema = z
   .object({
-    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5),z.literal(CURRENT_SCHEMA_VERSION)]),
+    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5),z.literal(6),z.literal(CURRENT_SCHEMA_VERSION)]),
     exportedAt: isoDateTimeSchema,
     data: appDataSchema,
   })
@@ -565,7 +574,7 @@ export function parseStorageEnvelope(input: unknown): StorageEnvelope {
   }
 
   const version = (input as { schemaVersion?: unknown }).schemaVersion
-  if (version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== CURRENT_SCHEMA_VERSION) {
+  if (version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== CURRENT_SCHEMA_VERSION) {
     if (typeof version === 'number') {
       throw new UnknownSchemaVersionError(version)
     }
@@ -614,7 +623,7 @@ export function parseBackupEnvelope(input: unknown): {
     }
   }
 
-  if (version === 2 || version === 3 || version === 4 || version === 5 || version === CURRENT_SCHEMA_VERSION) {
+  if (version === 2 || version === 3 || version === 4 || version === 5 || version === 6 || version === CURRENT_SCHEMA_VERSION) {
     const backup = backupEnvelopeSchema.parse(input)
     return {
       schemaVersion: version,
