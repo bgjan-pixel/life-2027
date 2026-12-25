@@ -567,3 +567,7 @@ SQL 006 ergänzt `user_settings.navigation` und `notes` mit Eigentümerprüfung,
 ### Lokale Abnahme
 
 Nach `npm run build` verwendet `node .local-checks/personal.mjs` wie die weiteren Edge-Skripte ein isoliertes Browserprofil mit synthetischen Daten. Der Test umfasst Direktformulare, Profiloptionen, Schulaufgaben bei deaktivierter Aufgabenseite, Autosave, Archiv, Papierkorb und simulierte Schreibfehler bei 375 und 1280 Pixeln. `node .local-checks/verify.mjs` verwendet eine flüchtige PostgreSQL-Instanz mit simulierten Rollen für alle sechs Migrationen. Die Zusatzprüfungen benötigen separat installiertes playwright-core mit Edge bzw. @electric-sql/pglite.
+
+## Abschnitt 5
+
+Unter Dashboard bearbeiten lassen sich Karten hinzufügen, anheften, in ihrer Gruppe verschieben und skalieren. Die Tages-Serie zählt aufeinanderfolgende Kalendertage mit Eintrag. Neue Browser ohne Daten starten auf der Basis-URL mit einer überspringbaren Einrichtung. Direkte Seitenlinks bleiben direkt erreichbar. Die Auswahl wird laufend gespeichert. Unter Personalisierung → Design stehen sechs Paletten mit System-, Hell- oder Dunkelmodus bereit. Das Profil nutzt Schema 5 und später das vorhandene JSON-Feld in user_settings. Es gibt keine neue SQL-Migration. Der Edge-Test board.mjs deckt Einrichtung, Überspringen, Layout, Design und Modulwechsel ab.

@@ -182,3 +182,7 @@ Phase 7.3 ist technisch umgesetzt:
 - Neue Bereiche in src/lib/modules.ts registrieren. Die ID dient als Route. Ausblenden wirkt auf die Oberfläche. Abhängige Daten wie Hausaufgaben bleiben erhalten.
 - Notizen, Navigation und Schnellaktionen über den aktuellen Profilbereich speichern. Keine Gastdaten automatisch zuordnen. Die älteren Tracker bleiben bis 7.4 gemeinsam. Export und Import auf die Profilgrenze prüfen.
 - SQL 006 ist nur lokal geprüft. Keine Freigabe für Echtmigrationen oder Veröffentlichung. Isolierte Zusatzprüfungen unter .local-checks sind in README.md beschrieben.
+
+## Abschnitt 5
+
+Schema 5 speichert Layout und Design im Profil. Bei Erststart keine Beispiel-Habits anlegen. Modulwechsel dürfen die Widget-Reihenfolge nicht verändern.

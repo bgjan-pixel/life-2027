@@ -52,8 +52,65 @@ const note = z
       .refine((a) => unique(a.map((i) => i.id))),
   })
   .strict()
+export const themes = [
+  'Pastell-Lila',
+  'Salbeigrün',
+  'Pastellblau',
+  'Rosé',
+  'Sand und Beige',
+  'Neutrales Grau',
+] as const
+export const labels = {
+  tasks: 'Aufgabenübersicht',
+  due: 'Heute fällig',
+  soon: 'Anstehende Aufgaben',
+  late: 'Überfällige Aufgaben',
+  sport: 'Sportübersicht',
+  training: 'Trainingszeit',
+  year: 'Jahresfortschritt',
+  today: 'Heutige Habits',
+  radar: 'Habit-Radar',
+  streak: 'Habit-Serien',
+  school: 'Schule',
+  exams: 'Prüfungen',
+  homework: 'Hausaufgaben',
+  plan: 'Stundenplan',
+  timer: 'Lerntimer',
+  learning: 'Lernzeit',
+  reading: 'Jahresleseziel',
+  books: 'Aktuelle Bücher',
+  pins: 'Angeheftete Notizen',
+  stars: 'Favoriten',
+}
+export type Widget = keyof typeof labels
+const card = z
+  .object({
+    id: z.enum(Object.keys(labels) as Widget[]),
+    size: z.enum(['Klein', 'Mittel', 'Groß']),
+    pinned: z.boolean(),
+  })
+  .strict()
+export type Card = z.infer<typeof card>
+export function widget(id: Widget): Card {
+  return {
+    id,
+    size: ['tasks', 'timer', 'year'].includes(id) ? 'Groß' : 'Mittel',
+    pinned: false,
+  }
+}
+export const standard: Card[] = (
+  ['tasks', 'sport', 'year', 'radar', 'today', 'reading', 'school'] as Widget[]
+).map(widget)
 export const spaceSchema = z
   .object({
+    layout: z
+      .array(card)
+      .refine((a) => unique(a.map((c) => c.id)))
+      .optional(),
+    theme: z.enum(themes).optional(),
+    mode: z.enum(['System', 'Hell', 'Dunkel']).optional(),
+    onboarded: z.boolean().optional(),
+    stars: z.array(z.string()).refine(unique).optional(),
     order: areas,
     hidden: areas,
     favorites: areas,

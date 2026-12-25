@@ -31,7 +31,7 @@
 .app-shell :is(.pref-row, .note-line) input[type='checkbox'] {
   width: 19px;
   height: 19px;
-  accent-color: #78668e;
+  accent-color: var(--accent);
 }
 :is(.pref-row, .note-tools, .note-line, .note-editor) button {
   padding: 0.45rem;
@@ -39,7 +39,7 @@
   border-radius: 12px;
 }
 :is(.pref-row, .note-tools) button[aria-pressed='true'] {
-  background: #78668e;
+  background: var(--accent);
   color: white;
 }
 .quick {
@@ -53,7 +53,7 @@
 }
 .quick button {
   background: white;
-  color: #51435f;
+  color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -66,7 +66,7 @@
 .quick .quick-toggle {
   width: 54px;
   height: 54px;
-  background: #78668e;
+  background: var(--accent);
   color: white;
   padding: 0;
 }
@@ -142,7 +142,7 @@ section.note-editor,
 }
 .app-shell .notes article.card {
   padding: 1rem;
-  color: #51435f;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .note-content {
@@ -161,11 +161,11 @@ section.note-editor,
 .note-tools :is(input, select),
 .note-editor :is(input, textarea) {
   max-width: 100%;
-  border: 1px solid #aa96c1;
+  border: 1px solid var(--muted);
   border-radius: 12px;
   padding: 0.65rem;
   background: white;
-  color: #51435f;
+  color: var(--ink);
 }
 .app-shell main {
   padding-bottom: calc(165px + env(safe-area-inset-bottom));
@@ -189,18 +189,18 @@ section.note-editor,
 }
 
 .app-shell .notes article.card small {
-  color: #51435f;
+  color: var(--ink);
 }
-@media (prefers-color-scheme: dark) {
+:root[data-mode="dark"] {
   .app-shell .notes article.card {
     background: #342d40 !important;
     border-left: 6px solid var(--note-color);
-    color: #f8f6fb;
+    color: var(--ink);
   }
   .app-shell .notes article.card small {
     color: #e5daef;
   }
   .app-shell .note-editor {
-    color: #f8f6fb;
+    color: var(--ink);
   }
 }

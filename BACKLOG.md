@@ -147,3 +147,7 @@ Ergänzung zu F01–F08. Aufwand wie oben in Personentagen. Prüfungen und Einsc
 - 2026 mit zwei gültigen Daten im Browser bestätigt. Alte Datumsformate, fehlende Daten, die vergessene Jahresauswahl und die widersprüchliche statische Lesekarte sind bearbeitet. Die Ursache bei den persönlichen Büchern bleibt ohne deren Daten unbestätigt.
 - Offen bleiben echte Bildschirmtastaturen, Safe Areas und Screenreader sowie Konflikte bei zeitgleichen Schreibzugriffen mehrerer Geräte. Die lokale Revisionsprüfung kann zeitversetzte Änderungen erkennen.
 - SQL 006 vor produktiver Nutzung zusammen mit den Erweiterungen 004 und 005 prüfen. Reale Tests für Notizen und Navigation benötigen eine eigene Freigabe. Die vorherige RLS-Abnahme deckt die neue Tabelle nicht ab.
+
+## Abschnitt 5
+
+Dashboard, Favoriten, Design und Einrichtung lokal umgesetzt. Farbkontraste auf physischen Geräten und Drag-and-drop per Touch bleiben zur Geräteabnahme.

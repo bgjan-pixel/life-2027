@@ -1,0 +1,154 @@
+:root {
+  --h: 275;
+  --sat: 22%;
+  --paper: hsl(var(--h) var(--sat) 98%);
+  --soft: hsl(var(--h) var(--sat) 93%);
+  --line: hsl(var(--h) var(--sat) 83%);
+  --muted: hsl(var(--h) var(--sat) 65%);
+  --accent: hsl(var(--h) var(--sat) 43%);
+  --ink: hsl(var(--h) var(--sat) 30%);
+}
+:root[data-theme='Pastell-Lila'] {
+  --paper: #f8f6fb;
+  --soft: #ebe5f3;
+  --line: #d4c5e2;
+  --muted: #aa96c1;
+  --accent: #78668e;
+  --ink: #51435f;
+}
+:root[data-mode='dark'] {
+  --paper: hsl(var(--h) var(--sat) 14%);
+  --soft: hsl(var(--h) var(--sat) 26%);
+  --line: hsl(var(--h) var(--sat) 46%);
+  --ink: #f8f6fb;
+  --accent: hsl(var(--h) var(--sat) 43%);
+}
+:root[data-mode='dark'] body {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-mode='dark']
+  :is(
+    .setup,
+    .app-shell .card:not(.notes article),
+    .sidebar,
+    .bottom-nav,
+    .mobile-menu,
+    .modal,
+    .quick button:not(.quick-toggle)
+  ) {
+  background: hsl(var(--h) var(--sat) 21%);
+  color: var(--ink);
+}
+:root[data-mode='dark']
+  :is(
+    .button.secondary,
+    .board button,
+    .setup button:not(.primary),
+    .preferences button,
+    .mobile-menu button,
+    .bottom-nav button,
+    .sidebar button
+  ) {
+  color: var(--ink);
+  background-color: var(--soft);
+}
+:root[data-mode='dark'] :is(input, textarea, select) {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root
+  :is(
+    .button.primary,
+    .quick .quick-toggle,
+    .setup-grid button[aria-pressed='true'],
+    .note-tools button[aria-pressed='true']
+  ) {
+  background: var(--accent);
+  color: white;
+}
+:root button:hover:not(:disabled) {
+  filter: brightness(0.93);
+}
+:root :focus-visible {
+  outline: 3px solid var(--muted);
+  outline-offset: 3px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.board > [data-widget] {
+  grid-column: span 3;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.board > [data-size='Groß'] {
+  grid-column: span 6;
+}
+.board > [data-size='Klein'] {
+  grid-column: span 2;
+}
+.board .card {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  padding: 1.2rem;
+}
+.board .card > p {
+  margin: 0.5rem 0;
+}
+.board .note-tools,
+.setup .note-tools {
+  margin: 1rem 0;
+}
+.board .note-tools select {
+  max-width: 100%;
+}
+.board .dashboard-reading-card button {
+  white-space: normal;
+}
+@container (max-width:450px) {
+  .board :is(.dashboard-sport-stats, .task-dashboard-stats) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .board .card-heading {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 1100px) {
+  .board > [data-widget] {
+    grid-column: span 6;
+  }
+}
+.setup {
+  margin: 6vh auto;
+  padding: clamp(16px, 4vw, 48px);
+  width: min(94%, 760px);
+  display: grid;
+  gap: 1.3rem;
+}
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 0.8rem;
+}
+.setup-grid button {
+  display: grid;
+  gap: 0.45rem;
+  background: var(--soft);
+  text-align: left;
+  padding: 0.9rem;
+  border-radius: 16px;
+}
+.setup details,
+.favorite-config {
+  padding: 0.8rem;
+  cursor: pointer;
+}
+.setup button:disabled {
+  opacity: 0.55;
+}

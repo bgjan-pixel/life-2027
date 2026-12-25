@@ -371,3 +371,7 @@ Der erweiterte Jahresziel-Tracker bleibt ausdrücklich zurückgestellt.
 9. Geräte-, Bedienungs-, Statistik- und Performanceabnahme über alle Module.
 
 Abschnitte 5–9 sind offen. Die technischen Freigabeschritte 7.3.5–7.5 bleiben erforderlich. Individuell definierte Tracker sind eine spätere eigenständige Erweiterung.
+
+## Abschnitt 5
+
+Layout, Einrichtung und Design sind lokal umgesetzt. Kalenderkarten folgen mit Abschnitt 6.

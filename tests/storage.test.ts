@@ -1,3 +1,4 @@
+import {standard,widget} from '../src/lib/personal.ts'
 import {defaults,move,spaceSchema,type Note} from '../src/lib/personal.ts'
 import {navigation,resolvePage,visibleActions} from '../src/lib/modules.ts'
 import {timerState,saveFocus} from '../src/lib/focusTimer.ts'
@@ -577,4 +578,15 @@ test('Persönliche Änderungen lassen neuere Tracker aus einem zweiten Tab intak
  repo.saveHabits([])
  other.saveSpace('guest',{...defaults(),revision:1})
  assert.deepEqual(createLocalStorageAdapter(disk).loadHabits(),[])
+})
+
+test('Schema 5 erhält das Layout bei Migration, Profilwechsel und Wiederherstellung',()=>{
+ const disk=new MemoryStorage(), repo=createLocalStorageAdapter(disk)
+ const space={...defaults(),layout:[widget('pins'),...standard],onboarded:true,theme:'Rosé' as const,mode:'Dunkel' as const}
+ assert.equal(spaceSchema.safeParse({...space,layout:[...standard,...standard]}).success,false)
+ repo.saveData({...migrateAppData(syntheticData(),4),spaces:{guest:space}})
+ const backup=repo.exportData()
+ repo.resetData()
+ repo.importData(backup)
+ assert.deepEqual(repo.loadData()?.spaces?.guest,space)
 })

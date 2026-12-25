@@ -97,7 +97,8 @@ const migrationRegistry: Migration[] = [
     migrate:data=>({...data,school:{...data.school,timer:data.school.timer?{mode:'stopwatch',...data.school.timer}:null}}),
   },
   // No owner is assigned to legacy trackers. A space is created on first use.
-  {fromVersion:3,toVersion:CURRENT_SCHEMA_VERSION,migrate:data=>data},
+  {fromVersion:3,toVersion:4,migrate:data=>data},
+  {fromVersion:4,toVersion:CURRENT_SCHEMA_VERSION,migrate:data=>data},
 ]
 
 export function migrateAppData(

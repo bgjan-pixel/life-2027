@@ -1,3 +1,4 @@
+import {Design} from '../components/Setup'
 import {Preferences} from '../components/Preferences'
 import {useSpace} from '../hooks/useSpace'
 import { useRef, useState } from 'react'
@@ -200,7 +201,7 @@ export function SettingsPage({
         </div>
       </header>
 
-      <Preferences/>
+      <Preferences><details><summary>Design</summary><Design/></details></Preferences>
 <AccountSettings onNavigate={onNavigate} />
 
       <section className="card settings-card">

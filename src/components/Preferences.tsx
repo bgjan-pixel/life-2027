@@ -39,81 +39,102 @@ function Shift({
     </>
   )
 }
-export function Preferences() {
+export function Preferences({
+  compact,
+  children,
+}: {
+  compact?: boolean
+  children?: React.ReactNode
+}) {
   const { space: s, update } = useSpace()
   const ids = ordered(s)
   const active = visibleActions(s)
   return (
     <section className="card studio preferences">
       <p className="eyebrow">Personalisierung</p>
-      <h2>Meine Lebensbereiche</h2>
-      <details>
-        <summary>Navigation</summary>
-        <p>
-          Favoriten stehen zuerst. Ausblenden erhält deine Daten. Hausaufgaben
-          bleiben in Schule verfügbar.
-        </p>
-        {ids.map((id, i) => {
-          const { icon: Icon, label, description } = modules[id]
-          const favorite = s.favorites.includes(id)
-          const group = ids.filter((k) => s.favorites.includes(k) === favorite)
-          return (
-            <div
-              key={id}
-              className="pref-row"
-              draggable
-              onDragStart={(e) =>
-                e.dataTransfer.setData('application/x-life-area', id)
-              }
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault()
-                const from = ids.findIndex(
-                  (key) =>
-                    key === e.dataTransfer.getData('application/x-life-area'),
-                )
-                if (from >= 0 && from !== i && group.includes(ids[from]))
-                  update((v) => ({ ...v, order: move(ids, from, i - from) }))
-              }}
-            >
-              <label>
-                <input
-                  type="checkbox"
-                  checked={!s.hidden.includes(id)}
-                  onChange={() =>
-                    update((v) => ({ ...v, hidden: toggle(v.hidden, id) }))
+      {!compact && (
+        <>
+          <h2>Meine Lebensbereiche</h2>
+          <details>
+            <summary>Navigation</summary>
+            <p>
+              Favoriten stehen zuerst. Ausblenden erhält deine Daten.
+              Hausaufgaben bleiben in Schule verfügbar.
+            </p>
+            {ids.map((id, i) => {
+              const { icon: Icon, label, description } = modules[id]
+              const favorite = s.favorites.includes(id)
+              const group = ids.filter(
+                (k) => s.favorites.includes(k) === favorite,
+              )
+              return (
+                <div
+                  key={id}
+                  className="pref-row"
+                  draggable
+                  onDragStart={(e) =>
+                    e.dataTransfer.setData('application/x-life-area', id)
                   }
-                />
-                <Icon size={18} />
-                {label}
-              </label>
-              <button
-                aria-pressed={favorite}
-                aria-label={label + ' favorisieren'}
-                onClick={() =>
-                  update((v) => ({ ...v, favorites: toggle(v.favorites, id) }))
-                }
-              >
-                <Star size={16} fill={favorite ? 'currentColor' : 'none'} />
-              </button>
-              <Shift
-                name={label}
-                index={group.indexOf(id)}
-                total={group.length}
-                shift={(n) => update((v) => ({ ...v, order: move(ids, i, n) }))}
-              />
-              <small>{description}</small>
-            </div>
-          )
-        })}
-        <button
-          onClick={() =>
-            update((v) => ({ ...v, order: [...areaIds], favorites: [] }))
-          }
-        >
-          Standardreihenfolge
-        </button>
-      </details>
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    const from = ids.findIndex(
+                      (key) =>
+                        key ===
+                        e.dataTransfer.getData('application/x-life-area'),
+                    )
+                    if (from >= 0 && from !== i && group.includes(ids[from]))
+                      update((v) => ({
+                        ...v,
+                        order: move(ids, from, i - from),
+                      }))
+                  }}
+                >
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={!s.hidden.includes(id)}
+                      onChange={() =>
+                        update((v) => ({ ...v, hidden: toggle(v.hidden, id) }))
+                      }
+                    />
+                    <Icon size={18} />
+                    {label}
+                  </label>
+                  <button
+                    aria-pressed={favorite}
+                    aria-label={label + ' favorisieren'}
+                    onClick={() =>
+                      update((v) => ({
+                        ...v,
+                        favorites: toggle(v.favorites, id),
+                      }))
+                    }
+                  >
+                    <Star size={16} fill={favorite ? 'currentColor' : 'none'} />
+                  </button>
+                  <Shift
+                    name={label}
+                    index={group.indexOf(id)}
+                    total={group.length}
+                    shift={(n) =>
+                      update((v) => ({ ...v, order: move(ids, i, n) }))
+                    }
+                  />
+                  <small>{description}</small>
+                </div>
+              )
+            })}
+            <button
+              onClick={() =>
+                update((v) => ({ ...v, order: [...areaIds], favorites: [] }))
+              }
+            >
+              Standardreihenfolge
+            </button>
+          </details>
+        </>
+      )}
       <details>
         <summary>Schnellaktionen · {s.actions.length}/4</summary>
         <p>
@@ -159,6 +180,7 @@ export function Preferences() {
           Standardaktionen
         </button>
       </details>
+      {children}
     </section>
   )
 }

@@ -1,4 +1,13 @@
-import { registered } from '../lib/modules'
+import { Board } from '../components/Board'
+import { StudyTimer } from '../components/StudyTimer'
+import {
+  labels,
+  standard,
+  toggle,
+  widget,
+  type Widget,
+  type Area,
+} from '../lib/personal'
 import { useSpace } from '../hooks/useSpace'
 import { iconInk } from '../lib/iconInk'
 import { useClock } from '../hooks/useClock'
@@ -32,7 +41,6 @@ import {
   toDateKey,
 } from '../lib/schoolCalculations'
 
-const today = new Date()
 const HabitRadar = lazy(() => import('../components/HabitRadar'))
 
 interface DashboardProps {
@@ -41,6 +49,7 @@ interface DashboardProps {
   categories: TaskCategory[]
   sportActivities: SportActivity[]
   sportCategories: SportCategory[]
+  setSchoolData: React.Dispatch<React.SetStateAction<SchoolData>>
   schoolData: SchoolData
   goalYear: number
   readingData: ReadingData
@@ -51,6 +60,8 @@ interface DashboardProps {
 }
 
 export function Dashboard({
+  setSchoolData,
+  categories,
   goalYear,
   habits,
   tasks,
@@ -64,9 +75,8 @@ export function Dashboard({
   onSaveReading,
   onNavigate,
 }: DashboardProps) {
-  const widgets = registered(useSpace().space)
-    .filter((entry) => entry.active)
-    .flatMap((entry) => entry.widgets)
+  const { space, update } = useSpace()
+  const today = useClock()
   const [period, setPeriod] = useState<HabitPeriod>('week')
   const [progressBookId, setProgressBookId] = useState<string>()
   const todayKey = getTodayKey()
@@ -119,7 +129,8 @@ export function Dashboard({
     exams,
     next,
     homework: openHomework,
-  } = schoolOverview(schoolData, tasks, useClock(), 'A')
+    plan,
+  } = schoolOverview(schoolData, tasks, today, 'A')
   const schoolWeekMinutes = learningMinutes(
     schoolData.learningSessions,
     toDateKey(startOfWeek(today)),
@@ -137,257 +148,414 @@ export function Dashboard({
     (book) => book.id === progressBookId,
   )
 
+  function list(id: Widget, rows: string[], area: Area) {
+    return (
+      <section className="card">
+        <h2>{labels[id]}</h2>
+        {rows.slice(0, 6).map((v, i) => (
+          <p key={i}>{v}</p>
+        ))}
+        {!rows.length && <p>Keine Einträge</p>}
+        <button className="button secondary" onClick={() => onNavigate(area)}>
+          Öffnen
+        </button>
+      </section>
+    )
+  }
+  function group(
+    area: Area,
+    items: { id: string; name: string }[],
+  ): [string, string, Area][] {
+    return space.hidden.includes(area)
+      ? []
+      : items.map((v) => [area + ':' + v.id, v.name, area])
+  }
+  const choices = [
+    ...group('habits', activeHabits),
+    ...group(
+      'school',
+      schoolData.subjects.filter((s) => !s.isArchived),
+    ),
+    ...group(
+      'tasks',
+      categories.filter((c) => !c.archived),
+    ),
+    ...group(
+      'sport',
+      sportCategories.filter((c) => !c.archived),
+    ),
+  ]
+  const favorites = [
+    ...choices.filter(([id]) => space.stars?.includes(id)),
+    ...group(
+      'notes',
+      space.notes
+        .filter((n) => n.favorite && !n.deletedAt && !n.archived)
+        .map((n) => ({
+          id: n.id,
+          name: n.title || n.text.slice(0, 30) || 'Notiz',
+        })),
+    ),
+  ]
   return (
     <div className="page">
-      <header className="page-header">
+      <Board
+        cards={{
+          tasks: (
+            <section className="dashboard-task-section card">
+              <div className="card-heading">
+                <div>
+                  <p className="eyebrow">Aufgaben</p>
+                  <h2>Deine Termine</h2>
+                </div>
+              </div>
+
+              <div className="task-dashboard-stats">
+                <div>
+                  <strong>{taskCounts.today.length}</strong>
+                  <span>Heute</span>
+                </div>
+                <div>
+                  <strong>{taskCounts.overdue.length}</strong>
+                  <span>Überfällig</span>
+                </div>
+                <div>
+                  <strong>{taskCounts.upcoming.length}</strong>
+                  <span>Anstehend</span>
+                </div>
+                <div>
+                  <strong>{taskCounts.completed}</strong>
+                  <span>Erledigt</span>
+                </div>
+              </div>
+
+              <div className="task-progress">
+                <div>
+                  <span>Aufgabenfortschritt</span>
+                  <strong>{taskCounts.progress}%</strong>
+                </div>
+                <div className="task-progress-track">
+                  <span style={{ width: `${taskCounts.progress}%` }} />
+                </div>
+              </div>
+
+              <div className="dashboard-task-list">
+                {taskOverview.map(({ task, date, label }) => (
+                  <button
+                    key={`${task.id}-${date}`}
+                    type="button"
+                    onClick={() => onToggleTask(task, date)}
+                  >
+                    <span className="task-mini-check" />
+                    <span>
+                      <strong>{task.title}</strong>
+                      <small>{label}</small>
+                    </span>
+                    <ChevronRight size={17} />
+                  </button>
+                ))}
+                {taskOverview.length === 0 && (
+                  <div className="empty-state">
+                    Keine offenen Aufgaben. Alles erledigt!
+                  </div>
+                )}
+              </div>
+            </section>
+          ),
+          sport: (
+            <section className="card dashboard-sport-section">
+              <div className="card-heading">
+                <div>
+                  <p className="eyebrow">Sport</p>
+                  <h2>Aktivität im Überblick</h2>
+                </div>
+              </div>
+              <div className="dashboard-sport-stats">
+                <div>
+                  <strong>{sportWeek.totalActivities}</strong>
+                  <span>Diese Woche</span>
+                </div>
+                <div>
+                  <strong>{sportMonth.totalActivities}</strong>
+                  <span>Dieser Monat</span>
+                </div>
+                <div>
+                  <strong>{sportYear.totalActivities}</strong>
+                  <span>Jahr 2027</span>
+                </div>
+              </div>
+            </section>
+          ),
+          today: (
+            <section className="card today-habits">
+              <div className="card-heading">
+                <div>
+                  <p className="eyebrow">Heute</p>
+                  <h2>Meine Habits</h2>
+                </div>
+              </div>
+              <div className="today-list">
+                {activeHabits.map((habit) => {
+                  const done = habit.entries.includes(todayKey)
+                  return (
+                    <button
+                      key={habit.id}
+                      type="button"
+                      className={done ? 'done' : ''}
+                      onClick={() => onToggleEntry(habit.id, todayKey)}
+                    >
+                      <span
+                        className="today-icon"
+                        style={{
+                          backgroundColor: habit.color,
+                          color: iconInk(habit.color),
+                        }}
+                      >
+                        <HabitIcon name={habit.icon} />
+                      </span>
+                      <span>
+                        <strong>{habit.name}</strong>
+                        <small>{done ? 'Erledigt' : 'Noch offen'}</small>
+                      </span>
+                      <span className="today-check">{done ? '✓' : ''}</span>
+                    </button>
+                  )
+                })}
+                {activeHabits.length === 0 && (
+                  <div className="empty-state">
+                    Noch keine Habits. Lege deinen ersten Habit an.
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => onNavigate('habits')}
+              >
+                Habits verwalten
+                <ChevronRight size={18} />
+              </button>
+            </section>
+          ),
+          reading: (
+            <section className="card dashboard-reading-card">
+              <div className="card-heading">
+                <div>
+                  <p className="eyebrow">Lesen</p>
+                  <h2>Jahresleseziel</h2>
+                </div>
+                <button type="button" onClick={() => onNavigate('reading')}>
+                  Öffnen
+                </button>
+              </div>
+              <strong>
+                {readingGoalStats.completedBooks} / {readingGoal?.books ?? 12}{' '}
+                Bücher · {goalYear}
+              </strong>
+              <div className="reading-progress-track">
+                <i style={{ width: `${readingGoalStats.bookPercentage}%` }} />
+              </div>
+              <p>{readingBooks.length} aktuell am Lesen</p>
+              {readingBooks.slice(0, 2).map((book) => (
+                <button
+                  key={book.id}
+                  type="button"
+                  onClick={() => setProgressBookId(book.id)}
+                >
+                  {book.title} · Seite {book.currentPage}
+                </button>
+              ))}
+            </section>
+          ),
+          year: (
+            <section className="year-progress card">
+              <div>
+                <p className="eyebrow">Jahresfortschritt 2027</p>
+                <div className="progress-number">
+                  {yearProgress.percentage} %
+                </div>
+                <p>
+                  {yearProgress.elapsedDays} Tage vergangen ·{' '}
+                  {yearProgress.remainingDays} Tage verbleibend
+                </p>
+              </div>
+              <div
+                className="progress-ring"
+                style={{
+                  background: `conic-gradient(#78668E ${yearProgress.percentage}%, #EBE5F3 0)`,
+                }}
+              >
+                <span>{yearProgress.percentage}%</span>
+              </div>
+            </section>
+          ),
+          school: (
+            <SummaryCard
+              icon={GraduationCap}
+              title="Schule"
+              value={summary}
+              detail={[
+                ...exams
+                  .slice(0, 2)
+                  .map((e) => e.name + ' in ' + e.days + ' Tagen'),
+                openHomework.length +
+                  ' offen (' +
+                  openHomework.filter((t) => t.late).length +
+                  ' überfällig)',
+                ...openHomework
+                  .slice(0, 2)
+                  .map((t) => t.title + ' bis ' + t.due),
+                schoolWeekMinutes + ' min gelernt',
+                next ? 'A-Woche · ' + next.startTime + ' Uhr' : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              page="school"
+              onNavigate={onNavigate}
+            />
+          ),
+          radar: (
+            <Suspense
+              fallback={
+                <section className="card radar-card">
+                  <div className="empty-state">Diagramm wird geladen...</div>
+                </section>
+              }
+            >
+              <HabitRadar
+                data={mainProgress}
+                period={period}
+                onPeriodChange={setPeriod}
+              />
+            </Suspense>
+          ),
+          due: list(
+            'due',
+            taskCounts.today.map((t) => t.title),
+            'tasks',
+          ),
+          soon: list(
+            'soon',
+            taskCounts.upcoming.map((t) => t.title),
+            'tasks',
+          ),
+          late: list(
+            'late',
+            taskCounts.overdue.map((t) => t.title),
+            'tasks',
+          ),
+          training: list(
+            'training',
+            [sportWeek.totalHours + ' h diese Woche'],
+            'sport',
+          ),
+          plan: list(
+            'plan',
+            plan
+              .filter((p) => p.exception !== 'cancelled')
+              .map(
+                (p) =>
+                  p.startTime +
+                  ' · ' +
+                  (schoolData.subjects.find((v) => v.id === p.subjectId)
+                    ?.name ?? 'Unterricht'),
+              ),
+            'school',
+          ),
+          exams: list(
+            'exams',
+            exams.map((e) => e.date + ' · ' + e.name),
+            'school',
+          ),
+          homework: list(
+            'homework',
+            openHomework.map((t) => t.title + ' · ' + t.due),
+            'school',
+          ),
+          timer: (
+            <section className="card">
+              <StudyTimer data={schoolData} setData={setSchoolData} />
+            </section>
+          ),
+          learning: list(
+            'learning',
+            [schoolWeekMinutes + ' min diese Woche'],
+            'school',
+          ),
+          books: list(
+            'books',
+            readingBooks.map((b) => b.title + ' · S. ' + b.currentPage),
+            'reading',
+          ),
+          pins: list(
+            'pins',
+            space.notes
+              .filter((n) => n.pinned && !n.deletedAt && !n.archived)
+              .map(
+                (n) => n.title || n.text || n.items[0]?.text || 'Checkliste',
+              ),
+            'notes',
+          ),
+          streak: list(
+            'streak',
+            activeHabits.map((h) => {
+              const d = new Date(today)
+              if (!h.entries.includes(todayKey)) d.setDate(d.getDate() - 1)
+              let days = 0
+              const entries = new Set(h.entries)
+              while (entries.has(toDateKey(d))) {
+                days++
+                d.setDate(d.getDate() - 1)
+              }
+              return h.name + ' · ' + days + ' Tage in Folge'
+            }),
+            'habits',
+          ),
+          stars: (
+            <section className="card">
+              <h2>Favoriten</h2>
+              {favorites.map(([id, name, page]) => (
+                <button
+                  key={id}
+                  className="button secondary"
+                  onClick={() => onNavigate(page)}
+                >
+                  {name}
+                </button>
+              ))}
+              {!favorites.length && <p>Noch keine Favoriten ausgewählt.</p>}
+            </section>
+          ),
+        }}
+      >
         <div>
           <p className="eyebrow">Willkommen zurück</p>
           <h1>Mein Jahr 2027</h1>
           <p className="page-subtitle">{formatGermanDate(today)}</p>
         </div>
-
-        {widgets.includes('tasks') && (
-          <section className="dashboard-task-section card">
-            <div className="card-heading">
-              <div>
-                <p className="eyebrow">Aufgaben</p>
-                <h2>Deine Termine</h2>
-              </div>
-            </div>
-
-            <div className="task-dashboard-stats">
-              <div>
-                <strong>{taskCounts.today.length}</strong>
-                <span>Heute</span>
-              </div>
-              <div>
-                <strong>{taskCounts.overdue.length}</strong>
-                <span>Überfällig</span>
-              </div>
-              <div>
-                <strong>{taskCounts.upcoming.length}</strong>
-                <span>Anstehend</span>
-              </div>
-              <div>
-                <strong>{taskCounts.completed}</strong>
-                <span>Erledigt</span>
-              </div>
-            </div>
-
-            <div className="task-progress">
-              <div>
-                <span>Aufgabenfortschritt</span>
-                <strong>{taskCounts.progress}%</strong>
-              </div>
-              <div className="task-progress-track">
-                <span style={{ width: `${taskCounts.progress}%` }} />
-              </div>
-            </div>
-
-            <div className="dashboard-task-list">
-              {taskOverview.map(({ task, date, label }) => (
-                <button
-                  key={`${task.id}-${date}`}
-                  type="button"
-                  onClick={() => onToggleTask(task, date)}
-                >
-                  <span className="task-mini-check" />
-                  <span>
-                    <strong>{task.title}</strong>
-                    <small>{label}</small>
-                  </span>
-                  <ChevronRight size={17} />
-                </button>
-              ))}
-              {taskOverview.length === 0 && (
-                <div className="empty-state">
-                  Keine offenen Aufgaben. Alles erledigt!
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-        {widgets.includes('today') && (
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => onNavigate('habits')}
-          >
-            Habits verwalten
-            <ChevronRight size={18} />
-          </button>
-        )}
-      </header>
-
-      {widgets.includes('sport') && (
-        <section className="card dashboard-sport-section">
-          <div className="card-heading">
-            <div>
-              <p className="eyebrow">Sport</p>
-              <h2>Aktivität im Überblick</h2>
-            </div>
-          </div>
-          <div className="dashboard-sport-stats">
-            <div>
-              <strong>{sportWeek.totalActivities}</strong>
-              <span>Diese Woche</span>
-            </div>
-            <div>
-              <strong>{sportMonth.totalActivities}</strong>
-              <span>Dieser Monat</span>
-            </div>
-            <div>
-              <strong>{sportYear.totalActivities}</strong>
-              <span>Jahr 2027</span>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="year-progress card">
-        <div>
-          <p className="eyebrow">Jahresfortschritt 2027</p>
-          <div className="progress-number">{yearProgress.percentage} %</div>
-          <p>
-            {yearProgress.elapsedDays} Tage vergangen ·{' '}
-            {yearProgress.remainingDays} Tage verbleibend
-          </p>
+      </Board>
+      <details className="favorite-config">
+        <summary>Favoriten auswählen</summary>
+        <div className="note-tools">
+          {choices.map(([id, name]) => (
+            <button
+              key={id}
+              aria-pressed={space.stars?.includes(id) ?? false}
+              onClick={() =>
+                update((s) => ({
+                  ...s,
+                  stars: toggle(s.stars ?? [], id),
+                  layout: (s.layout ?? standard).some((c) => c.id === 'stars')
+                    ? s.layout
+                    : [widget('stars'), ...(s.layout ?? standard)],
+                }))
+              }
+            >
+              {name}
+            </button>
+          ))}
         </div>
-        <div
-          className="progress-ring"
-          style={{
-            background: `conic-gradient(#78668E ${yearProgress.percentage}%, #EBE5F3 0)`,
-          }}
-        >
-          <span>{yearProgress.percentage}%</span>
-        </div>
-      </section>
-
-      {widgets.includes('today') && (
-        <div className="dashboard-grid">
-          <Suspense
-            fallback={
-              <section className="card radar-card">
-                <div className="empty-state">Diagramm wird geladen...</div>
-              </section>
-            }
-          >
-            <HabitRadar
-              data={mainProgress}
-              period={period}
-              onPeriodChange={setPeriod}
-            />
-          </Suspense>
-
-          <section className="card today-habits">
-            <div className="card-heading">
-              <div>
-                <p className="eyebrow">Heute</p>
-                <h2>Meine Habits</h2>
-              </div>
-            </div>
-            <div className="today-list">
-              {activeHabits.map((habit) => {
-                const done = habit.entries.includes(todayKey)
-                return (
-                  <button
-                    key={habit.id}
-                    type="button"
-                    className={done ? 'done' : ''}
-                    onClick={() => onToggleEntry(habit.id, todayKey)}
-                  >
-                    <span
-                      className="today-icon"
-                      style={{
-                        backgroundColor: habit.color,
-                        color: iconInk(habit.color),
-                      }}
-                    >
-                      <HabitIcon name={habit.icon} />
-                    </span>
-                    <span>
-                      <strong>{habit.name}</strong>
-                      <small>{done ? 'Erledigt' : 'Noch offen'}</small>
-                    </span>
-                    <span className="today-check">{done ? '✓' : ''}</span>
-                  </button>
-                )
-              })}
-              {activeHabits.length === 0 && (
-                <div className="empty-state">
-                  Noch keine Habits. Lege deinen ersten Habit an.
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
-      )}
-
-      {(widgets.includes('reading') || widgets.includes('school')) && (
-        <section className="section-heading">
-          <div>
-            <p className="eyebrow">Überblick</p>
-            <h2>Dein Jahr auf einen Blick</h2>
-          </div>
-        </section>
-      )}
-
-      <div className="summary-grid">
-        {widgets.includes('reading') && (
-          <section className="card dashboard-reading-card">
-            <div className="card-heading">
-              <div>
-                <p className="eyebrow">Lesen</p>
-                <h2>Jahresleseziel</h2>
-              </div>
-              <button type="button" onClick={() => onNavigate('reading')}>
-                Öffnen
-              </button>
-            </div>
-            <strong>
-              {readingGoalStats.completedBooks} / {readingGoal?.books ?? 12}{' '}
-              Bücher · {goalYear}
-            </strong>
-            <div className="reading-progress-track">
-              <i style={{ width: `${readingGoalStats.bookPercentage}%` }} />
-            </div>
-            <p>{readingBooks.length} aktuell am Lesen</p>
-            {readingBooks.slice(0, 2).map((book) => (
-              <button
-                key={book.id}
-                type="button"
-                onClick={() => setProgressBookId(book.id)}
-              >
-                {book.title} · Seite {book.currentPage}
-              </button>
-            ))}
-          </section>
-        )}
-        {widgets.includes('school') && (
-          <SummaryCard
-            icon={GraduationCap}
-            title="Schule"
-            value={summary}
-            detail={[
-              ...exams
-                .slice(0, 2)
-                .map((e) => e.name + ' in ' + e.days + ' Tagen'),
-              openHomework.length +
-                ' offen (' +
-                openHomework.filter((t) => t.late).length +
-                ' überfällig)',
-              ...openHomework.slice(0, 2).map((t) => t.title + ' bis ' + t.due),
-              schoolWeekMinutes + ' min gelernt',
-              next ? 'A-Woche · ' + next.startTime + ' Uhr' : '',
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-            page="school"
-            onNavigate={onNavigate}
-          />
-        )}
-      </div>
-
+      </details>
       {progressBook && (
         <ReadingProgressModal
           book={progressBook}

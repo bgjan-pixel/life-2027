@@ -1,3 +1,6 @@
+import { Theme, Setup } from './components/Setup'
+import { appStorage } from './lib/storage'
+import './design.css'
 import { pageFromHash } from './lib/auth/authCallback'
 import { lazy, Suspense, useState } from 'react'
 import { AppLayout, type AppPage } from './components/AppLayout'
@@ -39,6 +42,9 @@ function App() {
   return <ProfileApp key={owner} owner={owner} />
 }
 function ProfileApp({ owner }: { owner: string }) {
+  const [setup, showSetup] = useState(
+    () => !window.location.hash && appStorage.initialize().state === 'missing',
+  )
   const personal = usePersonalSpace(owner)
   const [requested, setPage] = useState(() =>
     pageFromHash(window.location.hash),
@@ -187,204 +193,225 @@ function ProfileApp({ owner }: { owner: string }) {
 
   return (
     <PersonalContext.Provider value={personal}>
-      <AppLayout page={page} onNavigate={navigate}>
-        {personal.error && <p role="alert">{personal.error}</p>}
-        {page === 'notes' && <NotesPage />}
-        {page === 'dashboard' && (
-          <Dashboard
-            goalYear={goalYear}
-            habits={habits}
-            tasks={tasks}
-            categories={categories}
-            sportActivities={sportActivities}
-            sportCategories={sportCategories}
-            schoolData={schoolData}
-            readingData={readingData}
-            onToggleEntry={toggleEntry}
-            onToggleTask={toggleTask}
-            onSaveReading={setReadingData}
-            onNavigate={navigate}
-          />
-        )}
-        {page === 'habits' && (
-          <HabitsPage
-            habits={habits}
-            onSave={saveHabit}
-            onToggleEntry={toggleEntry}
-            onArchive={archiveHabit}
-            onDelete={deleteHabit}
-            onNavigate={navigate}
-          />
-        )}
-        {page === 'tasks' && (
-          <TasksPage
-            removeCategory={(id) => {
-              if (!tasks.some((t) => t.categoryId === id))
-                setCategories((items) => items.filter((i) => i.id !== id))
-            }}
-            tasks={tasks}
-            categories={categories}
-            onSave={saveTask}
-            onDelete={deleteTask}
-            onToggle={toggleTask}
-            onCreateCategory={createCategory}
-            onNavigate={navigate}
-          />
-        )}
-        {page === 'sport' && (
-          <Suspense
-            fallback={
-              <div className="page">
-                <div className="empty-state">Sportbereich wird geladen...</div>
-              </div>
-            }
-          >
-            <SportPage
-              setCategories={setSportCategories}
-              activities={sportActivities}
-              categories={sportCategories}
-              onSaveActivity={saveSportActivity}
-              onDeleteActivity={deleteSportActivity}
-              onCreateCategory={createSportCategory}
-              onNavigate={navigate}
-            />
-          </Suspense>
-        )}
-        {page === 'school' && (
-          <Suspense
-            fallback={
-              <div className="page">
-                <div className="empty-state">Schulbereich wird geladen...</div>
-              </div>
-            }
-          >
-            <SchoolPage
-              data={schoolData}
-              setData={setSchoolData}
-              tasks={tasks}
-              onSaveTask={saveTask}
-              onDeleteTask={deleteTask}
-              onToggleTask={toggleTask}
-              onNavigate={navigate}
-            />
-          </Suspense>
-        )}
-        {page === 'reading' && (
-          <Suspense
-            fallback={
-              <div className="page">
-                <div className="empty-state">Lesebereich wird geladen...</div>
-              </div>
-            }
-          >
-            <ReadingPage
+      <Theme />
+      {setup && page === 'dashboard' ? (
+        <Setup
+          finish={() => showSetup(false)}
+          saveHabit={saveHabit}
+          sport={createSportCategory}
+          school={schoolData}
+          reading={readingData}
+          categories={sportCategories}
+          setSchool={setSchoolData}
+          setReading={setReadingData}
+        />
+      ) : (
+        <AppLayout page={page} onNavigate={navigate}>
+          {personal.error && <p role="alert">{personal.error}</p>}
+          {page === 'notes' && <NotesPage />}
+          {page === 'dashboard' && (
+            <Dashboard
+              setSchoolData={setSchoolData}
               goalYear={goalYear}
-              setGoalYear={setGoalYear}
-              data={readingData}
-              setData={setReadingData}
-              onNavigate={navigate}
-            />
-          </Suspense>
-        )}
-        {page === 'statistics' && (
-          <Suspense
-            fallback={
-              <div className="page">
-                <div className="empty-state">Statistiken werden geladen...</div>
-              </div>
-            }
-          >
-            <StatisticsPage
-              focus={focus}
               habits={habits}
               tasks={tasks}
-              taskCategories={categories}
+              categories={categories}
               sportActivities={sportActivities}
               sportCategories={sportCategories}
               schoolData={schoolData}
               readingData={readingData}
+              onToggleEntry={toggleEntry}
+              onToggleTask={toggleTask}
+              onSaveReading={setReadingData}
+              onNavigate={navigate}
             />
-          </Suspense>
-        )}
-        {page === 'settings' && <SettingsPage onNavigate={navigate} />}
-        {authPages.includes(page as (typeof authPages)[number]) && (
-          <AuthPage
-            key={page}
-            mode={page.replace('auth-', '') as AuthPageMode}
-            onNavigate={navigate}
-          />
-        )}
-        {!authPages.includes(page as (typeof authPages)[number]) && (
-          <QuickActions key={page}>
-            {(action, close) => {
-              switch (action) {
-                case 'note':
-                  return <NoteEditor close={close} />
-                case 'task':
-                  return (
-                    <TaskForm
-                      categories={categories}
-                      onCreateCategory={createCategory}
-                      onSave={(t) => {
-                        saveTask(t)
-                        close()
-                      }}
-                      onClose={close}
-                    />
-                  )
-                case 'training':
-                  return (
-                    <SportForm
-                      categories={sportCategories}
-                      onCreateCategory={createSportCategory}
-                      onSave={(t) => {
-                        saveSportActivity(t)
-                        close()
-                      }}
-                      onClose={close}
-                    />
-                  )
-                case 'habit':
-                  return (
-                    <HabitForm
-                      onSave={(t) => {
-                        saveHabit(t)
-                        close()
-                      }}
-                      onClose={close}
-                    />
-                  )
-                case 'book':
-                  return (
-                    <ReadingPage
-                      quick="book"
-                      finish={close}
-                      goalYear={goalYear}
-                      setGoalYear={setGoalYear}
-                      data={readingData}
-                      setData={setReadingData}
-                      onNavigate={navigate}
-                    />
-                  )
-                default:
-                  return (
-                    <SchoolPage
-                      quick={action}
-                      finish={close}
-                      data={schoolData}
-                      setData={setSchoolData}
-                      tasks={tasks}
-                      onSaveTask={saveTask}
-                      onDeleteTask={deleteTask}
-                      onToggleTask={toggleTask}
-                      onNavigate={navigate}
-                    />
-                  )
+          )}
+          {page === 'habits' && (
+            <HabitsPage
+              habits={habits}
+              onSave={saveHabit}
+              onToggleEntry={toggleEntry}
+              onArchive={archiveHabit}
+              onDelete={deleteHabit}
+              onNavigate={navigate}
+            />
+          )}
+          {page === 'tasks' && (
+            <TasksPage
+              removeCategory={(id) => {
+                if (!tasks.some((t) => t.categoryId === id))
+                  setCategories((items) => items.filter((i) => i.id !== id))
+              }}
+              tasks={tasks}
+              categories={categories}
+              onSave={saveTask}
+              onDelete={deleteTask}
+              onToggle={toggleTask}
+              onCreateCategory={createCategory}
+              onNavigate={navigate}
+            />
+          )}
+          {page === 'sport' && (
+            <Suspense
+              fallback={
+                <div className="page">
+                  <div className="empty-state">
+                    Sportbereich wird geladen...
+                  </div>
+                </div>
               }
-            }}
-          </QuickActions>
-        )}
-      </AppLayout>
+            >
+              <SportPage
+                setCategories={setSportCategories}
+                activities={sportActivities}
+                categories={sportCategories}
+                onSaveActivity={saveSportActivity}
+                onDeleteActivity={deleteSportActivity}
+                onCreateCategory={createSportCategory}
+                onNavigate={navigate}
+              />
+            </Suspense>
+          )}
+          {page === 'school' && (
+            <Suspense
+              fallback={
+                <div className="page">
+                  <div className="empty-state">
+                    Schulbereich wird geladen...
+                  </div>
+                </div>
+              }
+            >
+              <SchoolPage
+                data={schoolData}
+                setData={setSchoolData}
+                tasks={tasks}
+                onSaveTask={saveTask}
+                onDeleteTask={deleteTask}
+                onToggleTask={toggleTask}
+                onNavigate={navigate}
+              />
+            </Suspense>
+          )}
+          {page === 'reading' && (
+            <Suspense
+              fallback={
+                <div className="page">
+                  <div className="empty-state">Lesebereich wird geladen...</div>
+                </div>
+              }
+            >
+              <ReadingPage
+                goalYear={goalYear}
+                setGoalYear={setGoalYear}
+                data={readingData}
+                setData={setReadingData}
+                onNavigate={navigate}
+              />
+            </Suspense>
+          )}
+          {page === 'statistics' && (
+            <Suspense
+              fallback={
+                <div className="page">
+                  <div className="empty-state">
+                    Statistiken werden geladen...
+                  </div>
+                </div>
+              }
+            >
+              <StatisticsPage
+                focus={focus}
+                habits={habits}
+                tasks={tasks}
+                taskCategories={categories}
+                sportActivities={sportActivities}
+                sportCategories={sportCategories}
+                schoolData={schoolData}
+                readingData={readingData}
+              />
+            </Suspense>
+          )}
+          {page === 'settings' && <SettingsPage onNavigate={navigate} />}
+          {authPages.includes(page as (typeof authPages)[number]) && (
+            <AuthPage
+              key={page}
+              mode={page.replace('auth-', '') as AuthPageMode}
+              onNavigate={navigate}
+            />
+          )}
+          {!authPages.includes(page as (typeof authPages)[number]) && (
+            <QuickActions key={page}>
+              {(action, close) => {
+                switch (action) {
+                  case 'note':
+                    return <NoteEditor close={close} />
+                  case 'task':
+                    return (
+                      <TaskForm
+                        categories={categories}
+                        onCreateCategory={createCategory}
+                        onSave={(t) => {
+                          saveTask(t)
+                          close()
+                        }}
+                        onClose={close}
+                      />
+                    )
+                  case 'training':
+                    return (
+                      <SportForm
+                        categories={sportCategories}
+                        onCreateCategory={createSportCategory}
+                        onSave={(t) => {
+                          saveSportActivity(t)
+                          close()
+                        }}
+                        onClose={close}
+                      />
+                    )
+                  case 'habit':
+                    return (
+                      <HabitForm
+                        onSave={(t) => {
+                          saveHabit(t)
+                          close()
+                        }}
+                        onClose={close}
+                      />
+                    )
+                  case 'book':
+                    return (
+                      <ReadingPage
+                        quick="book"
+                        finish={close}
+                        goalYear={goalYear}
+                        setGoalYear={setGoalYear}
+                        data={readingData}
+                        setData={setReadingData}
+                        onNavigate={navigate}
+                      />
+                    )
+                  default:
+                    return (
+                      <SchoolPage
+                        quick={action}
+                        finish={close}
+                        data={schoolData}
+                        setData={setSchoolData}
+                        tasks={tasks}
+                        onSaveTask={saveTask}
+                        onDeleteTask={deleteTask}
+                        onToggleTask={toggleTask}
+                        onNavigate={navigate}
+                      />
+                    )
+                }
+              }}
+            </QuickActions>
+          )}
+        </AppLayout>
+      )}
     </PersonalContext.Provider>
   )
 }

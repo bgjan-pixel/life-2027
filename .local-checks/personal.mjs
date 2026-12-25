@@ -79,7 +79,10 @@ try {
       .locator('.preferences')
       .getByLabel('Sport', { exact: true })
       .uncheck()
-    await page.locator('.preferences summary').last().click()
+    await page
+      .locator('.preferences summary')
+      .filter({ hasText: 'Schnellaktionen' })
+      .click()
     await page
       .locator('.preferences')
       .getByLabel('Buch', { exact: true })
@@ -106,7 +109,10 @@ try {
     await prefs.locator('summary').first().click()
     await prefs.getByLabel('Aufgaben', { exact: true }).uncheck()
     await prefs.getByLabel('Sport', { exact: true }).check()
-    await prefs.locator('summary').last().click()
+    await prefs
+      .locator('summary')
+      .filter({ hasText: 'Schnellaktionen' })
+      .click()
     await prefs.getByLabel('Buch', { exact: true }).uncheck()
     await prefs.getByLabel('Hausaufgabe', { exact: true }).check()
     await go('dashboard')
