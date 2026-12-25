@@ -210,9 +210,10 @@ const focus = z
     topic: z.string().optional(),
     note: z.string().optional(),
     ending: z.boolean().optional(),
+    endedAt: z.iso.datetime().optional(),
   })
   .strict()
-  .refine((t) => !t.running || !!t.startedAt)
+  .refine((t) => (!t.running || !!t.startedAt) && (!t.endedAt || (t.ending && !t.running)))
 export type Focus = z.infer<typeof focus>
 const session = z
   .object({

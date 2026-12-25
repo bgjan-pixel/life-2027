@@ -1,7 +1,13 @@
 import { useEffect, useState, useRef } from 'react'
 import { Coffee, Expand, Hourglass, Clock, Timer } from 'lucide-react'
 import type { Focus } from '../lib/personal'
-import { timerState, completeFocus, pauseFocus } from '../lib/focusTimer'
+import { FocusSummary } from './FocusSummary'
+import {
+  duration,
+  timerState,
+  completeFocus,
+  pauseFocus,
+} from '../lib/focusTimer'
 import { useSpace } from '../hooks/useSpace'
 const modes = [
   ['pomodoro', 'Pomodoro 25/5', Coffee],
@@ -9,16 +15,6 @@ const modes = [
   ['stopwatch', 'Stoppuhr', Clock],
   ['custom', 'Individuell', Timer],
 ] as const
-function duration(seconds: number) {
-  return [
-    Math.floor(seconds / 3600),
-    Math.floor(seconds / 60) % 60,
-    seconds % 60,
-  ]
-    .map((n) => String(n).padStart(2, '0'))
-    .join(':')
-}
-
 export function FocusDialog({ close }: { close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -113,6 +109,7 @@ export function StudyTimer({
             running: true,
             startedAt: new Date(time).toISOString(),
             ending: false,
+            endedAt: undefined,
           },
     )
   }
@@ -201,7 +198,7 @@ export function StudyTimer({
             <div className="form-grid">
               {(['focusMinutes', 'breakMinutes'] as const).map((k) => (
                 <label key={k}>
-                  {k === 'focusMinutes' ? 'Lernminuten' : 'Pausenminuten'}
+                  {k === 'focusMinutes' ? 'Fokusminuten' : 'Pausenminuten'}
                   <input
                     type="number"
                     disabled={locked}
@@ -241,7 +238,7 @@ export function StudyTimer({
         <div>
           <span aria-live="polite">
             {phase}
-            {!timer.running && locked ? ' · angehalten' : ''}
+            {!timer.ending && !timer.running && locked ? ' · angehalten' : ''}
           </span>
           <strong>{duration(state.remaining)}</strong>
           <small>Fokus · {duration(state.studied)}</small>
@@ -290,7 +287,11 @@ export function StudyTimer({
                 Speichern und nächster Zyklus
               </button>
             )}
-            <button onClick={() => patch({ ending: false })}>Zurück</button>
+            <button
+              onClick={() => patch({ ending: false, endedAt: undefined })}
+            >
+              Zurück
+            </button>
           </>
         ) : (
           <button disabled={!state.studied} onClick={stop}>
@@ -317,6 +318,7 @@ export function StudyTimer({
           <summary>
             Gespeicherte Sitzungen ({space.sessions?.length ?? 0})
           </summary>
+          <FocusSummary />
           {(space.sessions ?? [])
             .slice()
             .reverse()

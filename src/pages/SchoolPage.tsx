@@ -65,6 +65,7 @@ interface SchoolPageProps {
   onSaveTask: (task: Task) => void
   onDeleteTask: (taskId: string) => void
   onToggleTask: (task: Task, date: string) => void
+  editHomework?: (task:Task)=>void
   quickId?:string
   quick?:'subject'|'timetable'|'holiday'|'exam'|'homework'|'learning'|'grade'|'timer'
   finish?:()=>void
@@ -116,7 +117,7 @@ export function SchoolPage({
   onSaveTask,
   onDeleteTask,
   onToggleTask,
-  quickId,quick,finish,onNavigate,
+  editHomework,quickId,quick,finish,onNavigate,
 }: SchoolPageProps) {
   const [view, setView] = useState<SchoolView>('overview')
   const [form, setForm] = useState<
@@ -781,6 +782,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
               >
                 {completedAt ? 'Wieder öffnen' : 'Erledigen'}
               </button>{!completedAt&&<button className="button secondary" onClick={()=>openFocus(task.id,occurrenceDate)}>Fokus</button>}
+              {editHomework&&<button type="button" className="button secondary" onClick={()=>editHomework(task)}>Hausaufgabe bearbeiten</button>}
               <button
                 type="button"
                 aria-label="Hausaufgabe löschen"

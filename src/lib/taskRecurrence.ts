@@ -102,6 +102,22 @@ function near(anchor: Date, target: Date, rule: TaskRecurrence) {
       : Math.round((target.getTime() - anchor.getTime()) / 86400000)
   return Math.max(0, Math.floor(span / amount) - 1)
 }
+
+export function scheduledOnOrAfter(
+  task: Pick<Task, 'dueDate' | 'recurrence'>,
+  date: string,
+) {
+  if (task.recurrence.type === 'once' || date <= task.dueDate)
+    return task.dueDate
+  const anchor = parseDateKey(task.dueDate),
+    target = parseDateKey(date)
+  if (recurrenceStep(task.recurrence).amount <= 0) return task.dueDate
+  let step = near(anchor, target, task.recurrence)
+  let candidate = addRecurrenceStep(anchor, task.recurrence, step)
+  while (candidate < target)
+    candidate = addRecurrenceStep(anchor, task.recurrence, ++step)
+  return toDateKey(candidate)
+}
 export function isOccurrenceScheduled(task: Task, occurrenceDate: string) {
   return getScheduledDates(task, occurrenceDate, occurrenceDate).length === 1
 }

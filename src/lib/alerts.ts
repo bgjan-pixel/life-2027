@@ -1,4 +1,4 @@
-import {frequencyForDate} from './frequency.ts'
+import { frequencyForDate } from './frequency.ts'
 import {
   initialPrefs,
   type Rule,
@@ -7,7 +7,7 @@ import {
   type Notice,
 } from './personal.ts'
 import { addDays, fromDateKey, toDateKey } from './date.ts'
-import { getScheduledDates } from './taskRecurrence.ts'
+import { scheduledOnOrAfter, getScheduledDates } from './taskRecurrence.ts'
 import type { Source, Entry } from './planner.ts'
 export const offsets = [0, 5, 10, 15, 30, 60, 1440, 10080] as const
 export type Alert = {
@@ -42,11 +42,12 @@ export function withRule(s: Space, r: Rule): Space {
 export function schedule(data: Source, s: Space, now: number) {
   const p = s.alerts ?? initialPrefs
   const result = new Map<string, Alert>()
- const index=<T extends {id:string}>(values:T[])=>new Map(values.map(v=>[v.id,v]))
- const tasks=index(s.rules?.length?data.tasks:[])
- const events=index(s.rules?.length?s.events??[]:[])
- const habits=index(s.rules?.length?data.habits:[])
- const exams=index(s.rules?.length?data.school.exams:[])
+  const index = <T extends { id: string }>(values: T[]) =>
+    new Map(values.map((v) => [v.id, v]))
+  const tasks = index(s.rules?.length ? data.tasks : [])
+  const events = index(s.rules?.length ? (s.events ?? []) : [])
+  const habits = index(s.rules?.length ? data.habits : [])
+  const exams = index(s.rules?.length ? data.school.exams : [])
   const limit = toDateKey(addDays(new Date(now), 38))
   for (const r of s.rules ?? []) {
     if (p.blocked.includes(r.kind)) continue
@@ -69,8 +70,17 @@ export function schedule(data: Source, s: Space, now: number) {
         )
           continue
         const key = JSON.stringify([r.kind, r.id, date, original])
-        const status = s.notices?.[key] ?? {}
-        if (status.removed || (hidden && !status.sent)) continue
+        // Older calendar overrides used the first date of the series as identity.
+        const firstDate =
+          custom && r.kind === 'event' ? events.get(r.id)?.date : undefined
+        const legacyKey = firstDate
+          ? JSON.stringify([r.kind, r.id, firstDate, original])
+          : key
+        const status = s.notices?.[key] ?? s.notices?.[legacyKey] ?? {}
+        if (status.removed || (hidden && !status.sent)) {
+          result.delete(key)
+          continue
+        }
         result.set(key, {
           entry: { ...entry, date },
           key,
@@ -100,14 +110,7 @@ export function schedule(data: Source, s: Space, now: number) {
       for (const date of dates) emit(entry, date, completed.has(date))
       if (r.custom) {
         const key = toDateKey(new Date(r.custom))
-        const target =
-          t.recurrence.type === 'once'
-            ? t.dueDate
-            : (getScheduledDates(
-                t,
-                key,
-                toDateKey(addDays(fromDateKey(key), 366)),
-              )[0] ?? t.dueDate)
+        const target = scheduledOnOrAfter(t, key)
         emit(entry, target, completed.has(target), true)
       }
     } else if (r.kind === 'exam') {
@@ -140,7 +143,13 @@ export function schedule(data: Source, s: Space, now: number) {
             limit,
           ))
         emit(entry, date, false)
-      if (r.custom) emit(entry, e.date, false, true)
+      if (r.custom) {
+        const target = scheduledOnOrAfter(
+          { dueDate: e.date, recurrence: { type: e.repeat } },
+          toDateKey(new Date(r.custom)),
+        )
+        emit(entry, target, false, true)
+      }
     } else {
       const h = habits.get(r.id)
       if (!h || h.isArchived) continue
@@ -157,7 +166,7 @@ export function schedule(data: Source, s: Space, now: number) {
         d = addDays(d, 1)
       ) {
         const date = toDateKey(d),
-          f = frequencyForDate(h,date)
+          f = frequencyForDate(h, date)
         if (
           f?.type === 'daily' ||
           (f?.type === 'weekdays' && f.weekdays?.includes(d.getDay()))

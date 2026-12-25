@@ -7,43 +7,7 @@ import { mark, pending, quiet, schedule, type Alert } from '../lib/alerts'
 import type { Entry } from '../lib/planner'
 import { addDays } from '../lib/date'
 
-let audio: AudioContext | undefined
-function prepare() {
-  try {
-    audio ??= new AudioContext()
-    void audio.resume().catch(() => {})
-  } catch {
-    /* Audio ist optional. */
-  }
-}
-function signal(p: Prefs, count: number) {
-  if (
-    p.browser &&
-    typeof Notification !== 'undefined' &&
-    Notification.permission === 'granted'
-  ) {
-    try {
-      new Notification('life.2027', {
-        body:
-          count === 1
-            ? 'Eine Erinnerung ist fällig.'
-            : count + ' Erinnerungen sind fällig.',
-        tag: 'life-reminders',
-        silent: true,
-      })
-    } catch {
-      /* Der Eintrag bleibt in der App. */
-    }
-  }
-  if (p.sound && audio?.state === 'running') {
-    const tone = audio.createOscillator(),
-      gain = audio.createGain()
-    gain.gain.value = 0.04
-    tone.connect(gain).connect(audio.destination)
-    tone.start()
-    tone.stop(audio.currentTime + 0.18)
-  }
-}
+import { prepareAudio, browserChannel } from '../lib/notificationChannel'
 export function AlertSettings() {
   const { space, update } = useSpace()
   const p = space.alerts ?? initialPrefs
@@ -114,7 +78,7 @@ export function AlertSettings() {
           type="checkbox"
           checked={p.sound}
           onChange={() => {
-            if (!p.sound) prepare()
+            if (!p.sound) prepareAudio()
             patch({ sound: !p.sound })
           }}
         />
@@ -129,17 +93,10 @@ export function AlertSettings() {
               patch({ browser: false })
               return
             }
-            try {
-              if (
-                typeof Notification !== 'undefined' &&
-                (await Notification.requestPermission()) === 'granted'
-              ) {
-                patch({ browser: true })
-                set('')
-                return
-              }
-            } catch {
-              /* Keine Berechtigung. */
+            if (await browserChannel.request()) {
+              patch({ browser: true })
+              set('')
+              return
             }
             set('Browserhinweise sind nicht verfügbar oder wurden abgelehnt.')
           }}
@@ -175,7 +132,7 @@ export function Alerts({
   open: (e: Entry) => void
   focus: () => void
 }) {
-  const { data, space, update, owner, error } = useSpace()
+  const { data, space, update, owner, error, refreshNotices } = useSpace()
   const ref = useRef<HTMLDialogElement>(null)
   const [now, tick] = useState(Date.now)
   const [view, choose] = useState('Ungelesen')
@@ -186,19 +143,21 @@ export function Alerts({
       tick(Date.now())
     }
     function sound() {
-      if (prefs.sound) prepare()
+      if (prefs.sound) prepareAudio()
     }
     const timer = setInterval(sync, 5000)
     document.addEventListener('visibilitychange', sync)
     window.addEventListener('focus', sync)
     window.addEventListener('pageshow', sync)
     window.addEventListener('pointerdown', sound, { once: true })
+    window.addEventListener('keydown', sound, { once: true })
     return () => {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', sync)
       window.removeEventListener('focus', sync)
       window.removeEventListener('pageshow', sync)
       window.removeEventListener('pointerdown', sound)
+      window.removeEventListener('keydown', sound)
     }
   }, [prefs.sound])
   const rows = useMemo(() => schedule(data, space, now), [data, space, now])
@@ -212,22 +171,39 @@ export function Alerts({
     let cancelled = false
     function dispatch() {
       if (cancelled) return
+      refreshNotices()
       const sent = Date.now()
-      let count=0
- const ok=update(s=>{
- const keys=fresh.filter(v=>{const state=s.notices?.[v.key];return !state?.sent&&!state?.read&&!state?.removed&&(!state?.snooze||state.snooze<=sent)}).map(v=>v.key)
- count=keys.length
- return count?mark(s,keys,{sent}):s
- })
- if(ok&&count&&!quiet(prefs,new Date(sent)))signal(prefs,count)
+      let count = 0
+      const ok = update((s) => {
+        const keys = fresh
+          .filter((v) => {
+            const state = s.notices?.[v.key]
+            return (
+              !state?.sent &&
+              !state?.read &&
+              !state?.removed &&
+              (!state?.snooze || state.snooze <= sent)
+            )
+          })
+          .map((v) => v.key)
+        count = keys.length
+        return count ? mark(s, keys, { sent }) : s
+      })
+      if (ok && count && !quiet(prefs, new Date(sent)))
+        browserChannel.signal(prefs, count)
     }
     if (navigator.locks)
-      void navigator.locks.request('life-reminders-' + owner, dispatch)
+      void navigator.locks
+        .request('life-reminders-' + owner, dispatch)
+        .catch(() => {
+          // A disabled LockManager must not make the inbox unusable.
+          if (!cancelled) dispatch()
+        })
     else dispatch()
     return () => {
       cancelled = true
     }
-  }, [rows, error, now, owner, prefs, update])
+  }, [rows, error, now, owner, prefs, update, refreshNotices])
   function snooze(v: Alert, at: number) {
     if (at > Date.now())
       update((s) =>

@@ -24,13 +24,14 @@ import { SportForm } from './components/SportForm'
 import { HabitForm } from './components/HabitForm'
 import './personal.css'
 
-import { AuthPage, type AuthPageMode } from './pages/AuthPage'
+import type { AuthPageMode } from './pages/AuthPage'
 import type { Habit } from './types/habit'
 import type { Task, TaskCategory } from './types/task'
 import type { SportActivity, SportCategory } from './types/sport'
 import { toggleTaskOccurrence } from './lib/taskRecurrence'
 import { authPages } from './lib/auth/pages'
 
+const AuthPage = lazy(() => import('./pages/AuthPage').then(m=>({default:m.AuthPage})))
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 )
@@ -444,6 +445,7 @@ function ProfileApp({ owner }: { owner: string }) {
                 data={schoolData}
                 setData={setSchoolData}
                 tasks={tasks}
+                editHomework={task=>open({kind:'task',area:'school',id:task.id,title:task.title})}
                 onSaveTask={saveTask}
                 onDeleteTask={deleteTask}
                 onToggleTask={toggleTask}
@@ -496,11 +498,13 @@ function ProfileApp({ owner }: { owner: string }) {
             </Suspense>
           )}
           {authPages.includes(page as (typeof authPages)[number]) && (
+            <Suspense fallback={<p role="status">Konto wird geladen …</p>}>
             <AuthPage
               key={page}
               mode={page.replace('auth-', '') as AuthPageMode}
               onNavigate={navigate}
             />
+            </Suspense>
           )}
           {!authPages.includes(page as (typeof authPages)[number]) && (
             <QuickActions key={page}>

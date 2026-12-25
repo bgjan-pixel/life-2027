@@ -1,4 +1,5 @@
 import {
+  useCallback,
   createContext,
   useContext,
   useRef,
@@ -65,21 +66,21 @@ export function usePersonalSpace(owner: string) {
   }
   const [error, warn] = useState('')
   const [history, show] = useState<Toast[]>([])
-  useEffect(() => {
-    function refresh() {
-      try {
-        const space = appStorage.refreshNotices(owner)
-        if (space) {
-          current.current = { ...current.current, space }
-          set(current.current)
-        }
-      } catch {
-        warn('Lokaler Speicher ist nicht verfügbar.')
+  const refreshNotices = useCallback(() => {
+    try {
+      const space = appStorage.refreshNotices(owner)
+      if (space) {
+        current.current = { ...current.current, space }
+        set(current.current)
       }
+    } catch {
+      warn('Lokaler Speicher ist nicht verfügbar.')
     }
-    window.addEventListener('storage', refresh)
-    return () => window.removeEventListener('storage', refresh)
   }, [owner])
+  useEffect(() => {
+    window.addEventListener('storage', refreshNotices)
+    return () => window.removeEventListener('storage', refreshNotices)
+  }, [refreshNotices])
   const counter = useRef(0)
   function dismiss(id: number) {
     show((list) => list.filter((t) => t.id !== id))
@@ -88,7 +89,12 @@ export function usePersonalSpace(owner: string) {
     const before = current.current
     try {
       const result = change(before)
-      if(!staged.current&&result.data===before.data&&result.space===before.space)return true
+      if (
+        !staged.current &&
+        result.data === before.data &&
+        result.space === before.space
+      )
+        return true
       const rule = staged.current
       staged.current = undefined
       if (rule) result.space = withRule(result.space, rule)
@@ -156,6 +162,7 @@ export function usePersonalSpace(owner: string) {
     ...state,
     saveWith,
     commit,
+    refreshNotices,
     openFocus,
     focused,
     showFocus,

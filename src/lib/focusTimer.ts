@@ -1,5 +1,5 @@
 import type { State } from './recovery.ts'
-import type { Focus } from './personal.ts'
+import type { Focus, Space } from './personal.ts'
 import {
   isOccurrenceScheduled,
   toggleTaskOccurrence,
@@ -92,7 +92,7 @@ export function completeFocus(
   if (!t || t.id !== id || s.space.sessions?.some((v) => v.id === id)) return s
   const result = timerState(t, now)
   if (!result.studied) return s
-  const finishedAt = new Date(now).toISOString()
+  const finishedAt = t.endedAt ?? new Date(now).toISOString()
   const subjectId =
     !s.space.hidden.includes('school') &&
     s.data.school.subjects.some((v) => v.id === t.subjectId)
@@ -128,7 +128,7 @@ export function completeFocus(
           {
             id,
             subjectId,
-            date: toDateKey(new Date(now)),
+            date: toDateKey(new Date(finishedAt)),
             durationMinutes: Math.round(result.studied / 60),
             createdAt: finishedAt,
             topic: t.topic,
@@ -145,7 +145,8 @@ export function completeFocus(
             ...t,
             id: repeat,
             running: true,
-            startedAt: finishedAt,
+            startedAt: new Date(now).toISOString(),
+            endedAt: undefined,
             accumulatedSeconds: 0,
             note: '',
             ending: false,
@@ -161,5 +162,43 @@ export function pauseFocus(timer: Focus, now: number, ending = false): Focus {
     running: false,
     accumulatedSeconds: timerState(timer, now).elapsed,
     ending,
+    endedAt: ending ? new Date(now).toISOString() : undefined,
   }
+}
+
+export function focusTotals(
+  sessions: Space['sessions'],
+  range?: { start: string; end: string },
+) {
+  const days = new Map<string, number>()
+  let seconds = 0,
+    rest = 0,
+    count = 0,
+    linked = 0
+  for (const session of sessions ?? []) {
+    const day = toDateKey(new Date(session.finishedAt))
+    if (range && (day < range.start || day > range.end)) continue
+    seconds += session.seconds
+    rest += session.rest
+    count++
+    if (session.taskId) linked += session.seconds
+    days.set(day, (days.get(day) ?? 0) + session.seconds)
+  }
+  return {
+    count,
+    seconds,
+    rest,
+    linked,
+    days: days.size,
+    average: count ? Math.round(seconds / count) : 0,
+  }
+}
+export function duration(seconds: number) {
+  return [
+    Math.floor(seconds / 3600),
+    Math.floor(seconds / 60) % 60,
+    seconds % 60,
+  ]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':')
 }

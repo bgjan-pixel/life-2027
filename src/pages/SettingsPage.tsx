@@ -49,7 +49,11 @@ function downloadName(): string {
 }
 
 function previewRows(preview: BackupPreview): [string, number][] {
+  const profiles=Object.values(preview.data.spaces??{})
   return [
+    ['Erinnerungsregeln',profiles.reduce((sum,s)=>sum+(s.rules?.length??0),0)],
+    ['Fokussitzungen',profiles.reduce((sum,s)=>sum+(s.sessions?.length??0),0)],
+    ['Offene Timer',profiles.filter(s=>s.focus).length+Number(!!preview.data.school.timer)],
     [
       'Notizen',
       Object.values(preview.data.spaces ?? {}).reduce(
@@ -223,7 +227,7 @@ export function SettingsPage({
           <h1>Daten und Speicher</h1>
           <p className="page-subtitle">
             Sicherungen enthalten die gemeinsamen lokalen Tracker sowie Notizen,
-            Kalender, Wochenplanung, Papierkorb und Einstellungen des aktuellen
+            Kalender, Wochenplanung, Erinnerungen, Fokuszeiten, Papierkorb und Einstellungen des aktuellen
             Profils. Andere Profile behalten ihre Notizen und Einstellungen.
           </p>
         </div>

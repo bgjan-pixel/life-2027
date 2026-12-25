@@ -66,6 +66,10 @@ try {
     await button('Sitzung speichern').click()
     await page.locator('.focus-dialog').waitFor({ state: 'hidden' })
     assert.equal(await button('Testfokus erledigen').count(), 0)
+    await go('statistics')
+    await page.locator('summary').filter({hasText:'Fokuszeit'}).click()
+    await page.getByRole('region',{name:'Fokusstatistik'}).getByText('Mit Aufgabe').waitFor()
+    assert.equal(await page.locator('.focus-summary dd').nth(1).innerText(),'1')
     await go('settings')
     await page.locator('.preferences summary').first().click()
     await page

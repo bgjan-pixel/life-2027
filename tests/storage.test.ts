@@ -883,3 +883,41 @@ test('Geändertes Startdatum bewahrt die Historie, neueste Frequenz desselben Ta
  assert.equal(frequencyForDate(h,'2027-01-09').type,'daily')
  assert.equal(frequencyForDate(h,'2027-01-10').type,'weekdays')
 })
+
+import {focusTotals} from '../src/lib/focusTimer.ts'
+test('Fokuszeit bleibt nach später Bestätigung am Abschlusstag, auch im Export',()=>{
+ const data=syntheticData(),space=defaults(),t=focusFixture()
+ space.focus=pauseFocus({...t,subjectId:'subject-a',taskId:'task-a'},moment+1600000,true)
+ const disk=new MemoryStorage(),repo=createLocalStorageAdapter(disk)
+ repo.saveData({...data,spaces:{guest:space}})
+ const restored=createLocalStorageAdapter(disk).loadData()!.spaces!.guest
+ const result=completeFocus({data,space:restored},t.id,moment+86400000,false,crypto.randomUUID())
+ assert.equal(result.data.school.learningSessions.at(-1)?.date,'2027-01-18')
+ assert.equal(result.space.focus?.startedAt,new Date(moment+86400000).toISOString())
+ assert.equal(result.space.focus?.endedAt,undefined)
+ repo.saveData({...result.data,spaces:{guest:result.space}})
+ const text=repo.exportData()
+ repo.resetData();repo.importData(text)
+ const sessions=repo.loadData()!.spaces!.guest.sessions
+ assert.deepEqual(focusTotals(sessions,{start:'2027-01-18',end:'2027-01-18'}),{count:1,seconds:1500,rest:100,days:1,average:1500,linked:1500})
+ assert.equal(focusTotals(sessions,{start:'2027-01-19',end:'2027-01-19'}).count,0)
+})
+test('Individueller Termin und relativer Hinweis desselben Kalendervorkommens erscheinen einmal',()=>{
+ const d=syntheticData(),s=defaults()
+ const event={...trashed().space.events![0],date:'2027-01-11',end:'2027-01-11',repeat:'weekly' as const,time:'10:00',deletedAt:undefined}
+ s.events=[event]
+ s.rules=[{...taskRule,kind:'event',id:event.id,custom:'2027-01-18T10:00',offsets:[0]}]
+ const hits=schedule(d,s,moment).filter(v=>v.at===moment)
+ assert.equal(hits.length,1)
+ assert.equal(hits[0].entry.date,'2027-01-18')
+ const old=mark(s,[JSON.stringify(['event',event.id,event.date,moment])],{sent:moment})
+ assert.ok(!pending(schedule(d,old,moment),moment).some(v=>v.at===moment))
+ const dismissed=mark(s,[JSON.stringify(['event',event.id,event.date,moment])],{removed:true})
+ assert.ok(!schedule(d,dismissed,moment).some(v=>v.at===moment))
+})
+test('Einzelhinweis für weite Aufgabenintervalle verwendet das nächste echte Vorkommen',()=>{
+ const d=syntheticData(),s=defaults()
+ d.tasks[0].recurrence={type:'custom',interval:24,unit:'months'}
+ s.rules=[{...taskRule,custom:'2027-01-18T10:00',offsets:[]}]
+ assert.equal(schedule(d,s,moment)[0]?.entry.date,'2029-01-11')
+})

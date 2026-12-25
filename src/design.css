@@ -710,3 +710,32 @@ body:has(dialog[open]) {
     flex-wrap: wrap;
   }
 }
+
+.focus-summary {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.focus-summary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 0.75rem;
+}
+.focus-summary dl div {
+  padding: 0.85rem 1rem;
+  background: var(--soft);
+  border-radius: 16px;
+  color: var(--ink);
+}
+.focus-summary dt {
+  font-size: 0.875rem;
+}
+.focus-summary dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.focus-summary small {
+  display: block;
+  margin-top: 0.75rem;
+}

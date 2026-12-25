@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, ChartNoAxesCombined } from 'lucide-react'
+import { FocusSummary } from '../components/FocusSummary'
 import { HabitRadar } from '../components/HabitRadar'
 import { getScheduledDates } from '../lib/taskRecurrence'
 import type { Area } from '../lib/personal'
@@ -98,6 +99,7 @@ export function StatisticsPage({
     setAll(true)
     const dates = [
       toDateKey(now),
+      ...(focus?[]:(space.sessions??[]).map(s=>toDateKey(new Date(s.finishedAt)))),
       ...(hidden.includes('habits') ? [] : habits).map((h) => h.startDate),
       ...tasks
         .filter(
@@ -521,7 +523,7 @@ export function StatisticsPage({
         )}
       </section>
       <h2 className="analysis-title">
-        {comparison.length
+        {comparison.length || (!focus && space.sessions?.length)
           ? 'Detaillierte Auswertung'
           : 'Keine aktiven Bereiche zur Auswertung'}
       </h2>
@@ -836,6 +838,7 @@ export function StatisticsPage({
           </section>
         </details>
       )}
+      {!focus && !!space.sessions?.length && <FocusSummary range={range}/>}
       {compare && comparison.length > 0 && (
         <details className="insight card">
           <summary>
