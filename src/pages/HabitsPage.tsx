@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { useState } from 'react'
 import { BarChart3, Plus } from 'lucide-react'
 import { HabitCard } from '../components/HabitCard'
@@ -47,7 +48,7 @@ export function HabitsPage({
 
   return (
     <div className="page">
-      <header className="page-header">
+      <PageHeader>
         <div>
           <p className="eyebrow">Habit-System</p>
           <h1>Meine Habits</h1>
@@ -74,7 +75,7 @@ export function HabitsPage({
           <BarChart3 size={18} />
           Statistiken
         </button>
-      </header>
+      </PageHeader>
 
       <section className="habit-section">
         <div className="section-heading">

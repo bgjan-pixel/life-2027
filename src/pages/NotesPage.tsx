@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { useEffect, useRef, useState } from 'react'
 import { Pin, Star, ArrowDown, ArrowUp, X } from 'lucide-react'
 import { useSpace } from '../hooks/useSpace'
@@ -279,12 +280,12 @@ export function NotesPage() {
     )
   return (
     <div className="page">
-      <header className="page-header">
+      <PageHeader>
         <h1>Notizen</h1>
         <button className="button primary" onClick={() => edit('new')}>
           Neue Notiz
         </button>
-      </header>
+      </PageHeader>
       <div className="note-tools">
         <input
           type="search"

@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import {ModalLayer} from '../components/ModalLayer'
 import {Batch} from '../components/Batch'
 import { useReminder } from '../components/Reminder'
@@ -429,7 +430,7 @@ export function Planner({ data, open }: Props) {
   }
   return (
     <div className="page planner">
-      <header className="page-header">
+      <PageHeader>
         <h1>Kalender</h1>
         <button
           className="button primary"
@@ -437,7 +438,7 @@ export function Planner({ data, open }: Props) {
         >
           Termin erstellen
         </button>
-      </header>
+      </PageHeader>
       <section className="card">
         <div className="note-tools">
           {['Monat', 'Woche', 'Tag', 'Agenda'].map((v) => (

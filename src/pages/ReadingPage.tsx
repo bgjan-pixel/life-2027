@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import {Batch} from '../components/Batch'
 import { ManagerDialog } from '../components/ManagerDialog'
 import { Discover } from '../components/BookDiscovery'
@@ -231,7 +232,7 @@ const entryForm=<BookForm
  if(quick)return entryForm
   return (
     <div className="page reading-page">
-      <header className="page-header">
+      <PageHeader>
         <div>
           <p className="eyebrow">Persönliche Bibliothek</p>
           <h1>Meine Bücher</h1>
@@ -256,7 +257,7 @@ const entryForm=<BookForm
         >
           <BarChart3 size={18} /> Statistiken
         </button>
-      </header>
+      </PageHeader>
       <Discover data={data} save={setData} add={saveBook} />
       <div className="reading-tabs">
         {viewLabels.map((item) => (

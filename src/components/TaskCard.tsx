@@ -1,3 +1,4 @@
+import { MoreActions } from './MoreActions'
 import { useSpace } from '../hooks/useSpace'
 import { Timer } from 'lucide-react'
 import { HabitIcon } from './HabitIcon'
@@ -99,12 +100,12 @@ export function TaskCard({
             <Timer size={17} />
           </button>
         )}
-        <button type="button" title="Bearbeiten" onClick={onEdit}>
-          <Pencil size={17} />
+<MoreActions name={task.title}>
+        <button type="button" title="Bearbeiten" onClick={onEdit}><Pencil size={17} /> Bearbeiten
         </button>
-        <button type="button" title="Löschen" onClick={onDelete}>
-          <Trash2 size={17} />
+        <button type="button" title="Löschen" onClick={onDelete}><Trash2 size={17} /> Löschen
         </button>
+</MoreActions>
       </div>
     </article>
   )

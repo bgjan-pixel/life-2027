@@ -41,6 +41,7 @@ try {
     await modal.locator('button[type=submit]').click()
     await modal.waitFor({ state: 'hidden' })
     await go('settings')
+    await page.locator('summary').filter({hasText:'Daten und Speicher'}).click()
     await button('Daten exportieren').waitFor()
     const original = await page.evaluate(() => {
       Storage.prototype.setItem = () => {
@@ -79,6 +80,7 @@ try {
       return r.abort()
     })
     await fresh.goto('https://life.test/#/settings')
+    await fresh.locator('summary').filter({hasText:'Daten und Speicher'}).click()
     await fresh
       .locator('input[type=file]')
       .setInputFiles({

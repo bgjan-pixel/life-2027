@@ -55,7 +55,7 @@ export function Trash() {
     if (profile.manage(ids, purge)) choose([])
   }
   return (
-    <details className="card studio trash">
+    <details name="settings" className="card studio trash">
       <summary>
         <Trash2 size={19} />
         Papierkorb ({items.length})

@@ -69,7 +69,11 @@ try {
       await page.getByText('Jahresziel 2026 · 2 / 12').waitFor()
     }
     await go('reading')
-    const edit=async()=>page.locator('.book-card').filter({hasText:'Eins'}).getByTitle('Bearbeiten').first().click()
+    const edit=async()=>{
+      const card=page.locator('.book-card').filter({hasText:'Eins'}).first()
+      await card.locator('[popovertarget]').click()
+      await card.getByTitle('Bearbeiten').click()
+    }
     await edit()
     await modal.getByLabel('Lesestatus').selectOption('reading')
     await save()

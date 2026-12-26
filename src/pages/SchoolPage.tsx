@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import {ModalLayer} from '../components/ModalLayer'
 import {useReminder} from '../components/Reminder'
 import {schoolWeek} from '../lib/planner'
@@ -263,7 +264,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
  if(quick)return entryForm
   return (
     <div className="page school-page">
-      <header className="page-header">
+      <PageHeader>
         <div>
           <p className="eyebrow">Schultracker</p>
           <h1>Meine Schule</h1>
@@ -286,7 +287,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
         >
           <BarChart3 size={18} /> Statistiken
         </button>
-      </header>
+      </PageHeader>
 
       <div className="school-tabs">
         {viewLabels.map((item) => (

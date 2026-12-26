@@ -10,7 +10,7 @@ import type { SchoolData } from '../types/school'
 import type { ReadingData } from '../types/reading'
 import type { SportCategory } from '../types/sport'
 
-const hues = [275, 152, 211, 345, 38, 235]
+import { Check } from 'lucide-react'
 export function Theme() {
   const {
     space: { theme = themes[0], density = 'Standard', mode = 'System' },
@@ -22,8 +22,6 @@ export function Theme() {
       const dark = mode === 'System' ? query.matches : mode === 'Dunkel'
       root.dataset.mode = dark ? 'dark' : 'light'
       root.style.colorScheme = root.dataset.mode
-      root.style.setProperty('--h', String(hues[themes.indexOf(theme)]))
-      root.style.setProperty('--sat', theme === 'Neutrales Grau' ? '3%' : '22%')
       root.dataset.theme = theme
       root.dataset.density = density
     }
@@ -48,28 +46,18 @@ export function Design() {
           </button>
         ))}
       </div>
-      <div className="note-tools">
-        {themes.map((theme, i) => (
-          <button
-            key={theme}
-            aria-pressed={(space.theme ?? themes[0]) === theme}
-            onClick={() => update((s) => ({ ...s, theme }))}
-          >
-            <span
-              style={{
-                display: 'inline-block',
-                width: 18,
-                height: 18,
-                borderRadius: 12,
-                marginRight: 6,
-                background:
-                  'hsl(' + hues[i] + ' ' + (i === 5 ? 3 : 40) + '% 80%)',
-              }}
-            />
-            {theme}
+      <div className="previews">
+        {themes.map(theme=>{
+          const selected=(space.theme??themes[0])===theme
+          return <button key={theme} aria-pressed={selected} onClick={()=>update(s=>({...s,theme}))}>
+           <span className="mini" data-theme={theme} aria-hidden="true"><i/><b/><b/>{selected&&<Check size={18}/>}</span>{theme}
           </button>
-        ))}
+        })}
       </div>
+      <h3>Darstellungsdichte</h3>
+      <div className="note-tools">{(['Kompakt','Standard','Großzügig'] as const).map(density=>
+        <button key={density} aria-pressed={(space.density??'Standard')===density} onClick={()=>update(s=>({...s,density}))}>{density}</button>)}</div>
+      <label><input type="checkbox" checked={!!space.collapsed} onChange={()=>update(s=>({...s,collapsed:!s.collapsed}))}/> Desktop-Sidebar einklappen</label>
     </div>
   )
 }

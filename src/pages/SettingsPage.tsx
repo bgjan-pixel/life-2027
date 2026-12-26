@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { AlertSettings } from '../components/Alerts'
 import { Trash } from '../components/Recovery'
 import { Design } from '../components/Setup'
@@ -240,29 +241,44 @@ export function SettingsPage({
 
   return (
     <div className="page settings-page">
-      <header className="page-header">
+      <PageHeader>
         <div>
-          <p className="eyebrow">Einstellungen</p>
-          <h1>Daten und Speicher</h1>
+          <h1>Einstellungen</h1>
+          <p className="page-subtitle">Gestalte deinen Alltag und verwalte deine Daten.</p>
+        </div>
+      </PageHeader>
+      <div className="settings-layout">
+       <nav aria-label="Einstellungsbereiche">{['Allgemein','Meine Lebensbereiche','Schnellaktionen','Erscheinungsbild','Dashboard','Benachrichtigungen','Mein Konto','Daten und Speicher','Papierkorb'].map((name,i)=>
+        <button key={name} aria-label={'Einstellungsbereich '+name} onClick={e=>{
+         const panel=e.currentTarget.closest('.settings-layout')!.querySelectorAll<HTMLDetailsElement>('details[name=settings]')[i]
+         panel.open=true
+         panel.querySelector('summary')?.focus()
+         panel.scrollIntoView({block:'start'})
+        }}>{name}</button>)}</nav>
+       <div className="settings-sections">
+        <details name="settings" className="card studio"><summary>Allgemein</summary>
+          <p>Hier kannst du die Navigation und die Startansicht anpassen. Die Tracker sind lokal in diesem Browser gespeichert.</p>
+          <button onClick={()=>onNavigate('dashboard')}>Zur Startseite</button>
+        </details>
+        <Preferences>
+          <details name="settings">
+            <summary>Erscheinungsbild · <span>Design</span></summary>
+            <Design />
+          </details>
+          <details name="settings"><summary>Dashboard</summary>
+           <p>Wähle im Dashboard „Dashboard bearbeiten“, um Widgets hinzuzufügen, anzuheften oder zu verschieben.</p>
+           <button onClick={()=>onNavigate('dashboard')}>Zum Dashboard</button>
+          </details>
+        </Preferences>
+        <AlertSettings />
+        <details className="card studio" name="settings"><summary>Mein Konto</summary><AccountSettings onNavigate={onNavigate} /></details>
+        <details className="card studio" name="settings"><summary>Daten und Speicher</summary>
           <p className="page-subtitle">
             Sicherungen enthalten die gemeinsamen lokalen Tracker sowie Notizen,
             Kalender, Wochenplanung, Erinnerungen, Fokuszeiten, Papierkorb und
             Einstellungen des aktuellen Profils. Andere Profile behalten ihre
             Notizen und Einstellungen.
           </p>
-        </div>
-      </header>
-
-      <Preferences>
-        <details>
-          <summary>Design</summary>
-          <Design />
-        </details>
-      </Preferences>
-      <AlertSettings />
-      <Trash />
-      <AccountSettings onNavigate={onNavigate} />
-
       <section className="card settings-card">
         <div className="card-heading">
           <div>
@@ -421,6 +437,10 @@ export function SettingsPage({
           {success}
         </p>
       )}
+        </details>
+        <Trash />
+       </div>
+      </div>
     </div>
   )
 }

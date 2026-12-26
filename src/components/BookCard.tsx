@@ -1,3 +1,4 @@
+import { MoreActions } from './MoreActions'
 import { bookGenres } from '../lib/readingCalculations'
 import { Archive, Pencil, Trash2 } from 'lucide-react'
 import type { Book } from '../types/reading'
@@ -97,15 +98,14 @@ export function BookCard({
         )}
       </div>
       <div className="book-actions">
-        <button type="button" title="Bearbeiten" onClick={onEdit}>
-          <Pencil size={16} />
+<button type="button" onClick={onEdit} aria-label={"Buch öffnen: "+book.title}>Öffnen</button><MoreActions name={book.title}>
+        <button type="button" title="Bearbeiten" onClick={onEdit}><Pencil size={16} /> Bearbeiten
         </button>
-        <button type="button" title="Archivieren" onClick={onArchive}>
-          <Archive size={16} />
+        <button type="button" title="Archivieren" onClick={onArchive}><Archive size={16} /> Archivieren
         </button>
-        <button type="button" title="Löschen" onClick={onDelete}>
-          <Trash2 size={16} />
+        <button type="button" title="Löschen" onClick={onDelete}><Trash2 size={16} /> Löschen
         </button>
+</MoreActions>
       </div>
     </article>
   )

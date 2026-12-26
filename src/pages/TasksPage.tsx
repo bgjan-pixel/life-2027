@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import {Batch} from '../components/Batch'
 import { iconInk } from '../lib/iconInk'
 import { ManagerDialog } from '../components/ManagerDialog'
@@ -76,7 +77,7 @@ export function TasksPage({
 
   return (
     <div className="page">
-      <header className="page-header">
+      <PageHeader>
         <div>
           <p className="eyebrow">Aufgaben</p>
           <h1>Meine Aufgaben</h1>
@@ -95,7 +96,7 @@ export function TasksPage({
         >
           <BarChart3 size={18} /> Statistiken
         </button>
-      </header>
+      </PageHeader>
       <div className="task-view-tabs" aria-label="Aufgabenansichten">
         {views.map((item) => (
           <button

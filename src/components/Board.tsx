@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { useState, type ReactNode } from 'react'
 import { ArrowUp, ArrowDown, Pin, X, SlidersHorizontal } from 'lucide-react'
 import {
@@ -47,13 +48,13 @@ export function Board({
   }
   return (
     <>
-      <header className="page-header">
+      <PageHeader>
         {children}
         <button className="button secondary" onClick={() => edit(!editing)}>
           <SlidersHorizontal size={17} />
           {editing ? 'Fertig' : 'Dashboard bearbeiten'}
         </button>
-      </header>
+      </PageHeader>
       {editing && (
         <section className="card studio">
           <h2>Widgets hinzufügen</h2>

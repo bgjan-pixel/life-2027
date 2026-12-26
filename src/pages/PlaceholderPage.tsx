@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import type { AppPage } from '../components/AppLayout'
 
 const pageContent: Record<
@@ -54,13 +55,13 @@ export function PlaceholderPage({ page }: { page: AppPage }) {
 
   return (
     <div className="page">
-      <header className="page-header">
+      <PageHeader>
         <div>
           <p className="eyebrow">Phase 1 · Platzhalter</p>
           <h1>{content.title}</h1>
           <p className="page-subtitle">{content.description}</p>
         </div>
-      </header>
+      </PageHeader>
       <section className="card placeholder-card">
         <span className="example-badge">Noch nicht implementiert</span>
         <h2>Diese Funktion entsteht in einer späteren Phase.</h2>

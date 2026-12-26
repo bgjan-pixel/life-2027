@@ -19,7 +19,7 @@ export function AlertSettings() {
     }))
   }
   return (
-    <details className="card studio reminder">
+    <details name="settings" className="card studio reminder">
       <summary>
         <Bell size={18} /> Benachrichtigungen
       </summary>

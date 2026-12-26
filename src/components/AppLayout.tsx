@@ -1,7 +1,7 @@
 import {ModalLayer} from '../components/ModalLayer'
 
 import { useState, type ReactNode } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, PanelLeft } from 'lucide-react'
 import { StorageErrorNotice } from './StorageErrorNotice'
 import { navigation, type AppPage } from '../lib/modules'
 import { useSpace } from '../hooks/useSpace'
@@ -15,7 +15,7 @@ export function AppLayout({
   page: AppPage
   onNavigate: (page: AppPage) => void
 }) {
-  const { space } = useSpace()
+  const { space, update } = useSpace()
   const navigationItems = navigation(space)
   const [moreOpen, setMoreOpen] = useState(false)
 
@@ -27,21 +27,23 @@ export function AppLayout({
   const mobileItems = navigationItems.slice(0, 3)
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-compact={!!space.collapsed}>
       <aside className="sidebar">
         <button
           type="button"
           className="brand"
           onClick={() => navigate('dashboard')}
         >
-          <span>life.</span>2027
+          <span>life.</span>{!space.collapsed && 2027}
         </button>
+        <button className="rail-toggle" aria-label={space.collapsed?'Sidebar ausklappen':'Sidebar einklappen'} aria-expanded={!space.collapsed} onClick={()=>update(s=>({...s,collapsed:!s.collapsed}))}><PanelLeft size={18}/></button>
         <nav aria-label="Hauptnavigation">
           {navigationItems.map((item) => {
             const Icon = item.icon
             return (
               <button
                 key={item.id}
+                title={item.label} aria-label={item.label}
                 type="button"
                 aria-current={page===item.id?'page':undefined} className={page === item.id ? 'active' : ''}
                 onClick={() => navigate(item.id)}

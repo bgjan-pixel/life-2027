@@ -54,9 +54,8 @@ export function Preferences({
       <p className="eyebrow">Personalisierung</p>
       {!compact && (
         <>
-          <h2>Meine Lebensbereiche</h2>
-          <details>
-            <summary>Navigation</summary>
+          <details name={compact?undefined:"settings"}>
+            <summary>Meine Lebensbereiche · Navigation</summary>
             <p>
               Favoriten stehen zuerst. Ausblenden erhält deine Daten.
               Hausaufgaben bleiben in Schule verfügbar.
@@ -135,7 +134,7 @@ export function Preferences({
           </details>
         </>
       )}
-      <details>
+      <details name={compact?undefined:"settings"}>
         <summary>Schnellaktionen · {s.actions.length}/4</summary>
         <p>
           Vorschau ·{' '}

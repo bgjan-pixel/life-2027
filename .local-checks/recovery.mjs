@@ -47,8 +47,10 @@ try {
     await button('Rückgängig').click()
     await button('Rücknahme erledigen').waitFor()
     const remove = page.locator('.task-card').getByTitle('Löschen')
+    await page.locator('.task-card [popovertarget]').click()
     await remove.click()
     await button('Rückgängig').click()
+    await page.locator('.task-card [popovertarget]').click()
     await remove.click()
     await go('calendar')
     await button('Termin erstellen').click()
@@ -78,6 +80,7 @@ try {
     await button('Auswahl wiederherstellen (2)').click()
     assert.equal(await trash.locator('article').count(), 0)
     await go('tasks')
+    await page.locator('.task-card [popovertarget]').click()
     await remove.click()
     await go('calendar')
     await page

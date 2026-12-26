@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { ChevronLeft, ChevronRight, ChartNoAxesCombined } from 'lucide-react'
 import { FocusSummary } from '../components/FocusSummary'
 import { HabitRadar } from '../components/HabitRadar'
@@ -313,7 +314,7 @@ export function StatisticsPage({
 
   return (
     <div className="page statistics-page">
-      <header className="page-header">
+      <PageHeader>
         <div>
           <p className="eyebrow">
             {focus ? 'Bereichsauswertung' : 'Zentrale Auswertung'}
@@ -325,7 +326,7 @@ export function StatisticsPage({
             Alle Kennzahlen werden aus deinen gespeicherten Daten berechnet.
           </p>
         </div>
-      </header>
+      </PageHeader>
 
       <section className="statistics-controls card">
         <div className="statistics-periods">

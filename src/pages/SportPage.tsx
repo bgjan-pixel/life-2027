@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { SportManager } from '../components/SportManager'
 import { iconInk } from '../lib/iconInk'
 import { useState } from 'react'
@@ -79,7 +80,7 @@ export function SportPage({
 
   return (
     <div className="page">
-      <header className="page-header">
+      <PageHeader>
         <div>
           <p className="eyebrow">Sport & Aktivität</p>
           <h1>Mein Sport</h1>
@@ -102,7 +103,7 @@ export function SportPage({
         >
           <BarChart3 size={18} /> Statistiken
         </button>
-      </header>
+      </PageHeader>
       {!!categories.length && (
         <div className="task-tools">
           <select
