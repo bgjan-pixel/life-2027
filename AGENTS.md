@@ -231,3 +231,11 @@ Die lokale Umsetzung von LA80, dem räumlichen Teil von LA85, Navigation und Hab
 ## Arbeitspaket B · lokales Schema 9
 
 [Technischer Stand](docs/ARBEITSPAKET_B.md). Die Freigabe umfasst lokale Tracker und die hierfür notwendige Trennung der Quellen. Frühere Hinweise zu gemeinsam genutzten Trackern beschreiben Schema 8. Bestehende Quellen bleiben unzugeordnet im Gastbereich. Über loadData(owner) und commitProfile arbeiten. Interne sources nie direkt an UI, Cloud oder Export geben. Bei Änderungen am Speicher Gast, zwei Konten, Export, Notfallkopie, Import und Reset testen. Historische Pläne über preservePlan sichern. Tages- und Wochenwerte mit dailyScore und weekSummary ableiten. Keine automatische Zuordnung oder Übertragung. Vor jeder Freigabe zusätzlich .local-checks/trackers.mjs gegen den Produktionsbuild prüfen. Reale Datenbank, RLS, Sync, Push-Benachrichtigungen und Veröffentlichung bleiben gesonderte Schritte.
+
+## Arbeitspaket C · Schema 10
+
+Die Route statistics und die fünf Fachrouten verwenden weiterhin StatisticsPage. Die sichtbare zentrale Bezeichnung lautet Life Analytics. Für Reihen und Ziele series und summarize aus metrics verwenden, für Zeiträume resolve aus analytics. Trends wird auch in MetricViews verwendet. Keine berechneten Messwerte im Profil speichern. Der Cache setzt unveränderliche Profil- und Quelldaten voraus.
+
+Card.linked verweist auf eine gespeicherte Analyse des aktiven Profils. Card.snapshot enthält ausschließlich die eigenständige Konfiguration. Beim Entfernen der Vorlage nur verknüpfte Instanzen mit entfernen. Vor Cloud-Übernahme müssen das Modell, Rechte und Konflikte für beide Fälle geklärt sein.
+
+Bei Änderungen zusätzlich .local-checks/analytics.mjs und separat .local-checks/analytics-load.mjs auf dem Produktionsbuild prüfen. Profilgebundene Wiederherstellung und Abwärtskompatibilität der Importe bis Version 9 erhalten.

@@ -59,8 +59,9 @@ try {
       await open.waitFor()
     }
     if (width === 1280) {
-      await page.locator('.sidebar').getByRole('button',{name:'Statistiken',exact:true}).click()
+      await page.locator('.sidebar').getByRole('button',{name:'Life Analytics',exact:true}).click()
     } else await go('statistics')
+    await button('Weitere Bereichskennzahlen').click()
     await cards.first().waitFor()
     assert.equal(await cards.count(), 6)
     assert.equal(await details.count(), 6)
@@ -115,6 +116,7 @@ try {
           await button(mode).click()
           await button(theme).click()
           await go('statistics')
+          await button('Weitere Bereichskennzahlen').click()
           await cards.first().waitFor()
           assert.deepEqual(
             await page.evaluate(() => [
@@ -135,7 +137,7 @@ try {
       }
     }
     await prefs.locator('summary').first().click()
-    await prefs.getByLabel('Statistiken', { exact: true }).uncheck()
+    await prefs.getByLabel('Life Analytics', { exact: true }).uncheck()
     await prefs.getByLabel('Sport', { exact: true }).uncheck()
     await go('statistics/sport')
     await page.locator('.board').waitFor()

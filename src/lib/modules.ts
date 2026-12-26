@@ -103,10 +103,10 @@ export const modules: Record<Area, Info> = {
     dependencies: [],
   },
   statistics: {
-    label: 'Statistiken',
+    label: 'Life Analytics',
     icon: BarChart3,
     description: 'Entwicklung und Vergleiche',
-    widgets: [],
+    widgets: ['analysis'],
     actions: [],
     search: false,
     statistics: false,

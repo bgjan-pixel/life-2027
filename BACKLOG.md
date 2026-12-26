@@ -218,9 +218,9 @@ Abnahme DB bei abgeglichenem Inventar, erhaltenen Beziehungen und nachgewiesener
 | LA81 | Daily Score · Tagesplanung versionieren, Berechnung testen, Ring, Details und Verlauf anbinden | 8.1 | P1 | 10–17 | LA80 | lokal umgesetzt, Mehrgerät offen | 8/10 ergibt 80, kein Plan bleibt leer, nachträgliche Korrektur genau einmal, alte Tage bleiben stabil |
 | LA82 | Universelle Tracker · Konfiguration und Zielhistorie, Eingaben, Verwaltung, Schlaf und Bildschirmzeit | 8.2 | P1 | 16–26 | LA81 | lokal umgesetzt, Cloud offen | Alle Vorlagen, Typen und Aggregationen, Nullwerte, Zeitwechsel und vollständiger Import-Rundlauf |
 | LA83 | Modulquellen · Quellenadapter für Sport, Schule, Fokus, Lesen, Aufgaben und Habits | 8.3 | P1 | 8–14 | LA82 | lokale Quellen umgesetzt | Abgleich mit Originalen, keine Kopien, doppelte Zeiten oder erfundenen Seitenwerte |
-| LA84 | Life Analytics · StatisticsPage um Zeiträume, Kennzahlen, Diagramme und Vergleiche erweitern | 8.4 | P1 | 11–19 | LA83, F08 | Einzelansichten umgesetzt, Zentrale offen | Lücken, Einheiten, Vergleichsbasis, Bedienung per Tastatur und Touch geprüft |
-| LA85 | Dashboard · Board auf Instanzen migrieren, Bibliothek, Bearbeitungsmodus und Schnelleingabe ergänzen | 8.5 | P1 | 12–21 | LA84 | lokale Instanzen und Eingabe umgesetzt, Sync offen | Zwei Instanzen unabhängig, Layout nach Offline-Konflikt, Login und Restore erhalten |
-| LA86 | Weekly Recap · Wochenaggregation, Ansicht, Archiv, Vergleich und Korrekturen | 8.6 | P1 | 9–16 | LA85 | Wochenaggregation vorbereitet, Recap offen | Genau ein Rückblick je Woche, 590/7 gerundet 84, Version und Lesestatus nachvollziehbar |
+| LA84 | Life Analytics · StatisticsPage um Zeiträume, Kennzahlen, Diagramme und Vergleiche erweitern | 8.4 | P1 | 11–19 | LA83, F08 | Zentrale lokal umgesetzt, Geräteabnahme offen | Lücken, Einheiten, Vergleichsbasis, Bedienung per Tastatur und Touch geprüft |
+| LA85 | Dashboard · Board auf Instanzen migrieren, Bibliothek, Bearbeitungsmodus und Schnelleingabe ergänzen | 8.5 | P1 | 12–21 | LA84 | lokale Instanzen, Eingabe und Analyse-Widgets umgesetzt, Sync offen | Zwei Instanzen unabhängig, Layout nach Offline-Konflikt, Login und Restore erhalten |
+| LA86 | Weekly Recap · Wochenaggregation, Ansicht, Archiv, Vergleich und Korrekturen | 8.6 | P1 | 9–16 | LA85 | Vorwoche, Ziele und Rekorde vorbereitet, Recap offen | Genau ein Rückblick je Woche, 590/7 gerundet 84, Version und Lesestatus nachvollziehbar |
 | LA87 | Recap-Termine · Zeitplanung, In-App-Zustellung und vorhandene Kanäle verbinden | 8.7 | P1 | 6–11 | LA86 | geplant, gesperrt | Montag 08 Uhr, alternative Termine, Zeitwechsel, Ruhezeiten, Offline-Nachholung ohne Duplikate |
 | LA88 | Teilen · Auswahl, Vorschau, lokale Bildausgabe und systemseitiges Teilen | 8.8 | P1 | 6–11 | LA87 | geplant, gesperrt | PNG 9:16 und 1:1, sensible Felder standardmäßig aus, Abbruch ohne Übertragung |
 | LA89 | Gesamtabnahme · Navigation, Sicherheit, Datenkonsistenz, Zugriff, Performance und UX prüfen | 8.9 | P0 | 10–18 | LA88, UX01, UX02 | geplant, gesperrt | Gesamte Testmatrix dokumentiert, keine offenen kritischen Fehler, Gerätebefunde getrennt |
@@ -249,3 +249,15 @@ UX01 bei 1daefba erneut geprüft. fields.mjs meldet im lokalen Edge-Build über 
 | LA86-B | Korrekturen und Zustellschlüssel | 8.6–8.7 | P1 | 3–5 | weekSummary, T74 | vorbereitet | Gleiche Woche neu berechnen, Archivrevision nachvollziehen, keine doppelte Benachrichtigung |
 
 Schätzungen in Personentagen, als Teil der jeweiligen Gesamtaufgabe. Die Erfassung historischer Seiten und Scores ist auf belegbare Quelldaten begrenzt.
+
+## Arbeitspaket C · lokale Abnahme
+
+[Prüfergebnisse](docs/ARBEITSPAKET_C.md). 164 lokale Tests einschließlich acht neuer Fälle bestanden. Automatisierte Edge-Prüfungen mit synthetischen Daten für Vergleiche, Heatmap, Speichern, Offline-Nutzung und Dashboard-Varianten. Physische Geräte und Live-Konten stehen aus.
+
+| ID | Bereich und Ziel | Phase | Priorität | Aufwand in Personentagen | Voraussetzung | Stand | Abnahme |
+|---|---|---|---|---|---|---|---|
+| LA84-C | Konfigurationen und Zeiträume | 8.4 | P1 | 4–7 | LA83 | lokal geprüft | Getrennte Einheiten, Vergleich ohne Division durch null, Lücken und Korrekturen, profilbezogener Restore |
+| LA85-C | Dashboard-Verknüpfungen und Kopien | 8.5 | P1 | 2–4 | LA84-C, LA85-R | lokal geprüft | Vorlage ändern und löschen, Kopie und Messungen erhalten |
+| T74-C | Analysen geräteübergreifend synchronisieren | 7.4 | P0 | 3–6 | T74-B, LA84-C | offen | Rechte, UUID-Verweise, Konflikte, gelöschte Vorlagen und Wiederherstellung auf zwei Geräten mit zwei Konten prüfen |
+| LA89-C | Physische Abnahme von Diagrammen und Kalender | 8.9 | P1 | 1–3 | LA84-C | offen | Reale Touch-Bedienung, Screenreader, Rotation und lange Reihen auf Android und iOS prüfen |
+| LA89-P | Leistung der Übersicht gegenüber 217ffee prüfen | 8.9 | P1 | 1–3 | LA84-C | offen | Mit identischer Laufzeitkonfiguration, Gerät und Datenbasis Navigation und Rendering getrennt messen. Die zentrale Browserprobe dauerte lokal 480 ms länger. Keine Grenzwerte erhöhen. |

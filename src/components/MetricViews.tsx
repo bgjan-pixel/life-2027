@@ -1,15 +1,5 @@
 import { useState, useMemo } from 'react'
-import {
-  Line,
-  Bar,
-  ComposedChart,
-  ResponsiveContainer,
-  Tooltip,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  ReferenceLine,
-} from 'recharts'
+import { Trends } from './Trends'
 import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
 import { useSpace } from '../hooks/useSpace'
 import { useClock } from '../hooks/useClock'
@@ -69,81 +59,17 @@ function Plot({
   bar?: boolean
   color?: string
 }) {
-  const ink = color ?? 'var(--chart)'
   return (
-    <div className="metric-plot" role="group" aria-label={'Verlauf in ' + unit}>
-      <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-        <ComposedChart
-          data={rows}
-          margin={{ top: 22, right: 14, left: 0, bottom: 0 }}
-        >
-          <CartesianGrid vertical={false} stroke="var(--line)" />
-          <XAxis
-            dataKey="date"
-            minTickGap={24}
-            tickFormatter={(d) => d.slice(8) + '.' + d.slice(5, 7) + '.'}
-            stroke="var(--ink)"
-          />
-          <YAxis
-            width={47}
-            stroke="var(--ink)"
-            domain={unit === 'Punkte / 100' ? [0, 100] : ['auto', 'auto']}
-          />
-          <Tooltip
-            labelFormatter={(d) => String(d).split('-').reverse().join('.')}
-            contentStyle={{
-              background: 'var(--surface)',
-              borderRadius: 12,
-              borderColor: 'var(--line)',
-            }}
-            formatter={(v) => number(Number(v)) + ' ' + unit}
-          />
-          {average != null && (
-            <ReferenceLine
-              y={average}
-              stroke="var(--ink)"
-              strokeDasharray="5 5"
-            />
-          )}
-          {target &&
-            ['target', 'upper'].map((key) => (
-              <Line
-                key={key}
-                type="stepAfter"
-                dataKey={key}
-                name={key === 'target' ? 'Ziel' : 'Obergrenze'}
-                stroke="var(--accent)"
-                strokeDasharray="4 4"
-                dot={false}
-                isAnimationActive={false}
-              />
-            ))}
-          {bar ? (
-            <Bar
-              dataKey="value"
-              name="Wert"
-              fill={ink}
-              radius={[5, 5, 0, 0]}
-              isAnimationActive={false}
-            />
-          ) : (
-            <Line
-              dataKey="value"
-              name="Wert"
-              stroke={ink}
-              strokeWidth={3}
-              dot={{ r: rows.length > 40 ? 1.5 : 3 }}
-              connectNulls={false}
-              label={labels ? { position: 'top', fill: 'var(--ink)' } : false}
-              isAnimationActive={false}
-            />
-          )}
-        </ComposedChart>
-      </ResponsiveContainer>
-    </div>
+    <Trends
+      lines={[{ rows, name: 'Wert', color: color ?? 'var(--chart)', average }]}
+      unit={unit}
+      chart={bar ? 'bar' : 'line'}
+      labels={labels}
+      target={target}
+    />
   )
 }
-function Ring({ value, text }: { value: number | null; text: string }) {
+export function Ring({ value, text }: { value: number | null; text: string }) {
   return (
     <span
       className="metric-ring"

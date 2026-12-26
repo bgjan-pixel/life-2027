@@ -8,6 +8,7 @@ import {
   type Goal,
   type Measurement,
   type SourceId,
+  sources,
   definition,
   sourceDefaults,
 } from './trackerModel.ts'
@@ -94,6 +95,7 @@ export function series(
   s: Space,
   r: DateRange,
   today = getTodayKey(),
+  sparse = false,
 ) {
   const map = new Map<string, number[]>(),
     seen = new Set<string>()
@@ -157,9 +159,27 @@ export function series(
       }
       break
     default:
+      // Avoid scanning every one-off task for each day in a long range.
+      const recurring: Source['tasks'] = []
+      const once = new Map<string, Source['tasks']>()
+      if (!s.plans?.length) {
+        for (const t of data.tasks) {
+          if (t.recurrence.type !== 'once') recurring.push(t)
+          else {
+            if (!once.has(t.dueDate)) once.set(t.dueDate, [])
+            once.get(t.dueDate)!.push(t)
+          }
+        }
+      }
       for (const date of days(r)) {
         if (date > today) continue
-        const result = dailyScore(data, s, date, today)
+        const selected = s.plans?.length
+          ? data
+          : {
+              habits: data.habits,
+              tasks: [...recurring, ...(once.get(date) ?? [])],
+            }
+        const result = dailyScore(selected, s, date, today)
         const group = src.startsWith('tasks') ? result.task : result.habit
         const value =
           src === 'score'
@@ -174,7 +194,7 @@ export function series(
         if (value !== null) add(date, date, value)
       }
   }
-  return days(r).map((date) => {
+  return (sparse ? [...map.keys()].sort() : days(r)).map((date) => {
     const goal = targetAt(t, date)
     return {
       date,
@@ -239,9 +259,60 @@ export function weekSummary(
   const scores = days(r)
     .filter((d) => d <= today)
     .map((d) => dailyScore(data, s, d, today))
-  const stats = (t: Metric) => summarize(series(t, data, s, r, today), t)
+  const prior = previous(r, 'week')
+  const stats = (t: Metric, range = r) =>
+    summarize(series(t, data, s, range, today), t)
+  const scoreBefore = stats(metric('score'), prior).mean
+  const records = (t: Metric) => {
+    const dense = ['score', 'tasks', 'habits'].some((k) =>
+      t.source.startsWith(k),
+    )
+    const start = dense
+      ? [
+          ...data.tasks.map((x) => x.dueDate),
+          ...data.habits.map((x) => x.startDate),
+          ...(s.plans ?? []).flatMap((p) => [
+            ...p.habits.map((h) => h.startDate),
+            ...p.tasks.map((t) => t.dueDate),
+          ]),
+        ].sort()[0]
+      : '0001-01-01'
+    if (!start || start >= r.start) return null
+    const history = summarize(
+      series(t, data, s, { start, end: prior.end }, today, true),
+      t,
+    )
+    const current = stats(t)
+    return {
+      high:
+        current.max !== null &&
+        history.max !== null &&
+        current.max > history.max
+          ? current.max
+          : null,
+      low:
+        current.min !== null &&
+        history.min !== null &&
+        current.min < history.min
+          ? current.min
+          : null,
+    }
+  }
   return {
     week: r.start,
+    previousMean: scoreBefore,
+    selected: (s.analytics?.cards ?? []).flatMap((key) => {
+      const t = key.startsWith('t:')
+        ? s.trackers?.find(
+            (x) => x.id === key.slice(2) && x.recap && !x.archived,
+          )
+        : Object.hasOwn(sources, key) && key !== 'manual'
+          ? metric(key as SourceId)
+          : undefined
+      return t
+        ? [{ key, ...stats(t), previous: stats(t, prior), records: records(t) }]
+        : []
+    }),
     revision: s.revision,
     scores,
     mean: aggregate(
@@ -254,6 +325,12 @@ export function weekSummary(
     study: stats(metric('study')).sum,
     trackers: (s.trackers ?? [])
       .filter((t) => t.recap && !t.archived)
-      .map((t) => ({ id: t.id, type: t.special, ...stats(t) })),
+      .map((t) => ({
+        id: t.id,
+        type: t.special,
+        previous: stats(t, prior),
+        records: records(t),
+        ...stats(t),
+      })),
   }
 }

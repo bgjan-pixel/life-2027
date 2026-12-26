@@ -446,3 +446,9 @@ Nächste technische Voraussetzung ist die reale Abnahme von T735 nach Freigabe. 
 [Ergebnisse und Systemgrenzen](docs/ARBEITSPAKET_B.md). LA81–LA83 lokal umgesetzt. LA84 enthält jetzt wiederverwendbare Einzelansichten. LA85 besitzt mehrere Tracker-Instanzen und Schnelleingaben. LA86 hat eine gemeinsame Wochenabfrage. Schema 9 trennt die Quellen im lokalen Adapter. T74 bleibt für geprüfte Altzuordnung, dauerhafte Offline-Aufträge, Revisionen, Konflikte, Berechtigungen und tatsächliche Gerätesynchronisierung offen.
 
 Die reale Abnahme von T735 steht weiterhin aus. Vor der Cloud-Anbindung zusätzliche Tabellen und Beziehungen für Tracker, Zielversionen, Messwerte, Tageszuordnungen und alte Planstände entwerfen und isoliert testen. Keine Übernahme ohne freigegebene Migrationen und RLS-Abnahme. Als eigene Arbeitspakete erhalten bleiben die zentrale Life-Analytics-Seite mit Vergleichen, Weekly Recap und Archiv, Terminierung und Benachrichtigungen, Social Sharing sowie LA89. Keine automatische Veröffentlichung.
+
+## Arbeitspaket C · vorgezogene lokale Umsetzung
+
+[Life Analytics](docs/ARBEITSPAKET_C.md) ist lokal in LA84 integriert. LA85 ergänzt verknüpfte und unabhängige Analyse-Widgets. Schema 10 speichert ausschließlich die Konfiguration. Für LA86 liefert weekSummary Tageswerte, Vorwoche, ausgewählte Kennzahlen, Zielquoten und neue Tagesextreme.
+
+Arbeitspaket D umfasst den vollständigen Weekly Recap mit Ansicht, Archiv und Korrekturen. LA87 Benachrichtigungen, LA88 Social Sharing und LA89 Gesamtabnahme bleiben vorgesehen. T735 und T74 einschließlich Rechteprüfung und Konflikten für Analysen bleiben vor der produktiven Cloud-Synchronisierung erforderlich. PWA, native App und physische Geräteabnahme bleiben offen. Persönliche Jahresziele und Unterziele sind zurückgestellt.

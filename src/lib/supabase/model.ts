@@ -50,7 +50,7 @@ export function previewCloudModel(owner: string, input: unknown): Rows {
     throw Error('Genau ein passendes Kontoprofil erforderlich')
   if (
     s.sources ||
-    s.trackers?.length ||
+    s.analytics || s.layout?.some(c=>c.id==="analysis") || s.trackers?.length ||
     s.plans?.length ||
     s.assignments?.length
   )

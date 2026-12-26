@@ -146,6 +146,7 @@ try {
     assert.ok(await modal.getByLabel('15 Minuten vorher').isChecked())
     await page.keyboard.press('Escape')
     await go('statistics')
+    await button('Weitere Bereichskennzahlen').click()
     await page.locator('.statistics-kpi').first().waitFor()
     assert.equal(
       await page

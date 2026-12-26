@@ -1,3 +1,4 @@
+import {analytics,analysis} from './analytics.ts'
 import { trackers, options } from './trackerModel.ts'
 import { z } from 'zod'
 export const areaIds = [
@@ -66,6 +67,7 @@ export const themes = [
 ] as const
 export const labels = {
   score: 'Daily Score',
+  analysis:'Analyse',
   metric: 'Tracker',
   tasks: 'Aufgabenübersicht',
   due: 'Heute fällig',
@@ -107,6 +109,7 @@ const card = z
     pinned: z.boolean(),
     instance: z.string().min(1).optional(),
     visible: z.boolean().optional(),
+    linked:z.uuid().optional(), snapshot:analysis.optional(),
     settings: options.optional(),
     grid: z
       .object({
@@ -117,7 +120,7 @@ const card = z
       .strict()
       .optional(),
   })
-  .strict()
+  .strict().refine(c=>c.id==="analysis"?!!c.linked!==!!c.snapshot:!c.linked&&!c.snapshot)
 export type Card = z.infer<typeof card>
 export function widget(id: Widget): Card {
   return {
@@ -277,6 +280,7 @@ const session = z
   .strict()
 export const spaceSchema = z
   .object({
+    analytics:analytics.optional(),
     trackers: trackers.optional(),
     assignments: z
       .array(

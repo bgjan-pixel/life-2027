@@ -63,6 +63,7 @@ try {
     for(const route of ['statistics','statistics/reading']){
       await go(route)
       await button('Jahr').click()
+      if(route==='statistics')await button('Weitere Bereichskennzahlen').click()
       await page.locator('.statistics-kpi[data-area=reading] strong').first().waitFor()
       assert.equal(await page.locator('.statistics-kpi[data-area=reading] strong').first().innerText(),'2')
       if(route==='statistics') await page.locator('summary').filter({hasText:'Lesen'}).click()

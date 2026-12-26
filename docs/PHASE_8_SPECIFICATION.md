@@ -1098,3 +1098,7 @@ Prüfe mindestens:
 - Touch-Bedienung.
 
 Prüfe außerdem den bereits bekannten Darstellungsfehler der Auth-Eingabefelder, sofern dieser noch besteht, und halte ihn gegebenenfalls im Backlog fest.
+
+## Umsetzungsnachweis C
+
+[Lokale Life-Analytics-Umsetzung](ARBEITSPAKET_C.md) für LA84, Analyse-Widgets in LA85 und gemeinsame Rechenfunktionen für LA86. Die Cloud- und Geräteabnahmen sowie die nachfolgenden Arbeitspakete bleiben separat.

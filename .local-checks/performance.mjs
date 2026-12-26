@@ -106,7 +106,7 @@ try {
       ['tasks', '.task-card'],
       ['reading', '.book-card'],
       ['calendar', '.calendar-day .day-tag'],
-      ['statistics', '.statistics-kpi'],
+      ['statistics', '.la-grid .la-value'],
     ])
       await measure(id, selector, () => go(id))
     await page.keyboard.press('Control+k')

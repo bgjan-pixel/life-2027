@@ -1,0 +1,142 @@
+.la,
+.la-grid,
+.la-months {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.la-grid,
+.la-months {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.la .card,
+.la-widget {
+  padding: 16px;
+  min-width: 0;
+}
+.la h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 0;
+  font-size: 1rem;
+}
+.la-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.la-row label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.92rem;
+  max-width: 100%;
+}
+.la-row :is(input, select, button),
+.la button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-height: 40px;
+  padding: 7px 10px;
+  max-width: 100%;
+  min-width: 0;
+  width: auto;
+}
+.la-row input[type='checkbox'] {
+  min-height: 20px;
+  width: 20px;
+  accent-color: var(--chart);
+}
+.la-row input[type='color'] {
+  width: 46px;
+  padding: 4px;
+}
+.la-row input[type='number'] {
+  width: 6em;
+}
+.la button:hover {
+  background: var(--soft);
+}
+.la-value {
+  font-size: 1.55rem;
+  font-weight: 650;
+}
+.la-change,
+.la small {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  margin: 5px 0;
+}
+.la progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--chart);
+}
+.la progress + progress {
+  opacity: 0.6;
+}
+.la-grid .metric-plot {
+  height: 135px;
+}
+.la-widget .metric-plot {
+  height: clamp(145px, 60cqw, 310px);
+}
+.la-widget {
+  container-type: inline-size;
+}
+.la-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+  margin-top: 8px;
+}
+.la-week button {
+  padding: 0;
+  min-height: 34px;
+}
+.la-week [data-day='missing'] {
+  border-style: dashed;
+}
+.la-week [data-day='future'] {
+  border-radius: 0;
+  background: var(--soft);
+  text-decoration: line-through;
+}
+.la-week [data-day='zero'] {
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.la summary {
+  cursor: pointer;
+  padding: 7px 0;
+}
+.statistics-page .statistics-kpi-grid[hidden] {
+  display: none;
+}
+.statistics-controls .la-row {
+  grid-column: 1/-1;
+}
+
+.la {
+  grid-template-columns: minmax(0, 1fr);
+}
+.la .metric-plot {
+  max-width: 100%;
+  overflow: clip;
+}
+.la .metric-plot .recharts-wrapper {
+  max-width: 100%;
+}
+.la-grid > article {
+  align-content: start;
+}

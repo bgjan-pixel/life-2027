@@ -1,3 +1,11 @@
+import { AnalysisView } from './AnalysisView'
+import { Options } from './Analytics'
+import {
+  presets,
+  resolve,
+  analysis as validateAnalysis,
+  type Rule,
+} from '../lib/analytics'
 import { MetricTile } from './MetricViews'
 import { Choices } from './TrackerForms'
 import { forms } from '../lib/trackerModel'
@@ -80,6 +88,7 @@ export function Board({
     .sort((a, b) => Number(b.pinned) - Number(a.pinned))
   const addable = (Object.keys(labels) as Widget[]).filter(
     (id) =>
+      id !== 'analysis' &&
       id !== 'metric' &&
       available.includes(id) &&
       !visible.some((c) => c.id === id),
@@ -267,6 +276,23 @@ export function Board({
                       trackers.find((t) => t.id === c.settings?.tracker)?.name}
                   </button>
                 ))}
+            {layout
+              .filter(
+                (c) =>
+                  c.id === 'analysis' &&
+                  c.visible === false &&
+                  available.includes(c.id),
+              )
+              .map((c) => (
+                <button
+                  key={identity(c)}
+                  onClick={() => patch(c, { visible: true })}
+                >
+                  Wieder anzeigen ·{' '}
+                  {c.snapshot?.name ??
+                    space.analytics?.saved.find((a) => a.id === c.linked)?.name}
+                </button>
+              ))}
             {addable.map((id) => (
               <button
                 key={id}
@@ -295,6 +321,18 @@ export function Board({
             <button
               className="button primary"
               onClick={() => {
+                if (
+                  layout.some(
+                    (c) =>
+                      c.snapshot &&
+                      !validateAnalysis.safeParse(c.snapshot).success,
+                  )
+                ) {
+                  window.alert(
+                    'Bitte Namen und Zeiträume der Analyse-Widgets prüfen.',
+                  )
+                  return
+                }
                 const saved = layout.map((c) => ({
                   ...c,
                   instance: identity(c),
@@ -327,7 +365,10 @@ export function Board({
           {visible.map((c, i) => {
             const key = identity(c),
               tracker = trackers.find((t) => t.id === c.settings?.tracker),
-              label = tracker?.name ?? labels[c.id],
+              analysis =
+                c.snapshot ??
+                space.analytics?.saved.find((a) => a.id === c.linked),
+              label = analysis?.name ?? tracker?.name ?? labels[c.id],
               b = boxes.get(key)!
             const configure = (
               changes: Partial<NonNullable<Card['settings']>>,
@@ -367,7 +408,14 @@ export function Board({
                     <strong>{c.settings.title}</strong>
                   )}
                   <div data-content={key}>
-                    {cards && (c.id === 'score' || c.id === 'metric') ? (
+                    {cards &&
+                    analysis &&
+                    validateAnalysis.safeParse(analysis).success ? (
+                      <section className="card la-widget">
+                        <h3>{analysis.name}</h3>
+                        <AnalysisView a={analysis} />
+                      </section>
+                    ) : cards && (c.id === 'score' || c.id === 'metric') ? (
                       <MetricTile t={tracker} settings={c.settings} />
                     ) : (
                       (cards?.[c.id] ?? <p>{label}</p>)
@@ -387,6 +435,110 @@ export function Board({
                   <ModalLayer title={label} close={() => select('')}>
                     <section className="modal grid-settings">
                       <h2>{label}</h2>
+                      {analysis && (
+                        <>
+                          <p>
+                            {c.linked
+                              ? 'Verknüpft · Änderungen in Life Analytics'
+                              : 'Unabhängige Kopie'}
+                          </p>
+                          {c.linked ? (
+                            <button
+                              onClick={() =>
+                                patch(c, {
+                                  snapshot: analysis,
+                                  linked: undefined,
+                                })
+                              }
+                            >
+                              Verknüpfung lösen
+                            </button>
+                          ) : (
+                            <>
+                              <label>
+                                Widget-Titel
+                                <input
+                                  value={analysis.name}
+                                  maxLength={80}
+                                  onChange={(e) =>
+                                    patch(c, {
+                                      snapshot: {
+                                        ...analysis,
+                                        name: e.target.value,
+                                      },
+                                    })
+                                  }
+                                />
+                              </label>
+                              <label>
+                                Zeitraum
+                                <select
+                                  value={analysis.rule}
+                                  onChange={(e) =>
+                                    patch(c, {
+                                      snapshot: {
+                                        ...analysis,
+                                        rule: e.target.value as Rule,
+                                        fixed:
+                                          e.target.value === 'custom'
+                                            ? (analysis.fixed ??
+                                              resolve(analysis.rule))
+                                            : undefined,
+                                      },
+                                    })
+                                  }
+                                >
+                                  {Object.entries(presets).map(([k, v]) => (
+                                    <option key={k} value={k}>
+                                      {v}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              {analysis.rule === 'custom' &&
+                                analysis.fixed &&
+                                (['start', 'end'] as const).map((k) => (
+                                  <label key={k}>
+                                    {k === 'start' ? 'Von' : 'Bis'}
+                                    <input
+                                      type="date"
+                                      value={analysis.fixed![k]}
+                                      onChange={(e) =>
+                                        patch(c, {
+                                          snapshot: {
+                                            ...analysis,
+                                            fixed: {
+                                              ...analysis.fixed!,
+                                              [k]: e.target.value,
+                                            },
+                                          },
+                                        })
+                                      }
+                                    />
+                                  </label>
+                                ))}
+                              {!validateAnalysis.safeParse(analysis)
+                                .success && (
+                                <p role="alert">Name und Zeiträume prüfen</p>
+                              )}
+                              <Options
+                                a={analysis}
+                                change={(p) =>
+                                  patch(c, { snapshot: { ...analysis, ...p } })
+                                }
+                              />
+                            </>
+                          )}
+                          <button
+                            onClick={() => {
+                              change(layout.filter((v) => v !== c))
+                              select('')
+                            }}
+                          >
+                            Widget löschen
+                          </button>
+                        </>
+                      )}
                       {tracker && (
                         <>
                           <label>

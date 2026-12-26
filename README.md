@@ -735,3 +735,11 @@ Prüfstand mit 143 lokalen Tests, TypeScript, Linter und Produktionsbuild. Edge-
 Über Tracker → Tracker hinzufügen lassen sich 13 Vorlagen auswählen. Der Klick auf eine Kachel öffnet Verlauf, Kalender und Kennzahlen. Im Dashboard können mehrere Karten desselben Trackers unterschiedliche Zeiträume, Diagramme und Schnelleingaben verwenden. Über Habits → Einträge lassen sich flexible Habits einem Tag zuweisen.
 
 [Bedienung, Berechnungsregeln, Kontotrennung und Grenzen](docs/ARBEITSPAKET_B.md). 156 lokale Tests bestanden, TypeScript, Linter und Produktionsbuild erfolgreich. Die lokale Edge-Abnahme umfasst Tracker bei 375, 768 und 1280 CSS-Pixeln, eine zusätzliche Prüfung von 192 Ansichten und 3184 Feldprüfungen. Keine physische Geräteabnahme. Die isolierten SQL-Proben 001–011 betreffen das bisherige Cloud-Modell.
+
+## Arbeitspaket C · Life Analytics
+
+Über **Life Analytics → Karten auswählen** die Übersicht pro Profil zusammenstellen. Die bisherigen Kennzahlen sind über „Weitere Bereichskennzahlen“ verfügbar. Die Statistikschaltflächen der einzelnen Module öffnen weiterhin ihre vertrauten Detailauswertungen.
+
+Unter **Vergleiche** lassen sich bis zu fünf Reihen kombinieren. Die Zeitraumwahl oben steuert die Auswertung. Für eine zweite Zeitspanne „Eigener Vergleichszeitraum“ aktivieren. Eine benannte Analyse speichern und als verknüpftes Widget oder unabhängige Kopie ins Dashboard aufnehmen. Beide Varianten verwenden dieselben aktuellen Messwerte.
+
+Schema 10 sichert bestehende lokale Daten vor der Migration. Analysen und Konfigurationen bleiben im jeweiligen Profil. [Bedienung, Rechenregeln und Prüfnachweise](docs/ARBEITSPAKET_C.md).

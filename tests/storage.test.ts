@@ -199,7 +199,7 @@ test('Speicherstatus-Abonnements erhalten Fehlerstatusänderungen', () => {
   const storage = new MemoryStorage()
   storage.failSetPrefixes.push(CURRENT_STORAGE_KEY)
   const adapter = createLocalStorageAdapter(storage)
-  const statuses = []
+  const statuses: ReturnType<typeof adapter.getStatus>[] = []
 
   const unsubscribe = adapter.subscribeStatus(() => {
     statuses.push(adapter.getStatus())
@@ -671,7 +671,7 @@ test('Alte Serien springen zum sichtbaren Zeitraum und behalten Monatsende und I
  assert.deepEqual(getScheduledDates({dueDate:'2000-02-29',recurrence:{type:'yearly'}},'2027-01-01','2028-12-31'),['2027-02-28','2028-02-29'])
  assert.deepEqual(getScheduledDates({dueDate:'2027-03-21',recurrence:{type:'custom',unit:'days',interval:7}},'2027-03-27','2027-04-04'),['2027-03-28','2027-04-04'])
 })
-test('Alle lokalen Versionen 2 bis 8 erhalten Aufgaben, Habit-Historie, Noten und Lesefortschritt',()=>{
+test('Alle lokalen Versionen 2 bis 10 erhalten Aufgaben, Habit-Historie, Noten und Lesefortschritt',()=>{
  for(let schemaVersion=2;schemaVersion<=CURRENT_SCHEMA_VERSION;schemaVersion++){
  const disk=new MemoryStorage(),data=syntheticData()
  const raw=JSON.stringify({schemaVersion,updatedAt:removedAt,data})
@@ -907,3 +907,24 @@ test('Schema 9 trennt Gast und zwei Konten inklusive Tracker, Modulquellen und N
  assert.deepEqual(repo.loadData(a)?.spaces?.[a]?.trackers,[t])
  assert.deepEqual(repo.loadData()?.habits,guest.habits)
 })
+
+test('Schema 9 → 10 sichert Altbestand und isoliert Analysen bei Export und Import',()=>{
+ const disk=new MemoryStorage(),data=syntheticData(),a=crypto.randomUUID(),b=crypto.randomUUID()
+ const before=JSON.stringify({schemaVersion:9,updatedAt:removedAt,data})
+ disk.setItem(CURRENT_STORAGE_KEY,before)
+ const repo=createLocalStorageAdapter(disk)
+ assert.deepEqual(repo.loadData()?.tasks,data.tasks)
+ assert.ok([...disk.values.values()].includes(before))
+ const profile=defaults()
+ const v={...initial(),name:'Nur Analyse A'}
+ profile.analytics={saved:[v],cards:['score']}
+ repo.saveData({...data,spaces:{[a]:profile}},a)
+ const copy=repo.exportData(a)
+ assert.doesNotMatch(repo.exportData(b)+repo.exportSavedCopy(b)+repo.exportData(),/Nur Analyse A/)
+ assert.throws(()=>repo.importData(copy,b))
+ repo.resetData(a)
+ repo.importData(copy,a)
+ assert.deepEqual(repo.loadData(a)?.spaces?.[a]?.analytics,profile.analytics)
+ assert.deepEqual(repo.loadData()?.tasks,data.tasks)
+})
+import {initial} from '../src/lib/analytics.ts'
