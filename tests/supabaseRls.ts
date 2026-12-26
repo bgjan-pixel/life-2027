@@ -1,9 +1,12 @@
 import { isDeepStrictEqual } from 'node:util'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '../src/types/database.ts'
 import { check, managed, step, type Client } from './supabaseHarness.ts'
 
 type Table = keyof Database['public']['Tables']
 type Row = Record<string, unknown>
+// Dynamic negative tests deliberately send rows the application cannot construct.
+type ProbeClient = SupabaseClient<{public:{Tables:Record<Table,{Row:Row;Insert:Row;Update:Row;Relationships:[]}>;Views:Record<string,never>;Functions:Record<string,never>}}>
 type Result = { data: unknown; error: { code: string; message: string } | null }
 const date = '2027-01-01'
 const category = { name: 'RLS-Test', color: '#AA96C1' }
@@ -11,7 +14,7 @@ const named = { ...category, icon: 'Sparkles' }
 const term = { school_year: '2026/27', term: '1' }
 
 // Parents precede children. The optional grade/exam cycle starts unlinked.
-const fixtures = {
+export const fixtures = {
   habits: { ...named, start_date: date },
   habit_frequency_history: { from_date: date, frequency_type: 'daily' },
   habit_entries: { entry_date: date },
@@ -30,12 +33,19 @@ const fixtures = {
   reading_books: { title: 'RLS-Test', author: 'Test', reading_status: 'reading' },
   reading_progress_entries: { page: 1, progress_date: date },
   reading_goals: { goal_year: 2099, books: 1 },
+  notes: {content:{title:'Test'}},
+  calendar_events: {content:{title:'Test'}},
+  focus_sessions: {content:{seconds:60}},
+  reminder_rules: {content:{clock:'09:00'}},
+  trash_items: {content:{kind:'habit',value:{id:'test'}},removed_at:date+'T12:00:00Z'},
   user_settings: { settings: { synthetic: true } },
   profiles: { display_name: 'RLS-Test' },
 } satisfies Record<Table, Row>
 
 export const tables = Object.keys(fixtures) as Table[]
 export const links: Partial<Record<Table, Record<string, Table>>> = {
+  focus_sessions:{task_id:'tasks',subject_id:'school_subjects'},
+  reminder_rules:{task_id:'tasks',habit_id:'habits',exam_id:'school_exams',event_id:'calendar_events'},
   habit_entries: { habit_id: 'habits' },
   habit_frequency_history: { habit_id: 'habits' },
   tasks: { category_id: 'task_categories', subject_id: 'school_subjects' },
@@ -86,6 +96,11 @@ export async function verifyIsolation(anon: Client, a: Client, b: Client, idA: s
     passed++
   }
 
+  // Stop before temporarily replacing either synthetic profile on an old schema.
+  for (const table of tables) await step('Schema 010 '+table, async()=>{
+    const result=await a.from(table).select('*').limit(0)
+    check(!result.error,'Migrationen oder Leserechte fehlen')
+  })
   await managed(async defer => {
     for (const table of tables) {
       const profile = table === 'profiles'
@@ -96,14 +111,14 @@ export async function verifyIsolation(anon: Client, a: Client, b: Client, idA: s
       const ids = table === 'school_grades' ? gradeIds : []
       ids.push(...users.map(user => user.id(table)))
       // Dynamic probes also submit fields intentionally excluded from ProfileUpdate.
-      const from = (client: Client) => client.from(table as Exclude<Table, 'profiles'>)
+      const from = (client: Client) => (client as unknown as ProbeClient).from(table)
       const created = new Set<string>()
       const originals = new Map<string, Row>()
       const gradeCode = table === 'school_grades' ? 'P0001' : '42501'
       const patch = { device_id: marker + '-updated' }
       const payload = (user: typeof users[number]): Row => ({
         ...fixtures[table], [key]: user.id(table), [owner]: user.uid, device_id: marker,
-        ...Object.fromEntries(refs.filter(([field]) => field !== 'exam_id')
+        ...Object.fromEntries(refs.filter(([field]) => table==='reminder_rules'?field==='task_id':field !== 'exam_id')
           .map(([field, parent]) => [field, user.id(parent)])),
       })
       const extra = (user: typeof users[number]) => {
@@ -153,6 +168,19 @@ export async function verifyIsolation(anon: Client, a: Client, b: Client, idA: s
         }))
       }
 
+      if(table==='task_categories'){
+        const sharedId=crypto.randomUUID()
+        ids.push(sharedId)
+        for(const user of users) await probe('Gleiche Kategorie-ID '+user.label,async()=>{
+          const db=()=>user.client.from('task_categories')
+          const row={...category,id:sharedId,user_id:user.uid,device_id:marker}
+          one(await db().insert(row).select(),row)
+          denied(await db().insert(row),'23505')
+        })
+        for(const user of users) await probe('Eigene gemeinsame ID löschen '+user.label,async()=>{
+          one(await user.client.from('task_categories').delete().eq('id',sharedId).eq('device_id',marker).select(),{user_id:user.uid,id:sharedId})
+        })
+      }
       const anonymous = () => from(anon)
       const target = ids[0]
 
@@ -198,16 +226,16 @@ export async function verifyIsolation(anon: Client, a: Client, b: Client, idA: s
         await probe(name + ' Eigentümerwechsel', async () =>
           denied(await db().update({ [owner]: other.uid } as Row).eq(key, id), gradeCode))
         for (const [field, parent] of refs) {
-          if (field === 'exam_id') continue // tested after exams exist
+          if (table==='school_grades' && field === 'exam_id') continue // tested after exams exist
           const code = table === 'school_grades' ? 'P0001' : '23503'
-          const change: Row = { [field]: other.id(parent) }
+          const change: Row = { ...(table==='reminder_rules'?{task_id:null}:{}), [field]: other.id(parent) }
           if (!singleton) await probe(name + ' INSERT ' + field, async () =>
             denied(await db().insert({ ...extra(user), ...change }), code))
           await probe(name + ' UPDATE ' + field, async () =>
             denied(await db().update(change).eq(key, id), code))
         }
         if (table === 'school_exams') {
-          const grades = () => user.client.from('school_grades')
+          const grades = () => (user.client as unknown as ProbeClient).from('school_grades')
           const exam_id = other.id(table)
           const grade = user.id('school_grades')
           await probe('school_grades ' + user.label + ' UPDATE exam_id', async () =>
@@ -226,5 +254,5 @@ export async function verifyIsolation(anon: Client, a: Client, b: Client, idA: s
       })
     }
   })
-  console.log(passed + ' RLS-Prüfungen erfolgreich, 40 Endkontrollen bestanden.')
+  console.log(passed + ' RLS-Prüfungen erfolgreich, ' + (tables.length*2) + ' Endkontrollen bestanden.')
 }

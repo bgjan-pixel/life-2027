@@ -5,6 +5,7 @@ await db.exec(
   "create schema auth; create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);create role anon;create role authenticated;create function auth.uid() returns uuid language sql as 'select current_setting(''app.owner'',true)::uuid';grant usage on schema auth to authenticated;",
 )
 for (const file of fs.readdirSync('supabase/migrations').sort()) {
+  if (file.endsWith('cover_policies.sql')) continue // exercised with Storage in phase735.mjs
   console.log(file)
   if (file.endsWith('sports_timer.sql'))
     await db.exec(`
@@ -29,11 +30,12 @@ console.log('legacy genre passed')
 await db.exec(
   "set role authenticated;set app.owner='11111111-1111-1111-1111-111111111111'",
 )
+await db.exec("insert into tasks(user_id,id,title,due_date) values(auth.uid(),'task','Test',current_date)")
 for (const table of ['focus_sessions', 'reminder_rules']) {
   await db.exec(
     'insert into ' +
       table +
-      "(id,user_id,content) values(gen_random_uuid(),auth.uid(),'{}')",
+      "(id,user_id,content,task_id) values(gen_random_uuid(),auth.uid(),'{}','task')",
   )
   if ((await db.query('select * from ' + table)).rows.length !== 1)
     throw Error('own access')

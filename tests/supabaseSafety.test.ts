@@ -19,7 +19,7 @@ const { a, b } = configuration(source, {}, 'rls')
 test('Lokale Tests verwenden eine feste Liste unabhängig von vollständiger Konfiguration', () => {
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
   const files = ['taskRecurrence','sportStats','schoolCalculations','readingCalculations',
-    'statistics','storage','storageSchema','supabaseConfig','auth','supabaseMigration','supabaseSafety']
+    'statistics','storage','storageSchema','supabaseConfig','auth','supabaseMigration','supabaseSafety','cloudModel']
   assert.equal(scripts.test, 'node --experimental-strip-types --test ' +
     files.map(file => 'tests/' + file + '.test.ts').join(' '))
   for (const hook of ['pretest','posttest','prebuild','postbuild','prelint','postlint']) {
@@ -102,11 +102,14 @@ test('RLS-Suite erfasst alle Tabellen und zusammengesetzten Fremdschlüssel', ()
     .map(name => readFileSync('supabase/migrations/202612230' + name + '.sql', 'utf8')).join('\n')
   const schema = [...sql.matchAll(/create table if not exists public\.(\w+)/gi)].map(match => match[1])
   assert.equal(schema.length, 20)
-  assert.deepEqual([...tables].sort(), schema.sort())
+  const extension=['006_personal','007_planner','008_alerts_focus'].map(name=>readFileSync('supabase/migrations/202612250'+name+'.sql','utf8')).join('\n')+readFileSync('supabase/migrations/202612260010_sync_model.sql','utf8')
+  assert.deepEqual([...tables].sort(), [...schema,...Array.from(extension.matchAll(/create table public[.](\w+)/gi),v=>v[1])].sort())
   const keys = [...sql.matchAll(/alter table public\.(\w+)\s+add constraint \w+\s+foreign key \((\w+), user_id\)\s+references public\.(\w+)/gi)]
   assert.equal(keys.length, 14)
+  const extra=Array.from(extension.matchAll(/constraint (focus|reminder)_\w+_fk foreign key \((\w+),user_id\) references public[.](\w+)/gi),m=>[m[1]==='focus'?'focus_sessions':'reminder_rules',m[2],m[3]])
+  assert.equal(extra.length,6)
   assert.deepEqual(tables.flatMap(table => Object.entries(links[table] ?? {})
-    .map(([field, parent]) => [table, field, parent])).sort(), keys.map(match => match.slice(1)).sort())
+    .map(([field, parent]) => [table, field, parent])).sort(), keys.map(match => match.slice(1)).concat(extra).sort())
 })
 
 test('Beliebige Triggerfehler sind kein Isolationsnachweis', () => {

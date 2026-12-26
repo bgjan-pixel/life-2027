@@ -215,3 +215,7 @@ Bei Änderungen an Erinnerungen alerts.mjs und delivery.mjs unter .local-checks 
 - Profilfelder calendarView, density, collapsed, timetableMode und weeks[Montag].goals bleiben optional. Freitext in goal erhalten. Den Stundenplan über alternating und schoolWeek auswerten. Beim Modellwechsel keine Zuordnungen umschreiben.
 - Nach dem Build zusätzlich .local-checks/polish.mjs ausführen und die erzeugten PNGs in dist prüfen. Nur synthetische Daten verwenden. Screenshots bleiben lokal. performance.mjs allein starten.
 - Physische Geräte und reale Screenreader stehen weiterhin aus. Die Sicherheitsgrenzen der Abschnitte 8 und 9 bleiben bestehen.
+
+## Phase 7.3.5 – lokaler Prüfstand
+
+[Verbindlicher Prüfablauf](supabase/PHASE_735.md). 001–008 unverändert lassen. Für Änderungen an Tabellen, Schlüsseln oder Policies sowohl verify.mjs als auch phase735.mjs unter .local-checks ausführen. Typen nur aus geprüftem isoliertem Katalog erzeugen. Einen passenden Profilnamen oder eine UUID nie als Nachweis für die Zuordnung gemeinsam gespeicherter Alttracker verwenden. Keine Vorschau an die UI oder einen automatischen Upload anschließen. Reale Migrationen, Bucket und Integrationstests benötigen gesonderte Freigaben. 7.4 bleibt gesperrt.

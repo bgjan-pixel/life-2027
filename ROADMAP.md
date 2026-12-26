@@ -407,3 +407,7 @@ Abschnitt 9 umfasst jetzt zusätzlich Feldprüfungen in Hoch- und Querformat, Ta
 Ausgangsstand 841133f mit 133 Tests. Die lokalen Schritte sind in 50cd691 (Paletten und Schrift), 654ce5c (Navigation), 4c19b04 (Kalender und Schule), 3d233b6 (Statistiken) und 967de23 (Nacharbeit nach Sichtprüfung) gesichert. Prüfszenarien und Dokumentation folgen im gemeinsamen Abschlusscommit. Technischer Stand und Messwerte stehen in README.md.
 
 Nächster Abnahmeschritt U07 ist ein Durchlauf auf einem physischen Smartphone mit eingeblendeter Tastatur. Zuerst ein Wochenziel bearbeiten, die Tagesdetails öffnen und die Einstellungen mit Screenreader bedienen. Danach die Kalender- und Diagrammansicht auf langsamer Hardware prüfen. Offene Fälle aus Abschnitt 8 und 9 bleiben bestehen. Keine Freigabe zur Veröffentlichung, zur Synchronisierung oder für reale Migrationen. Persönliche Jahresziele bleiben zurückgestellt.
+
+## 7.3.5 – aktuelle Entscheidung
+
+Lokale Umstellung der 17 globalen Schlüssel und Erweiterung auf 25 Tabellen und 20 fachliche Beziehungen isoliert bestanden. [Reihenfolge und Freigabegrenzen](supabase/PHASE_735.md). 7.3.5 bleibt offen. Zuerst 001–008 mit dem realen Inventar abgleichen, Sicherung und Restore prüfen, fehlende Schritte bis 010 einzeln freigeben, danach privaten Bucket und 011 kontrollieren. Reale RLS- und Storage-Abnahme mit synthetischen Konten ausstehend. Erst anschließend 7.4 mit Lokalisierung der Altbestände je Konto, Konfliktbehandlung und Offline-Abgleich beginnen. Keine Veröffentlichung oder native Integration.

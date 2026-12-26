@@ -705,3 +705,11 @@ Zwei getrennte Messläufe von performance.mjs mit je drei Wiederholungen ergaben
 | Suche | 31 | 31 | 31 |
 
 Der leere Start war langsamer. Eine eindeutige Ursache wurde nicht isoliert. Der Kalender wartet jetzt auf den ersten Eintrag im Monatsraster. Die früheren Messungen warteten auf eine Agendazeile. Das Einstiegsskript umfasst laut Vite 151,30 kB gzip gegenüber 151,25 kB zuvor. Die lokale Schrift hatte 26.400 Byte und im isolierten Test 9 ms Ressourcenlaufzeit. Drei Theme-Wechsel benötigten bis zum zweiten Animationsframe 46, 36 und 36 ms. Das misst keine vollständige Übergangsdauer und keine reale Netzwerklatenz.
+
+## Phase 7.3.5 – lokales Zielmodell
+
+[Modellabgleich, Migrationsmatrix, Backup und SQL-Editor-Anleitung](supabase/PHASE_735.md) · [Inventarabfrage](supabase/audit_735.sql)
+
+Ausgehend von 75bb95d bleibt das lokale Schema 8 erhalten. 009–011 ergänzen kontobezogene Schlüssel, Verweise, Einstellungen, Papierkorb und private Cover-Policies. Die Vorschau arbeitet ausschließlich mit übergebenen Daten. Es gibt keine automatische Übernahme. Der ältere reale Bericht mit 496 Prüfungen betrifft nur 001–003. Der erweiterte RLS-Test setzt 010 voraus und wurde nicht real ausgeführt.
+
+138/138 lokale Tests einschließlich drei neuer Modelltests, Linter, TypeScript, Build und beide PGlite-Läufe erfolgreich. Neuaufbau und Upgrade bis 011 mit 25 Tabellen und 20 Fachbeziehungen geprüft. Edge hat backup.mjs und recovery.mjs bei 375 und 1280 CSS-Pixeln bestanden. Keine physischen Geräte. Realstatus 004–008 unbekannt, 009–011 ausstehend. Lokale Alttracker bleiben im Browserprofil kontenübergreifend sichtbar.

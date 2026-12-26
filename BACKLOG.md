@@ -4,7 +4,7 @@ Bestandsaufnahme zu `2047875` auf main. Lokale Umsetzung vorgezogen. T74 und T75
 
 | ID | Bereich und Ziel | Phase | Priorität | Aufwand | Voraussetzung | Stand |
 |---|---|---|---|---|---|---|
-| T735 | Kontobezogene Schlüssel | 7.3.5 | P0 | 3–6 | FK-Inventar | offen |
+| T735 | Kontobezogene Schlüssel | 7.3.5 | P0 | 3–6 | FK-Inventar | lokal geprüft, reale Abnahme offen |
 | T74 | Isolation und Sync | 7.4 | P0 | 15–30 | T735 | Repository vorbereitet |
 | T75 | Sicherheit und Datenschutz | 7.5 | P0 | 5–10 | T74 | teilweise |
 | F07 | Grafische Symbolauswahl | 8.1A | P1 | 2–4 | T75 | lokal geprüft |
@@ -195,3 +195,15 @@ Die automatische Feldprüfung umfasst 21 Abläufe einschließlich der Unterberei
 | U07 | Geräteabnahme mit Tastatur, Safe Areas, Screenreader, reduzierter Bewegung und Leistung auf schwächerer Hardware | UI 6 | P1 | 2–4 | U01–U06 | offen |
 
 135 lokale Tests, 15 funktionale Edge-Skripte, isolierte SQL-Prüfung und Einzelmessungen. Die Prüfung deckte unter anderem einen Überlauf der Serienkarten, zu große mobile Kopfbereiche und überlappende Radarwerte auf. Korrekturen und erneute Prüfung im selben Arbeitsabschnitt. Die Plattformgrenzen von G4 und H7 bleiben bestehen.
+
+## T735 – aktualisierte Abnahme
+
+Die Ausgangslage mit 20 Tabellen und 14 Beziehungen ist historisch. Jetzt 25 Tabellen, 20 Fach-FKs und 138 bestandene lokale Tests. Neuaufbau und Upgrade einschließlich gleicher IDs, Fremdzugriffen und Rollback isoliert bestanden. [Prüfprotokoll und Durchführung](supabase/PHASE_735.md).
+
+| ID | Bereich und Ziel | Phase | Priorität | Aufwand | Voraussetzung | Stand |
+|---|---|---|---|---|---|---|
+| T735-DB | Inventar, Restore-Probe und fehlende Migrationen bis 010 | 7.3.5 | P0 | 1–2 | Freigabe, Sicherung | real offen |
+| T735-ST | Privater Cover-Bucket und 011 | 7.3.5 | P0 | 1 | T735-DB, separate Freigabe | isoliert geprüft |
+| T735-QA | Reale Benutzerisolation und Aufräumen | 7.3.5 | P0 | 1–2 | T735-ST, Testfreigabe | Harness vorbereitet |
+
+Abnahme DB bei abgeglichenem Inventar, erhaltenen Beziehungen und nachgewiesener Rücksicherung. Storage bei wirksamen Typ-, Größen- und Pfadgrenzen, verweigertem Fremdzugriff und bestätigter Löschung. QA bei nachgewiesener Isolation aller Tabellen und Verweise, identischen lokalen IDs ohne Konflikte und vollständig wiederhergestellten Testkonten.
