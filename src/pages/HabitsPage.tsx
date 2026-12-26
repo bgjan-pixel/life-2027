@@ -11,7 +11,7 @@ import type { Habit } from '../types/habit'
 interface HabitsPageProps {
   habits: Habit[]
   onSave: (habit: Habit) => void
-  onToggleEntry: (habitId: string, date: string) => void
+  onToggleEntry: (habitId: string, date: string, amount?:number) => void
   onArchive: (habitId: string) => void
   onDelete: (habitId: string) => void
   onNavigate: (page: 'statistics') => void
@@ -27,7 +27,8 @@ export function HabitsPage({
 }: HabitsPageProps) {
   const [editing, setEditing] = useState<Habit | null>(null)
   const [formOpen, setFormOpen] = useState(false)
-  const [entryHabit, setEntryHabit] = useState<Habit | null>(null)
+  const [entryId, setEntryHabit] = useState<string|null>(null)
+  const entryHabit=habits.find(h=>h.id===entryId)
   const today = getTodayKey()
   const active = habits.filter((habit) => !habit.isArchived)
   const archived = habits.filter((habit) => habit.isArchived)
@@ -91,7 +92,7 @@ export function HabitsPage({
               isDoneToday={habit.entries.includes(today)}
               onToggleToday={() => onToggleEntry(habit.id, today)}
               onEdit={() => edit(habit)}
-              onEntries={() => setEntryHabit(habit)}
+              onEntries={() => setEntryHabit(habit.id)}
               onArchive={() => onArchive(habit.id)}
               onDelete={() => onDelete(habit.id)}
             />
@@ -116,7 +117,7 @@ export function HabitsPage({
                 isDoneToday={habit.entries.includes(today)}
                 onToggleToday={() => onToggleEntry(habit.id, today)}
                 onEdit={() => edit(habit)}
-                onEntries={() => setEntryHabit(habit)}
+                onEntries={() => setEntryHabit(habit.id)}
                 onArchive={() => onArchive(habit.id)}
                 onDelete={() => onDelete(habit.id)}
               />
@@ -131,7 +132,7 @@ export function HabitsPage({
       {entryHabit && (
         <HabitEntryModal
           habit={entryHabit}
-          onToggleEntry={(date) => onToggleEntry(entryHabit.id, date)}
+          onToggleEntry={(date,amount) => onToggleEntry(entryHabit.id, date,amount)}
           onClose={() => setEntryHabit(null)}
         />
       )}

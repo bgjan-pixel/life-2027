@@ -1,3 +1,5 @@
+import {eligible} from '../lib/habitDays'
+import {getTodayKey} from '../lib/date'
 import { MoreActions } from './MoreActions'
 import { iconInk } from '../lib/iconInk'
 import { Archive, CalendarPlus, Pencil, Trash2 } from 'lucide-react'
@@ -28,6 +30,7 @@ export function HabitCard({
       <button
         type="button"
         className={`habit-check ${isDoneToday ? 'done' : ''}`}
+        disabled={!eligible(habit,getTodayKey(),getTodayKey())&&!isDoneToday}
         onClick={onToggleToday}
         aria-label={
           isDoneToday
@@ -42,14 +45,14 @@ export function HabitCard({
         </span>
         <span>
           <strong>{habit.name}</strong>
-          <small>{isDoneToday ? 'Heute erledigt' : 'Heute offen'}</small>
+          <small>{isDoneToday ? 'Heute erledigt' : eligible(habit,getTodayKey(),getTodayKey())?'Heute offen':'Heute nicht geplant'}</small>
         </span>
       </button>
 
       <div className="habit-card-actions">
         {habit.isExample && <span className="example-badge">Beispiel</span>}
-        <button type="button" title="Einträge" onClick={onEntries}>
-          <CalendarPlus size={17} />
+        <button type="button" className="habit-log" title="Einträge" onClick={onEntries}>
+          <CalendarPlus size={17} /> Einträge
         </button>
         <MoreActions name={habit.name}>
           <button type="button" title="Bearbeiten" onClick={onEdit}>

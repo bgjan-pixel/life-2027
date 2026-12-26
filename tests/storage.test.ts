@@ -1,3 +1,8 @@
+import {arrange,columns,identity as cardKey,intersects,screenFor} from '../src/lib/grid.ts'
+import {corrected,dayCount,recordDay,calculateHabitStreaks} from '../src/lib/habitDays.ts'
+import {calculateHabitProgress} from '../src/lib/habitCalculations.ts'
+import {habitStatistics} from '../src/lib/statistics.ts'
+
 import { syntheticData } from './syntheticData.ts'
 import {editFrequency,frequencyForDate} from '../src/lib/frequency.ts'
 import {getScheduledDates} from '../src/lib/taskRecurrence.ts'
@@ -801,4 +806,69 @@ test('Profil und Wochenliste erhalten Freitext, Reihenfolge und Fortschritt übe
  repo.importData(file)
  assert.deepEqual(repo.loadData()?.spaces?.guest,s)
  assert.equal(spaceSchema.safeParse({...s,weeks:{'2027-01-04':{...week,goals:[goal,goal]}}}).success,false)
+})
+
+test('Altes Layout bleibt unverändert und räumliche Platzierung verdrängt kollidierende Karten',()=>{
+ const old=structuredClone(standard)
+ for(const width of [375,768,1280]){
+  const screen=screenFor(width)
+  const before=arrange(old,screen)
+  if(screen==='desktop')assert.equal(before.get('sport')!.y,0)
+  const target=before.get('tasks')!
+  const after=arrange(old,screen,{key:'sport',box:target})
+  assert.deepEqual(after.get('sport'),target)
+  assert.notDeepEqual(after.get('tasks'),target)
+  for(const [key,box] of after){
+   assert.ok(box.x>=0&&box.y>=0&&box.x+box.w<=columns[screen])
+   for(const [other,b] of after)if(other!==key)assert.equal(intersects(box,b),false)
+  }
+  assert.equal(after.size,standard.length)
+ }
+ assert.deepEqual(old,standard)
+ assert.equal(arrange([], 'desktop').size,0)
+})
+
+test('Unabhängige Raster und Mengen bleiben in der Sicherung des aktiven Profils',()=>{
+ const data=syntheticData(), h=data.habits[0], disk=new MemoryStorage(), repo=createLocalStorageAdapter(disk)
+ const a=crypto.randomUUID(),b=crypto.randomUUID()
+ const space=recordDay(defaults(),h,'2027-01-11',3,new Date(2027,0,20))
+ space.layout=standard.map(c=>({...c,instance:cardKey(c),visible:c.id!=='year',settings:{title:'Eigener Titel'},grid:{phone:arrange(standard,'phone').get(c.id),desktop:arrange(standard,'desktop').get(c.id)}}))
+ repo.saveData({...data,spaces:{[a]:space}},a)
+ const backup=repo.exportData(a)
+ assert.ok(!repo.exportData(b).includes('Eigener Titel'))
+ assert.equal(dayCount(corrected(h,repo.loadData(b)?.spaces?.[b]??defaults()),'2027-01-11'),0)
+ const target=createLocalStorageAdapter(new MemoryStorage())
+ target.importData(backup,a)
+ assert.deepEqual(target.loadData(a)?.spaces?.[a]?.layout,space.layout)
+ assert.equal(dayCount(corrected(h,target.loadData(a)!.spaces![a]),'2027-01-11'),3)
+})
+
+test('Datum, Gültigkeit, historische Wochentage, Archiv und Rücknahme bleiben getrennt',()=>{
+ const h={...syntheticData().habits[0],isArchived:true,frequencyHistory:[{fromDate:'2027-01-01',frequency:{type:'weekdays' as const,weekdays:[1]}},{fromDate:'2027-01-10',frequency:{type:'daily' as const}}]}
+ const base=defaults(),now=new Date(2027,0,20)
+ for(const date of ['2026-12-28','2027-01-05','2027-01-21','2027-02-31',''])assert.equal(recordDay(base,h,date,1,now),base)
+ const s=recordDay(base,h,'2027-01-04',1,now)
+ assert.equal(s.habitDays![0].changedAt,now.toISOString())
+ const once=recordDay(s,h,'2027-01-04',1,now)
+ assert.equal(once.habitDays!.length,1)
+ const data=syntheticData()
+ const action=changes({data,space:base},{data,space:s})[0]
+ assert.equal(corrected(h,action.apply({data,space:s}).space).entries.includes('2027-01-04'),false)
+ const removed=recordDay(once,corrected(h,once),'2027-01-04',undefined,now)
+ assert.equal(dayCount(corrected(h,removed),'2027-01-04'),0)
+ assert.throws(()=>action.apply({data,space:removed}))
+})
+
+test('Wochen-, Monats- und Jahresgrenzen, Mengen und Radar berechnen denselben korrigierten Stand',()=>{
+ const h={...syntheticData().habits[0],entries:[],frequencyHistory:[{fromDate:'2027-01-01',frequency:{type:'weekly' as const,count:3}}]}
+ const now=new Date(2028,0,3)
+ const first=recordDay(defaults(),h,'2027-12-31',2,now)
+ const updated=corrected(h,recordDay(first,h,'2028-01-02',1,now))
+ const end=new Date(2028,0,2)
+ assert.equal(calculateHabitProgress(updated,'week',end).completed,3)
+ for(const period of ['month','year'] as const)assert.equal(calculateHabitProgress(updated,period,end).completed,1)
+ const range={start:'2027-12-27',end:'2028-01-02'}
+ assert.equal(habitStatistics([updated],range,now).perHabit[0].percentage,100)
+ assert.equal(calculateHabitStreaks(updated,range,now).current,1)
+ assert.equal(calculateHabitStreaks(corrected(h,first),range,now).current,0)
 })

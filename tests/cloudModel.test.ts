@@ -65,3 +65,13 @@ test('Kollisionen bei abgeleiteten IDs werden nicht still überschrieben', () =>
   d.habits[0].entries.push(d.habits[0].entries[0])
   assert.throws(() => previewCloudModel(owner, d))
 })
+
+test('Profilkorrekturen werden nicht als unveränderter Altbestand projiziert', () => {
+  const owner=crypto.randomUUID()
+  const data=accountData(owner)
+  data.spaces![owner].habitDays=[{
+    id:data.habits[0].id, created:data.habits[0].createdAt,
+    date:'2027-01-10',count:3,changedAt:'2027-01-15T12:00:00Z'
+  }]
+  assert.throws(()=>previewCloudModel(owner,data),/Kontomigration/)
+})

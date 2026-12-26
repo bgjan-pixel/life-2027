@@ -1,3 +1,4 @@
+import {corrected} from './habitDays.ts'
 import { frequencyForDate } from './frequency.ts'
 import {
   initialPrefs,
@@ -159,7 +160,7 @@ export function schedule(data: Source, s: Space, now: number) {
         id: r.id,
         title: h.name,
       }
-      const completed = new Set(h.entries)
+      const completed = new Set(corrected(h,s).entries)
       for (
         let d = fromDateKey(start > h.startDate ? start : h.startDate);
         toDateKey(d) <= limit;

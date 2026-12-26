@@ -21,6 +21,8 @@ export interface Habit {
   isArchived: boolean
   isExample: boolean
   entries: string[]
+  /** Derived for the current profile, persisted in Space.habitDays only. */
+  amounts?: Record<string,number>
   frequencyHistory: HabitFrequencyHistory[]
   createdAt: string
   updatedAt: string

@@ -171,9 +171,11 @@ export function StatisticsPage({
       ),
     [tasks, range],
   )
+  const [includeArchived,setIncludeArchived]=useState(false)
+  const reportHabits=useMemo(()=>includeArchived?habits.map(h=>h.isArchived?{...h,isArchived:false}:h):habits,[habits,includeArchived])
   const habitStats = useMemo(
-    () => habitStatistics(habits, range, now),
-    [habits, range, now],
+    () => habitStatistics(reportHabits, range, now),
+    [reportHabits, range, now],
   )
   const taskStats = useMemo(
     () => taskStatistics(tasks, taskCategories, range),
@@ -192,16 +194,9 @@ export function StatisticsPage({
     [readingData, range, goalDate],
   )
 
-  const filteredHeatmap = selectedHabitId
-    ? habitStats.heatmap.map((day) => ({
-        ...day,
-        count: day.completedHabits.includes(
-          habits.find((habit) => habit.id === selectedHabitId)?.name ?? '',
-        )
-          ? 1
-          : 0,
-      }))
-    : habitStats.heatmap
+  const filteredHeatmap = useMemo(()=>selectedHabitId
+    ?habitStatistics(reportHabits.filter(h=>h.id===selectedHabitId),range,now).heatmap
+    :habitStats.heatmap,[selectedHabitId,reportHabits,range,now,habitStats])
   const selectedHeatmapDay = filteredHeatmap.find(
     (day) => day.date === selectedDay,
   )
@@ -224,9 +219,9 @@ export function StatisticsPage({
   const previousHabits = useMemo(
     () =>
       compare && !hidden.includes('habits')
-        ? habitStatistics(habits, previousRange, now).average
+        ? habitStatistics(reportHabits, previousRange, now).average
         : 0,
-    [compare, hidden, habits, previousRange, now],
+    [compare, hidden, reportHabits, previousRange, now],
   )
   const previousTasks = useMemo(
     () =>
@@ -548,6 +543,7 @@ export function StatisticsPage({
             <div className="card-heading">
               <div>
                 <h2>Erfüllung und Aktivitäts-Heatmap</h2>
+                {habits.some(h=>h.isArchived)&&<label><input type="checkbox" checked={includeArchived} onChange={event=>{setIncludeArchived(event.target.checked);setSelectedHabitId('')}}/> Archivierte Habits einbeziehen</label>}
               </div>
               <select
                 aria-label="Habit für Heatmap"
@@ -556,7 +552,7 @@ export function StatisticsPage({
               >
                 <option value="">Alle Habits</option>
                 {habits
-                  .filter((habit) => !habit.isArchived)
+                  .filter((habit) => includeArchived||!habit.isArchived)
                   .map((habit) => (
                     <option key={habit.id} value={habit.id}>
                       {habit.name}

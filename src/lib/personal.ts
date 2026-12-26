@@ -87,11 +87,34 @@ export const labels = {
   week: 'Wochenübersicht',
 }
 export type Widget = keyof typeof labels
+const box = z
+  .object({
+    x: z.number().int().min(0).max(11),
+    y: z.number().int().min(0).max(1000),
+    w: z.number().int().min(2).max(12),
+    h: z.number().int().min(3).max(20),
+  })
+  .strict()
+export type Box = z.infer<typeof box>
 const card = z
   .object({
     id: z.enum(Object.keys(labels) as Widget[]),
     size: z.enum(['Klein', 'Mittel', 'Groß']),
     pinned: z.boolean(),
+    instance: z.string().min(1).optional(),
+    visible: z.boolean().optional(),
+    settings: z
+      .object({ title: z.string().max(60).optional() })
+      .strict()
+      .optional(),
+    grid: z
+      .object({
+        desktop: box.optional(),
+        tablet: box.optional(),
+        phone: box.optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
 export type Card = z.infer<typeof card>
@@ -132,7 +155,18 @@ const appointment = z
 export type Appointment = z.infer<typeof appointment>
 const journal = z
   .object({
-    goals: z.array(z.object({id:z.string().uuid(),text:z.string().min(1),done:z.boolean()}).strict()).refine(a=>unique(a.map(v=>v.id))).optional(),
+    goals: z
+      .array(
+        z
+          .object({
+            id: z.string().uuid(),
+            text: z.string().min(1),
+            done: z.boolean(),
+          })
+          .strict(),
+      )
+      .refine((a) => unique(a.map((v) => v.id)))
+      .optional(),
     goal: z.string(),
     notes: z.string(),
     good: z.string(),
@@ -214,7 +248,10 @@ const focus = z
     endedAt: z.iso.datetime().optional(),
   })
   .strict()
-  .refine((t) => (!t.running || !!t.startedAt) && (!t.endedAt || (t.ending && !t.running)))
+  .refine(
+    (t) =>
+      (!t.running || !!t.startedAt) && (!t.endedAt || (t.ending && !t.running)),
+  )
 export type Focus = z.infer<typeof focus>
 const session = z
   .object({
@@ -230,6 +267,22 @@ const session = z
   .strict()
 export const spaceSchema = z
   .object({
+    habitDays: z
+      .array(
+        z
+          .object({
+            id: z.string().min(1),
+            created: z.string(),
+            date: z.iso.date(),
+            count: z.number().int().min(0).max(99999),
+            changedAt: z.iso.datetime(),
+          })
+          .strict(),
+      )
+      .refine((a) =>
+        unique(a.map((d) => JSON.stringify([d.id, d.created, d.date]))),
+      )
+      .optional(),
     rules: z
       .array(rule)
       .refine((a) => unique(a.map((r) => r.kind + ':' + r.id)))
@@ -243,10 +296,10 @@ export const spaceSchema = z
       .optional(),
     layout: z
       .array(card)
-      .refine((a) => unique(a.map((c) => c.id)))
+      .refine((a) => unique(a.map((c) => c.instance ?? c.id)))
       .optional(),
-    calendarView: z.enum(['Monat','Woche','Tag','Agenda']).optional(),
-    density: z.enum(['Kompakt','Standard','Großzügig']).optional(),
+    calendarView: z.enum(['Monat', 'Woche', 'Tag', 'Agenda']).optional(),
+    density: z.enum(['Kompakt', 'Standard', 'Großzügig']).optional(),
     collapsed: z.boolean().optional(),
     theme: z.enum(themes).optional(),
     mode: z.enum(['System', 'Hell', 'Dunkel']).optional(),
@@ -257,7 +310,7 @@ export const spaceSchema = z
       .refine((a) => unique(a.map((e) => e.id)))
       .optional(),
     weeks: z.record(z.iso.date(), journal).optional(),
-    timetableMode: z.enum(['weekly','alternating']).optional(),
+    timetableMode: z.enum(['weekly', 'alternating']).optional(),
     weekAnchor: z.iso.date().optional(),
     order: areas,
     hidden: areas,
@@ -272,9 +325,19 @@ export type Space = z.infer<typeof spaceSchema> & {
   removed?: import('./storage/schema.ts').Removed[]
 }
 export type Note = z.infer<typeof note>
+export const defaultOrder: Area[] = [
+  'tasks',
+  'calendar',
+  'notes',
+  'habits',
+  'school',
+  'sport',
+  'reading',
+  'statistics',
+]
 export function defaults(): Space {
   return {
-    order: [...areaIds],
+    order: [...defaultOrder],
     hidden: [],
     favorites: [],
     actions: ['task', 'training', 'note'],
@@ -283,7 +346,9 @@ export function defaults(): Space {
   }
 }
 export function ordered(space: Space) {
-  return [...new Set([...space.order, ...areaIds])].sort(
+  const order =
+    space.order.join() === areaIds.join() ? defaultOrder : space.order
+  return [...new Set([...order, ...areaIds])].sort(
     (a, b) =>
       Number(space.favorites.includes(b)) - Number(space.favorites.includes(a)),
   )

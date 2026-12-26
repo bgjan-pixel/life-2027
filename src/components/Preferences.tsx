@@ -2,7 +2,7 @@ import { ArrowUp, ArrowDown, Star } from 'lucide-react'
 import { useSpace } from '../hooks/useSpace'
 import {
   actionIds,
-  areaIds,
+  defaultOrder,
   defaults,
   move,
   toggle,
@@ -126,10 +126,10 @@ export function Preferences({
             })}
             <button
               onClick={() =>
-                update((v) => ({ ...v, order: [...areaIds], favorites: [] }))
+                update((v) => ({ ...v, order: [...defaultOrder], favorites: [],hidden:[] }))
               }
             >
-              Standardreihenfolge
+              Standardnavigation wiederherstellen
             </button>
           </details>
         </>

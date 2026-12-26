@@ -1,3 +1,4 @@
+import {corrected,recordDay} from './lib/habitDays'
 import { Alerts } from './components/Alerts'
 import { FocusDialog } from './components/StudyTimer'
 import { Timer } from 'lucide-react'
@@ -9,10 +10,10 @@ import { Theme, Setup } from './components/Setup'
 import { appStorage } from './lib/storage'
 import './design.css'
 import './ui.css'
+import './components/grid.css'
 import { pageFromHash } from './lib/auth/authCallback'
 import { lazy, Suspense, useState, useEffect } from 'react'
 import { AppLayout, type AppPage } from './components/AppLayout'
-import { Dashboard } from './pages/Dashboard'
 
 
 import { useAuth } from './lib/auth/useAuth'
@@ -32,6 +33,7 @@ import type { SportActivity, SportCategory } from './types/sport'
 import { toggleTaskOccurrence } from './lib/taskRecurrence'
 import { authPages } from './lib/auth/pages'
 
+const Dashboard=lazy(()=>import('./pages/Dashboard').then(m=>({default:m.Dashboard})))
 const NotesPage = lazy(() => import('./pages/NotesPage').then(m=>({default:m.NotesPage})))
 const NoteEditor = lazy(() => import('./pages/NotesPage').then(m=>({default:m.NoteEditor})))
 const AuthPage = lazy(() => import('./pages/AuthPage').then(m=>({default:m.AuthPage})))
@@ -76,7 +78,8 @@ function ProfileApp({ owner }: { owner: string }) {
       window.removeEventListener('hashchange', sync)
     }
   }, [])
-  const [habits, setHabits] = personal.field('habits')
+  const [baseHabits, setHabits] = personal.field('habits')
+  const habits=baseHabits.map(h=>corrected(h,personal.space))
   const [tasks, setTasks] = personal.field('tasks')
   const [categories, setCategories] = personal.field('taskCategories')
   const [sportActivities, setSportActivities] =
@@ -93,21 +96,14 @@ function ProfileApp({ owner }: { owner: string }) {
     setHabits((current) => {
       const exists = current.some((item) => item.id === habit.id)
       return exists
-        ? current.map((item) => (item.id === habit.id ? habit : item))
+        ? current.map((item) => (item.id === habit.id ? {...habit,entries:item.entries} : item))
         : [...current, habit]
     })
   }
 
-  function toggleEntry(habitId: string, date: string) {
-    setHabits((current) =>
-      current.map((habit) => {
-        if (habit.id !== habitId) return habit
-        const entries = habit.entries.includes(date)
-          ? habit.entries.filter((entry) => entry !== date)
-          : [...habit.entries, date]
-        return { ...habit, entries, updatedAt: new Date().toISOString() }
-      }),
-    )
+  function toggleEntry(habitId:string,date:string,amount?:number){
+    const base=baseHabits.find(h=>h.id===habitId)
+    if(base)personal.update(s=>recordDay(s,corrected(base,s),date,amount))
   }
 
   function archiveHabit(habitId: string) {
@@ -373,7 +369,7 @@ function ProfileApp({ owner }: { owner: string }) {
           {personal.error && <p role="alert">{personal.error}</p>}
           {page === 'notes' && <Suspense fallback={<p role="status">Notizen werden geladen …</p>}><NotesPage /></Suspense>}
           {page === 'dashboard' && (
-            <Dashboard
+            <Suspense fallback={<p role="status">Dashboard wird geladen …</p>}><Dashboard
               goalYear={goalYear}
               habits={habits}
               tasks={tasks}
@@ -386,7 +382,7 @@ function ProfileApp({ owner }: { owner: string }) {
               onToggleTask={toggleTask}
               onSaveReading={setReadingData}
               onNavigate={navigate}
-            />
+            /></Suspense>
           )}
           <Suspense fallback={<p role="status">Bereich wird geladen …</p>}>{page === 'habits' && (
             <HabitsPage

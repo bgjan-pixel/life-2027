@@ -1,3 +1,4 @@
+import {dayCount,calculateHabitStreaks} from './habitDays.ts'
 import { frequencyForDate } from './frequency.ts'
 import type { Habit } from '../types/habit'
 import type { Task, TaskCategory } from '../types/task'
@@ -111,7 +112,7 @@ export function habitStatistics(
       const key = toDateKey(cursor)
       if (key >= habit.startDate && cursor <= todayDate) {
         expected += expectedForDate(habit, key)
-        if (habit.entries.includes(key)) completed += 1
+        if(expectedForDate(habit,key)>0)completed+=dayCount(habit,key)
       }
       cursor.setDate(cursor.getDate() + 1)
     }
@@ -165,68 +166,6 @@ export function habitStatistics(
   }
 
   return { average, perHabit, heatmap }
-}
-
-function calculateHabitStreaks(
-  habit: Habit,
-  range: DateRange,
-  referenceDate: Date,
-) {
-  const frequency = frequencyForDate(habit, range.end)
-  const cursor = parseDateKey(range.start)
-  const end = parseDateKey(range.end)
-  const today = toDateKey(referenceDate)
-  let current = 0
-  let longest = 0
-  let running = 0
-
-  if (frequency.type === 'weekly' || frequency.type === 'monthly') {
-    const bucket = frequency.type === 'weekly' ? 7 : 30
-    const target = frequency.count ?? 0
-    let bucketStart = new Date(cursor)
-    while (bucketStart <= end && toDateKey(bucketStart) <= today) {
-      let completed = 0
-      const bucketEnd = new Date(bucketStart)
-      bucketEnd.setDate(bucketEnd.getDate() + bucket - 1)
-      const iteration = new Date(bucketStart)
-      while (
-        iteration <= bucketEnd &&
-        iteration <= end &&
-        toDateKey(iteration) <= today
-      ) {
-        const key = toDateKey(iteration)
-        if (habit.entries.includes(key)) completed += 1
-        iteration.setDate(iteration.getDate() + 1)
-      }
-      if (completed >= target) {
-        running += 1
-        longest = Math.max(longest, running)
-      } else if (toDateKey(bucketEnd) <= today && bucketEnd <= end) {
-        running = 0
-      }
-      bucketStart.setDate(bucketStart.getDate() + bucket)
-    }
-    current = running
-  } else {
-    while (cursor <= end) {
-      const key = toDateKey(cursor)
-      const planned =
-        key >= habit.startDate &&
-        key <= today &&
-        expectedForDate(habit, key) > 0
-      if (planned) {
-        if (habit.entries.includes(key)) {
-          running += 1
-          longest = Math.max(longest, running)
-        } else {
-          running = 0
-        }
-      }
-      cursor.setDate(cursor.getDate() + 1)
-    }
-    current = running
-  }
-  return { current, longest }
 }
 
 export function taskStatistics(

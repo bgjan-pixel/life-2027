@@ -1,3 +1,4 @@
+import {ModalLayer} from '../components/ModalLayer'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import {Batch} from '../components/Batch'
@@ -8,7 +9,7 @@ import { GenreManager } from '../components/Genres'
 import { genres as presets } from '../data/templates'
 import { bookGenres } from '../lib/readingCalculations'
 import { useMemo, useState } from 'react'
-import { BarChart3, Grid2X2, List, Plus } from 'lucide-react'
+import { Pencil,BarChart3, Grid2X2, List, Plus } from 'lucide-react'
 import { BookCard } from '../components/BookCard'
 import { BookForm } from '../components/BookForm'
 import { ReadingProgressModal } from '../components/ReadingProgressModal'
@@ -70,6 +71,7 @@ export function ReadingPage({
   const [ratingFilter, setRatingFilter] = useState('')
   const [yearFilter, setYearFilter] = useState('')
   const [sort, setSort] = useState('title')
+  const [goalOpen,editGoal]=useState(false)
   const [goalBooks, setGoalBooks] = useState(
     data.goals.find((goal) => goal.year === goalYear)?.books.toString() ?? '12',
   )
@@ -83,7 +85,8 @@ export function ReadingPage({
     pages: goalPages ? Number(goalPages) : undefined,
   }
 
-  const goalStats = calculateReadingGoal(data.books, goal)
+  const savedGoal=data.goals.find(g=>g.year===goalYear)??{year:goalYear,books:12}
+  const goalStats = calculateReadingGoal(data.books, savedGoal)
 
   const filteredBooks = useMemo(() => {
     let result = data.books.filter((book) => !book.isArchived)
@@ -206,11 +209,14 @@ export function ReadingPage({
       ),
     }))
   }
-  function changeYear(year: number) {
+  function resetGoal(year: number) {
     const saved = data.goals.find((g) => g.year === year)
-    setGoalYear(year)
     setGoalBooks(String(saved?.books ?? 12))
     setGoalPages(saved?.pages?.toString() ?? '')
+  }
+  function changeYear(year:number){
+    setGoalYear(year)
+    resetGoal(year)
   }
 
   const genres = [...new Set(data.books.flatMap(bookGenres))]
@@ -376,11 +382,9 @@ const entryForm=<BookForm
 
       {view === 'overview' && (
         <section className="reading-goal-card card">
-          <div>
-            <p className="eyebrow">Jahresleseziel</p>
-            <label>
-              Zieljahr{' '}
-              <select
+          <div className="goal-heading">
+          <h2>Jahresleseziel</h2>
+              <select aria-label="Zieljahr"
                 value={goalYear}
                 onChange={(e) => changeYear(Number(e.target.value))}
               >
@@ -400,33 +404,23 @@ const entryForm=<BookForm
                     <option key={y}>{y}</option>
                   ))}
               </select>
-            </label>
-            <p>
-              Es zählt das Abschlussdatum im Jahr {goalYear}. Bücher ohne Datum
-              bleiben ungezählt.
-            </p>
-            <h2>
-              {goalStats.completedBooks} von {goal.books} Büchern
-            </h2>
-            <details className="goal-audit"><summary>Welche Bücher zählen?</summary>
-            {data.books.filter(b=>b.status==='read').map(b=><div key={b.id}><strong>{b.title}</strong> · {b.completionDate?(b.completionDate.startsWith(String(goalYear)+'-')?'Gezählt':'Zählt für '+b.completionDate.slice(0,4)):'Abschlussdatum fehlt'} <button type="button" className="button secondary" onClick={()=>{setEditing(b);setFormOpen(true)}}>{b.completionDate?'Datum prüfen':'Datum ergänzen'}</button></div>)}</details>
-            {data.books.some(b=>b.status==='read'&&!b.completionDate)&&<p role="status">Abschlussdatum fehlt. Unter „Welche Bücher zählen?“ ergänzen.</p>}
-            <p>{goalStats.remainingBooks} Bücher verbleiben</p>
+          <button className="button secondary" onClick={()=>editGoal(true)}><Pencil size={16}/>Ziel bearbeiten</button>
           </div>
+          <div className="goal-heading"><h2>{goalStats.completedBooks} von {savedGoal.books} Büchern</h2><strong>{goalStats.bookPercentage}%</strong></div>
           <div className="reading-goal-progress">
             <span style={{ width: `${goalStats.bookPercentage}%` }} />
           </div>
-          {goal.pages && (
+          {savedGoal.pages && (
             <div className="reading-page-goal">
               <strong>
-                {goalStats.completedPages} / {goal.pages} Seiten
+                {goalStats.completedPages} / {savedGoal.pages} Seiten
               </strong>
               <div className="reading-goal-progress">
                 <span style={{ width: `${goalStats.pagePercentage ?? 0}%` }} />
               </div>
             </div>
           )}
-          <div className="reading-goal-form">
+          {goalOpen&&<ModalLayer title="Ziel bearbeiten" close={()=>{resetGoal(goalYear);editGoal(false)}}><section className="modal goal-editor"><h2>Jahresleseziel {goalYear}</h2>
             <label>
               Bücherziel
               <input
@@ -454,11 +448,12 @@ const entryForm=<BookForm
                 (goal.pages !== undefined &&
                   (!Number.isInteger(goal.pages) || goal.pages < 1))
               }
-              onClick={saveGoal}
+              onClick={()=>{saveGoal();editGoal(false)}}
             >
               Ziel speichern
             </button>
-          </div>
+            <button type="button" className="button secondary" onClick={()=>{resetGoal(goalYear);editGoal(false)}}>Abbrechen</button>
+          </section></ModalLayer>}
         </section>
       )}
 

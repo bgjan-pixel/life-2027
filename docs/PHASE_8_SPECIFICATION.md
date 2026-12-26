@@ -1,6 +1,8 @@
 # Life Analytics · Technische Spezifikation für Phase 8
 
-**Status am 26.12.2026** · Entwurf zur späteren Freigabe. Basis 1daefba. [Reihenfolge](../ROADMAP.md) · [Arbeitspakete](../BACKLOG.md) · [7.3.5](../supabase/PHASE_735.md). Der Anforderungskatalog am Ende ist verbindlicher Bestandteil. Die vorgeschlagenen technischen Details werden vor jeder Phase am dann aktuellen Schema überprüft. Keine Tabellen, Migrationen oder Laufzeitfunktionen wurden hierfür erstellt.
+**Nachtrag zur lokalen UI-Freigabe.** LA80 und das räumliche Raster von LA85 sowie Navigation und Habit-Korrekturen wurden lokal vorgezogen. Der ursprüngliche Plan unten bleibt als Zielbild erhalten. Der aktuelle Stand und die Grenzen von 7.4 stehen in der [Roadmap](../ROADMAP.md).
+
+**Planungsstand am 26.12.2026** · Entwurf zur späteren Freigabe. Basis 1daefba. [Reihenfolge](../ROADMAP.md) · [Arbeitspakete](../BACKLOG.md) · [7.3.5](../supabase/PHASE_735.md). Der Anforderungskatalog am Ende ist verbindlicher Bestandteil. Die vorgeschlagenen technischen Details werden vor jeder Phase am dann aktuellen Schema überprüft. Keine Tabellen, Migrationen oder Laufzeitfunktionen wurden hierfür erstellt.
 
 ## Iststand und Abhängigkeiten
 

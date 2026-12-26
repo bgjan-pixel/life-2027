@@ -434,3 +434,9 @@ Lokale Umstellung der 17 globalen Schlüssel und Erweiterung auf 25 Tabellen und
 | 8.9 · Gesamtabnahme | LA89 | Navigation, Sicherheit, Datenkonsistenz, Zugriff, Performance und UX prüfen | 10–18 |
 
 **Bestandsschutz.** Die bisherigen 8.1A–F bleiben über F01–F08 und UX01/02 referenzierbar. Offene Arbeiten dort werden mit den passenden LA-Aufgaben abgeglichen. Die früheren 8.2 und 8.3 heißen in neuen Verweisen WEB und PWA. T75 bleibt als Sicherheits- und Datenschutzarbeit vor öffentlichem Betrieb bestehen. Sicherheitsanforderungen gelten schon während der Entwicklung. WEB → PWA → 9.1–9.4 bleiben eigene spätere Freigaben nach der Gesamtintegration und den jeweils relevanten Sicherheitsprüfungen. Lokale „Abschnitte 8 und 9“ bezeichnen die frühere Erinnerungs- und UX-Arbeit. Persönliche Ziele bleiben zurückgestellt.
+
+## Vorgezogene lokale UI · aktueller Stand nach der Einzelgenehmigung
+
+LA80 ist lokal umgesetzt. LA85 besitzt ein räumliches Raster für die vorhandenen Widgets mit responsiven Entwürfen, Tastatur- und Pointer-Bedienung sowie profilgebundener Speicherung. Die Navigation bleibt bei den verfügbaren Modulen. Tageskorrekturen und die historische Frequenzauswertung liefern Grundlagen für LA81 und LA86. Die allgemeine Reihenfolge für die übrigen Funktionen bleibt bestehen.
+
+Nächste technische Voraussetzung ist die reale Abnahme von T735 nach Freigabe. T74 muss Alttracker eindeutig zuordnen und für Habit-Tagesstände Menge, Gültigkeitsdatum, Änderungszeit, Rücknahme und Konfliktauflösung abbilden. Für Dashboard-Instanzen sind Layoutkonflikte je Bildschirmklasse zu lösen. Auswertungen nach Änderungen anhand betroffener Tage und Wochen invalidieren. Der Zustellschlüssel eines Recaps darf sich durch eine Korrektur nicht ändern. LA81–LA89 einschließlich Schlaf, Bildschirmzeit, Datenquellen, Diagrammen, zusätzlichen Widget-Optionen, Recaps, Terminierung und Teilen bleiben gemäß Spezifikation erhalten.

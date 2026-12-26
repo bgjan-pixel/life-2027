@@ -1,3 +1,5 @@
+import {eligible} from '../lib/habitDays'
+import {calculateHabitStreaks} from '../lib/habitDays'
 import {project,schoolWeek,alternating} from '../lib/planner'
 import {endOfWeek,addDays} from '../lib/date'
 import { Board } from '../components/Board'
@@ -197,7 +199,7 @@ export function Dashboard({
         })),
     ),
   ]
-const events=space.hidden.includes('calendar')||!space.layout?.some(v=>v.id==='calendar'||v.id==='week')?[]:project({habits,tasks,taskCategories:categories,school:schoolData,sportCategories,sportActivities,reading:readingData},space,{start:toDateKey(startOfWeek(today)),end:toDateKey(addDays(today,7))})
+const events=space.hidden.includes('calendar')||!space.layout?.some(v=>v.visible!==false&&(v.id==='calendar'||v.id==='week'))?[]:project({habits,tasks,taskCategories:categories,school:schoolData,sportCategories,sportActivities,reading:readingData},space,{start:toDateKey(startOfWeek(today)),end:toDateKey(addDays(today,7))})
 const describe=(e:typeof events[number])=>e.date+' · '+e.title
   return (
     <div className="page">
@@ -299,7 +301,7 @@ const describe=(e:typeof events[number])=>e.date+' · '+e.title
                 </div>
               </div>
               <div className="today-list">
-                {activeHabits.map((habit) => {
+                {activeHabits.filter(h=>eligible(h,todayKey,todayKey)).map((habit) => {
                   const done = habit.entries.includes(todayKey)
                   return (
                     <button
@@ -502,16 +504,9 @@ const describe=(e:typeof events[number])=>e.date+' · '+e.title
           ),
           streak: list(
             'streak',
-            activeHabits.map((h) => {
-              const d = new Date(today)
-              if (!h.entries.includes(todayKey)) d.setDate(d.getDate() - 1)
-              let days = 0
-              const entries = new Set(h.entries)
-              while (entries.has(toDateKey(d))) {
-                days++
-                d.setDate(d.getDate() - 1)
-              }
-              return h.name + ' · ' + days + ' Tage in Folge'
+            (space.layout?.some(c=>c.id==='streak'&&c.visible!==false)?activeHabits:[]).map((h) => {
+              const {current}=calculateHabitStreaks(h,{start:h.startDate,end:todayKey},today)
+              return h.name+' · Serie '+current
             }),
             'habits',
           ),
@@ -550,7 +545,7 @@ const describe=(e:typeof events[number])=>e.date+' · '+e.title
                   ...s,
                   stars: toggle(s.stars ?? [], id),
                   layout: (s.layout ?? standard).some((c) => c.id === 'stars')
-                    ? s.layout
+                    ? s.layout?.map(c=>c.id==='stars'?{...c,visible:true}:c)
                     : [widget('stars'), ...(s.layout ?? standard)],
                 }))
               }

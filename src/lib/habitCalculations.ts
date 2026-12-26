@@ -1,3 +1,4 @@
+import {dayCount,eligible} from './habitDays.ts'
 import {frequencyForDate} from './frequency.ts'
 import type {
   Habit,
@@ -15,7 +16,7 @@ import {
   startOfWeek,
   startOfYear,
   toDateKey,
-} from './date'
+} from './date.ts'
 
 function periodBounds(period: HabitPeriod, referenceDate: Date) {
   if (period === 'week') {
@@ -55,7 +56,7 @@ export function calculateHabitProgress(
 ): HabitProgress {
   const bounds = periodBounds(period, referenceDate)
   const habitStart = fromDateKey(habit.startDate)
-  const periodStart = clampDate(habitStart, bounds.start, bounds.end)
+  const periodStart = habitStart>bounds.start?habitStart:bounds.start
   const periodEnd = clampDate(referenceDate, bounds.start, bounds.end)
 
   if (periodStart > periodEnd) {
@@ -75,7 +76,7 @@ export function calculateHabitProgress(
       return date >= periodStart && date <= periodEnd
     }),
   )
-  const completed = validEntries.size
+  const completed = [...validEntries].reduce((sum,d)=>sum+(eligible(habit,d,toDateKey(referenceDate))?dayCount(habit,d):0),0)
   const percentage =
     expected > 0 ? Math.min(100, Math.round((completed / expected) * 100)) : 0
 

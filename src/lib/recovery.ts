@@ -176,6 +176,7 @@ export function recover(
     )
   }
   if(purge){
+    if(space.habitDays)space.habitDays=space.habitDays.filter(d=>!selected.has(identity('habit',d.id)))
     space.rules=space.rules?.filter(r=>!selected.has(identity(r.kind,r.id)))
     if(space.notices)space.notices=Object.fromEntries(Object.entries(space.notices).filter(([key])=>{
       try{const [kind,id]=JSON.parse(key);return !selected.has(identity(kind,id))}catch{return true}
@@ -190,6 +191,20 @@ export const equal = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b)
 export function changes(a: State, b: State): Change[] {
   const result: Change[] = []
+  const changed=b.space.habitDays?.at(-1)
+  if(changed&&a.space.habitDays!==b.space.habitDays){
+    const same=(day:typeof changed)=>day.id===changed.id&&day.created===changed.created&&day.date===changed.date
+    const old=a.space.habitDays?.find(same)
+    if(!equal(old,changed))result.push({
+      key:identity('habit',changed.id),label:'Habit geändert',
+      apply(state){
+        const days=state.space.habitDays??[]
+        if(!equal(days.find(same),changed)||!state.data.habits.some(h=>h.id===changed.id&&h.createdAt===changed.created))
+          throw Error('Neuerer Stand bleibt erhalten.')
+        return {...state,space:{...state.space,habitDays:[...days.filter(d=>!same(d)),...(old?[old]:[])]}}
+      }
+    })
+  }
   const previous = new Set(bin(a).map((v) => v.key))
   for (const item of bin(b))
     if (!previous.has(item.key))
