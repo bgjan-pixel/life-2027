@@ -1,3 +1,4 @@
+import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { useState } from 'react'
 import { BarChart3, Plus } from 'lucide-react'
@@ -80,7 +81,7 @@ export function HabitsPage({
       <section className="habit-section">
         <div className="section-heading">
           <h2>Aktive Habits</h2>
-          <span>{active.length} Habits</span>
+          <span>{active.length} {active.length===1?'Habit':'Habits'}</span>
         </div>
         <div className="habit-grid">
           {active.map((habit) => (
@@ -96,9 +97,7 @@ export function HabitsPage({
             />
           ))}
           {active.length === 0 && (
-            <div className="empty-state">
-              Noch keine aktiven Habits. Ergänze deinen ersten Habit.
-            </div>
+            <EmptyState kind="habits" title="Noch keine aktiven Habits" hint="Starte mit einer kleinen Gewohnheit und wähle ihren Rhythmus." action={['Neuer Habit',()=>{setEditing(null);setFormOpen(true)}]}/>
           )}
         </div>
       </section>
@@ -107,7 +106,7 @@ export function HabitsPage({
         <section className="habit-section">
           <div className="section-heading">
             <h2>Archiviert</h2>
-            <span>{archived.length} Habits</span>
+            <span>{archived.length} {archived.length===1?'Habit':'Habits'}</span>
           </div>
           <div className="habit-grid">
             {archived.map((habit) => (

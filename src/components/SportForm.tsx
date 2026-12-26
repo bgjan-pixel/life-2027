@@ -1,3 +1,4 @@
+import { themeColor } from '../components/themeColor'
 import {ModalLayer} from '../components/ModalLayer'
 import { useState } from 'react'
 import { X } from 'lucide-react'
@@ -35,7 +36,7 @@ export function SportForm({
   const [notes, setNotes] = useState(activity?.notes ?? '')
   const [query, search] = useState('')
   const [newCategoryName, setNewCategoryName] = useState('')
-  const [newCategoryColor, setNewCategoryColor] = useState('#D4C5E2')
+  const [newCategoryColor, setNewCategoryColor] = useState(themeColor)
   const [newCategoryIcon, setNewCategoryIcon] = useState('Sparkles')
 
   function save(event: React.FormEvent) {

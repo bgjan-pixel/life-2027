@@ -31,7 +31,9 @@ export function BookCard({
     <article className={`book-card ${layout}`}>
       <div className="book-cover">
         {book.coverUrl ? (
-          <img loading="lazy" decoding="async"
+          <img
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             src={book.coverUrl}
             alt={`Cover von ${book.title}`}
@@ -49,10 +51,18 @@ export function BookCard({
         <p>{book.author}</p>
         {book.status === 'read' && (
           <small>
-            {book.completionDate
-              ? 'Abgeschlossen am ' +
-                book.completionDate.split('-').reverse().join('.')
-              : <button type='button' className='button secondary' onClick={onEdit}>Abschlussdatum ergänzen</button>}
+            {book.completionDate ? (
+              'Abgeschlossen am ' +
+              book.completionDate.split('-').reverse().join('.')
+            ) : (
+              <button
+                type="button"
+                className="button secondary"
+                onClick={onEdit}
+              >
+                Abschlussdatum ergänzen
+              </button>
+            )}
           </small>
         )}
         <div className="genre-list">
@@ -98,14 +108,24 @@ export function BookCard({
         )}
       </div>
       <div className="book-actions">
-<button type="button" onClick={onEdit} aria-label={"Buch öffnen: "+book.title}>Öffnen</button><MoreActions name={book.title}>
-        <button type="button" title="Bearbeiten" onClick={onEdit}><Pencil size={16} /> Bearbeiten
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={'Buch öffnen: ' + book.title}
+        >
+          Öffnen
         </button>
-        <button type="button" title="Archivieren" onClick={onArchive}><Archive size={16} /> Archivieren
-        </button>
-        <button type="button" title="Löschen" onClick={onDelete}><Trash2 size={16} /> Löschen
-        </button>
-</MoreActions>
+        <MoreActions name={book.title}>
+          <button type="button" title="Bearbeiten" onClick={onEdit}>
+            <Pencil size={16} /> Bearbeiten
+          </button>
+          <button type="button" title="Archivieren" onClick={onArchive}>
+            <Archive size={16} /> Archivieren
+          </button>
+          <button type="button" title="Löschen" onClick={onDelete}>
+            <Trash2 size={16} /> Löschen
+          </button>
+        </MoreActions>
       </div>
     </article>
   )

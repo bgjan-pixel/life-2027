@@ -201,7 +201,7 @@ button {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 22px;
-  box-shadow: 0 10px 35px rgba(81, 67, 95, 0.06);
+  box-shadow: 0 10px 35px rgba(20, 25, 30, 0.06);
 }
 
 .year-progress {
@@ -294,7 +294,7 @@ button {
   background: var(--surface);
   color: var(--ink);
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(81, 67, 95, 0.08);
+  box-shadow: 0 2px 8px rgba(20, 25, 30, 0.08);
 }
 
 .radar-chart {
@@ -408,7 +408,7 @@ button {
 
 .summary-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 38px rgba(81, 67, 95, 0.09);
+  box-shadow: 0 14px 38px rgba(20, 25, 30, 0.09);
 }
 
 .summary-icon {
@@ -489,7 +489,7 @@ button {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
-  box-shadow: 0 8px 28px rgba(81, 67, 95, 0.05);
+  box-shadow: 0 8px 28px rgba(20, 25, 30, 0.05);
 }
 
 .habit-check {
@@ -571,7 +571,7 @@ button {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(81, 67, 95, 0.24);
+  background: rgba(20, 25, 30, 0.24);
   backdrop-filter: blur(7px);
 }
 
@@ -582,7 +582,7 @@ button {
   padding: 26px;
   border-radius: 22px;
   background: var(--surface);
-  box-shadow: 0 24px 70px rgba(81, 67, 95, 0.18);
+  box-shadow: 0 24px 70px rgba(20, 25, 30, 0.18);
 }
 
 .modal-heading {
@@ -623,7 +623,7 @@ button {
 .modal select:focus,
 .modal textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(120, 102, 142, 0.1);
+  box-shadow: 0 0 0 3px var(--soft);
 }
 
 .form-grid {
@@ -829,7 +829,7 @@ button {
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 8px 28px rgba(81, 67, 95, 0.05);
+  box-shadow: 0 8px 28px rgba(20, 25, 30, 0.05);
 }
 
 .task-card.completed {
@@ -1105,7 +1105,7 @@ button {
 
 .calendar-day.outside {
   background: var(--paper);
-  color: var(--muted);
+  color: var(--hint);
 }
 
 .calendar-day > span {
@@ -1281,7 +1281,7 @@ button {
 
 .sport-day.outside {
   background: var(--paper);
-  color: var(--muted);
+  color: var(--hint);
 }
 
 .sport-day.selected {
@@ -1604,7 +1604,7 @@ button {
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 8px 28px rgba(81, 67, 95, 0.05);
+  box-shadow: 0 8px 28px rgba(20, 25, 30, 0.05);
 }
 
 .book-card.grid {
@@ -1847,7 +1847,7 @@ button {
     border: 1px solid var(--line);
     border-radius: 18px;
     background: var(--surface);
-    box-shadow: 0 12px 40px rgba(81, 67, 95, 0.16);
+    box-shadow: 0 12px 40px rgba(20, 25, 30, 0.16);
     backdrop-filter: blur(18px);
   }
 
@@ -2911,7 +2911,7 @@ button {
 }
 
 .settings-danger-card {
-  border-color: rgba(138, 79, 102, 0.35);
+  border-color: var(--error);
 }
 
 .settings-error,
@@ -3005,7 +3005,7 @@ details.studio:not([open]) {display:block}
 .studio :is(section,article,footer,div) {min-width:0}
 .studio input[type=checkbox]{width:auto;min-height:auto}
 .discovery {display:flex;gap:.8rem;overflow:auto;scroll-snap-type:x proximity;padding:.2rem}
-.discovery-card {scroll-snap-align:start;flex:0 0 min(100%,310px);border:1px solid var(--line);border-radius:16px;padding:.9rem;display:grid;grid-template-columns:26% minmax(0,1fr);gap:.8rem;box-shadow:0 4px 12px #51435f0c}
+.discovery-card {scroll-snap-align:start;flex:0 0 min(100%,310px);border:1px solid var(--line);border-radius:16px;padding:.9rem;display:grid;grid-template-columns:26% minmax(0,1fr);gap:.8rem;box-shadow:0 4px 12px var(--shade)}
 .discovery-card img {width:100%;border-radius:7px}
 .discovery-card a {display:block;text-decoration:underline;font-size:.8rem}
 .discovery-card footer {grid-column:1/-1;align-self:end;display:flex;gap:.4rem;flex-wrap:wrap}
@@ -3022,7 +3022,7 @@ details.studio:not([open]) {display:block}
 .genre-list .category-chip:nth-child(3n+2){background:var(--soft)}
 .genre-list .category-chip:nth-child(3n){background:var(--soft)}
 .manage dialog {margin:auto;padding:0;border:0;border-radius:20px;width:min(94vw,540px);max-height:85dvh;overflow:auto}
-.manage dialog::backdrop {background:#30244066}
+.manage dialog::backdrop {background:var(--veil)}
 .manage>button {min-height:44px;min-width:44px;padding:.6rem}
 .task-tools {display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem}
 .task-tools input {flex:1;min-width:0;padding:.65rem;border:1px solid var(--muted);border-radius:12px}

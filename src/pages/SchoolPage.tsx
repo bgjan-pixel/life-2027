@@ -1,3 +1,4 @@
+import { themeColor } from '../components/themeColor'
 import { PageHeader } from '../components/PageHeader'
 import {ModalLayer} from '../components/ModalLayer'
 import {useReminder} from '../components/Reminder'
@@ -86,7 +87,7 @@ const viewLabels: { id: SchoolView; label: string }[] = [
 const defaultSubject = (): Omit<Subject, 'id' | 'createdAt' | 'updatedAt'> => ({
   name: '',
   shortName: '',
-  color: '#D4DDF0',
+  color: themeColor(),
   icon: 'Book',
   teacher: '',
   target: undefined,
@@ -901,7 +902,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
                     return (
                       <span
                         key={entry.id}
-                        style={{ backgroundColor: subject?.color }}
+                        style={{ backgroundColor: subject?.color, color: subject ? iconInk(subject.color) : undefined }}
                       >
                         {subject?.name} ·{' '}
                         {entry.id === next?.id

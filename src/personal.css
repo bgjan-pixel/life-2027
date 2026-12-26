@@ -1,6 +1,6 @@
 .preferences details {
   padding: 1rem 0;
-  border-top: 1px solid #aa96c155;
+  border-top: 1px solid var(--line);
 }
 .preferences summary,
 .note-editor summary {
@@ -17,7 +17,7 @@
 }
 .pref-row {
   padding: 0.55rem 0;
-  border-bottom: 1px solid #aa96c144;
+  border-bottom: 1px solid var(--line);
 }
 .pref-row label {
   display: flex;
@@ -40,7 +40,7 @@
 }
 :is(.pref-row, .note-tools) button[aria-pressed='true'] {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 .quick {
   position: fixed;
@@ -52,7 +52,7 @@
   z-index: 32;
 }
 .quick button {
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   display: flex;
   align-items: center;
@@ -60,14 +60,14 @@
   gap: 0.6rem;
   padding: 0.7rem 1rem;
   border-radius: 30px;
-  box-shadow: 0 4px 20px #51435f30;
+  box-shadow: 0 4px 20px var(--shade);
   animation: appear 0.16s ease-out;
 }
 .quick .quick-toggle {
   width: 54px;
   height: 54px;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   padding: 0;
 }
 @keyframes appear {
@@ -120,7 +120,7 @@ section.note-editor,
   gap: 0.8rem;
 }
 .note-editor::backdrop {
-  background: #33254270;
+  background: var(--veil);
 }
 .note-line {
   flex-wrap: nowrap;
@@ -164,7 +164,7 @@ section.note-editor,
   border: 1px solid var(--muted);
   border-radius: 12px;
   padding: 0.65rem;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
 }
 .app-shell main {
@@ -191,16 +191,4 @@ section.note-editor,
 .app-shell .notes article.card small {
   color: var(--ink);
 }
-:root[data-mode="dark"] {
-  .app-shell .notes article.card {
-    background: #342d40 !important;
-    border-left: 6px solid var(--note-color);
-    color: var(--ink);
-  }
-  .app-shell .notes article.card small {
-    color: #e5daef;
-  }
-  .app-shell .note-editor {
-    color: var(--ink);
-  }
-}
+.app-shell .notes article.card {border-left:6px solid var(--note-color)}

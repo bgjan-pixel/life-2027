@@ -1,3 +1,5 @@
+import { MoreActions } from '../components/MoreActions'
+import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { SportManager } from '../components/SportManager'
 import { iconInk } from '../lib/iconInk'
@@ -244,11 +246,11 @@ export function SportPage({
                   <CartesianGrid vertical={false} stroke="var(--grid)" />
                   <XAxis
                     dataKey="label"
-                    tick={{ fill: '#78668E', fontSize: 11 }}
+                    tick={{ fill: 'var(--axis)', fontSize: 11 }}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: '#78668E', fontSize: 11 }}
+                    tick={{ fill: 'var(--axis)', fontSize: 11 }}
                   />
                   <Tooltip />
                   <Bar dataKey="count" fill="var(--chart)" radius={[8, 8, 0, 0]} />
@@ -302,24 +304,22 @@ export function SportPage({
                   </small>
                   {activity.notes && <p>{activity.notes}</p>}
                 </div>
-                <div className="sport-recent-actions">
+                <div className="sport-recent-actions"><MoreActions name={category?.name??'Sport'}>
                   <button type="button" onClick={() => openForm(activity)}>
-                    <Pencil size={17} />
+                    <Pencil size={17} /> Bearbeiten
                   </button>
                   <button
                     type="button"
                     onClick={() => onDeleteActivity(activity.id)}
                   >
-                    <Trash2 size={17} />
+                    <Trash2 size={17} /> Löschen
                   </button>
-                </div>
+                </MoreActions></div>
               </article>
             )
           })}
           {recent.length === 0 && (
-            <div className="empty-state">
-              Noch keine Sporteinheiten erfasst.
-            </div>
+            <EmptyState kind="sport" title="Noch keine Trainingseinheiten" hint="Erfasse dein erstes Training, um deine Entwicklung zu verfolgen." action={['Training erfassen',()=>openForm()]}/>
           )}
         </div>
       </section>

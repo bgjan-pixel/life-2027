@@ -1,3 +1,4 @@
+import { Board } from '../components/Board'
 import { PageHeader } from '../components/PageHeader'
 import { AlertSettings } from '../components/Alerts'
 import { Trash } from '../components/Recovery'
@@ -54,6 +55,18 @@ function downloadName(): string {
 function previewRows(preview: BackupPreview): [string, number][] {
   const profiles = Object.values(preview.data.spaces ?? {})
   return [
+    [
+      'Wochenziele',
+      profiles.reduce(
+        (sum, s) =>
+          sum +
+          Object.values(s.weeks ?? {}).reduce(
+            (n, w) => n + (w.goals?.length ?? 0),
+            0,
+          ),
+        0,
+      ),
+    ],
     [
       'Erinnerungsregeln',
       profiles.reduce((sum, s) => sum + (s.rules?.length ?? 0), 0),
@@ -113,7 +126,7 @@ export function SettingsPage({
 }: {
   onNavigate: (page: AppPage) => void
 }) {
-  const { owner } = useSpace()
+  const { owner, space, update } = useSpace()
   const status = useSyncExternalStore(
     subscribeStorageStatus,
     getStorageStatus,
@@ -244,202 +257,279 @@ export function SettingsPage({
       <PageHeader>
         <div>
           <h1>Einstellungen</h1>
-          <p className="page-subtitle">Gestalte deinen Alltag und verwalte deine Daten.</p>
+          <p className="page-subtitle">
+            Gestalte deinen Alltag und verwalte deine Daten.
+          </p>
         </div>
       </PageHeader>
       <div className="settings-layout">
-       <nav aria-label="Einstellungsbereiche">{['Allgemein','Meine Lebensbereiche','Schnellaktionen','Erscheinungsbild','Dashboard','Benachrichtigungen','Mein Konto','Daten und Speicher','Papierkorb'].map((name,i)=>
-        <button key={name} aria-label={'Einstellungsbereich '+name} onClick={e=>{
-         const panel=e.currentTarget.closest('.settings-layout')!.querySelectorAll<HTMLDetailsElement>('details[name=settings]')[i]
-         panel.open=true
-         panel.querySelector('summary')?.focus()
-         panel.scrollIntoView({block:'start'})
-        }}>{name}</button>)}</nav>
-       <div className="settings-sections">
-        <details name="settings" className="card studio"><summary>Allgemein</summary>
-          <p>Hier kannst du die Navigation und die Startansicht anpassen. Die Tracker sind lokal in diesem Browser gespeichert.</p>
-          <button onClick={()=>onNavigate('dashboard')}>Zur Startseite</button>
-        </details>
-        <Preferences>
-          <details name="settings">
-            <summary>Erscheinungsbild · <span>Design</span></summary>
-            <Design />
-          </details>
-          <details name="settings"><summary>Dashboard</summary>
-           <p>Wähle im Dashboard „Dashboard bearbeiten“, um Widgets hinzuzufügen, anzuheften oder zu verschieben.</p>
-           <button onClick={()=>onNavigate('dashboard')}>Zum Dashboard</button>
-          </details>
-        </Preferences>
-        <AlertSettings />
-        <details className="card studio" name="settings"><summary>Mein Konto</summary><AccountSettings onNavigate={onNavigate} /></details>
-        <details className="card studio" name="settings"><summary>Daten und Speicher</summary>
-          <p className="page-subtitle">
-            Sicherungen enthalten die gemeinsamen lokalen Tracker sowie Notizen,
-            Kalender, Wochenplanung, Erinnerungen, Fokuszeiten, Papierkorb und
-            Einstellungen des aktuellen Profils. Andere Profile behalten ihre
-            Notizen und Einstellungen.
-          </p>
-      <section className="card settings-card">
-        <div className="card-heading">
-          <div>
-            <p className="eyebrow">Speicherstatus</p>
-            <h2>Aktuelle lokale Daten</h2>
-          </div>
-        </div>
-        <div className="settings-status-grid">
-          <div>
-            <span>Schema-Version</span>
-            <strong>{CURRENT_SCHEMA_VERSION}</strong>
-          </div>
-          <div>
-            <span>Status</span>
-            <strong>{statusLabel(status)}</strong>
-          </div>
-          <div>
-            <span>Geschätzter Verbrauch</span>
-            <strong>{formatBytes(status.estimatedBytes)}</strong>
-          </div>
-          <div>
-            <span>Letzte erfolgreiche Sicherung</span>
-            <strong>{formatDate(status.lastBackupAt)}</strong>
-          </div>
-        </div>
-        <p>
-          Der Speicherplatz hängt vom Browser ab. Lokale Sicherungen brauchen
-          ebenfalls Platz. Exportiere regelmäßig eine Datei, besonders vor einem
-          Gerätewechsel oder dem Löschen von Browserdaten.
-        </p>
-        {status.issue && (
-          <p className="settings-error" role="alert">
-            {status.issue.message}
-          </p>
-        )}
-      </section>
-
-      <section className="card settings-card">
-        <div>
-          <p className="eyebrow">Sicherung</p>
-          <h2>Daten exportieren</h2>
-          <p>
-            Erstellt eine vollständige JSON-Datei aller lokalen Anwendungsdaten
-            inklusive Schema-Version und Exportzeitpunkt.
-          </p>
-        </div>
-        <button
-          type="button"
-          className="button primary"
-          onClick={() => exportData()}
-        >
-          Daten exportieren
-        </button>
-        {status.state === 'blocked' && (
-          <div>
-            <p>
-              Bei vollem Speicher kannst du den zuletzt gespeicherten Stand als
-              Datei sichern. Offene Eingaben fehlen darin. Diese Aktion legt
-              keine weitere Kopie im Browser an.
-            </p>
+        <nav aria-label="Einstellungsbereiche">
+          {[
+            'Allgemein',
+            'Meine Lebensbereiche',
+            'Schnellaktionen',
+            'Erscheinungsbild',
+            'Dashboard',
+            'Benachrichtigungen',
+            'Mein Konto',
+            'Daten und Speicher',
+            'Papierkorb',
+          ].map((name, i) => (
             <button
-              type="button"
-              className="button secondary"
-              onClick={() => exportData(true)}
+              key={name}
+              aria-label={'Einstellungsbereich ' + name}
+              onClick={(e) => {
+                const panel = e.currentTarget
+                  .closest('.settings-layout')!
+                  .querySelectorAll<HTMLDetailsElement>(
+                    'details[name=settings]',
+                  )[i]
+                panel.open = true
+                panel.querySelector('summary')?.focus()
+                panel.scrollIntoView({ block: 'start' })
+              }}
             >
-              Letzten Speicherstand herunterladen
+              {name}
             </button>
-          </div>
-        )}
-      </section>
-
-      <section className="card settings-card">
-        <div>
-          <p className="eyebrow">Wiederherstellung</p>
-          <h2>Daten importieren</h2>
-          <p>
-            Eine zuvor exportierte JSON-Datei wird vollständig geprüft.
-            Bestehende Daten werden erst nach deiner Bestätigung ersetzt.
-          </p>
-        </div>
-        <input
-          ref={fileInput}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          onChange={(event) => void selectImportFile(event.target.files?.[0])}
-        />
-        <button
-          type="button"
-          className="button secondary"
-          onClick={() => fileInput.current?.click()}
-        >
-          Backup-Datei auswählen
-        </button>
-
-        {preview && (
-          <div className="settings-import-preview">
-            <div>
-              <strong>Vorschau</strong>
-              <span>
-                Schema-Version {preview.schemaVersion}
-                {preview.exportedAt
-                  ? ` · Export ${formatDate(preview.exportedAt)}`
-                  : ''}
-              </span>
-            </div>
-            <div className="settings-preview-grid">
-              {previewRows(preview).map(([label, count]) => (
-                <span key={label}>
-                  {label}: <strong>{count}</strong>
-                </span>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="button primary"
-              onClick={importData}
-            >
-              Import bestätigen
-            </button>
-          </div>
-        )}
-      </section>
-
-      <section className="card settings-card settings-danger-card">
-        <div>
-          <p className="eyebrow">Zurücksetzen</p>
-          <h2>Lokale Daten zurücksetzen</h2>
-          <p>
-            Exportiere zuerst deine Daten. Das Zurücksetzen verlangt zwei
-            ausdrückliche Bestätigungen und erstellt vorher eine lokale
-            Sicherung.
-          </p>
-        </div>
-        <div className="settings-actions">
+          ))}
+        </nav>
+        <div className="settings-sections">
           <button
-            type="button"
-            className="button secondary"
-            onClick={() => exportData()}
+            className="settings-back button secondary"
+            onClick={(e) => {
+              const active =
+                e.currentTarget.parentElement?.querySelector<HTMLDetailsElement>(
+                  'details[name=settings][open]',
+                )
+              if (active) {
+                active.open = false
+                active.querySelector('summary')?.focus()
+              }
+            }}
           >
-            Zuerst Daten exportieren
+            Zurück zur Übersicht
           </button>
-          <button type="button" className="button danger" onClick={resetData}>
-            Tracker und dieses Profil zurücksetzen
-          </button>
-        </div>
-      </section>
+          <details name="settings" className="card studio">
+            <summary>Allgemein</summary>
+            <p>Die Tracker sind lokal in diesem Browser gespeichert.</p>
+            {!space.hidden.includes('calendar') && (
+              <label>
+                Startansicht im Kalender
+                <select
+                  value={space.calendarView ?? ''}
+                  onChange={(e) => {
+                    const calendarView = (e.target.value ||
+                      undefined) as typeof space.calendarView
+                    update((s) => ({ ...s, calendarView }))
+                  }}
+                >
+                  <option value="">Automatisch nach Bildschirmbreite</option>
+                  {['Monat', 'Woche', 'Tag', 'Agenda'].map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button onClick={() => onNavigate('dashboard')}>
+              Zur Startseite
+            </button>
+          </details>
+          <Preferences>
+            <details name="settings">
+              <summary>
+                Erscheinungsbild · <span>Design</span>
+              </summary>
+              <Design />
+            </details>
+            <details name="settings">
+              <summary>Dashboard</summary>
+              <Board />
+              <button onClick={() => onNavigate('dashboard')}>
+                Zum Dashboard
+              </button>
+            </details>
+          </Preferences>
+          <AlertSettings />
+          <details className="card studio" name="settings">
+            <summary>Mein Konto</summary>
+            <AccountSettings onNavigate={onNavigate} />
+          </details>
+          <details className="card studio" name="settings">
+            <summary>Daten und Speicher</summary>
+            <p className="page-subtitle">
+              Sicherungen enthalten die gemeinsamen lokalen Tracker sowie
+              Notizen, Kalender, Wochenplanung, Erinnerungen, Fokuszeiten,
+              Papierkorb und Einstellungen des aktuellen Profils. Andere Profile
+              behalten ihre Notizen und Einstellungen.
+            </p>
+            <section className="card settings-card">
+              <div className="card-heading">
+                <div>
+                  <p className="eyebrow">Speicherstatus</p>
+                  <h2>Aktuelle lokale Daten</h2>
+                </div>
+              </div>
+              <div className="settings-status-grid">
+                <div>
+                  <span>Schema-Version</span>
+                  <strong>{CURRENT_SCHEMA_VERSION}</strong>
+                </div>
+                <div>
+                  <span>Status</span>
+                  <strong>{statusLabel(status)}</strong>
+                </div>
+                <div>
+                  <span>Geschätzter Verbrauch</span>
+                  <strong>{formatBytes(status.estimatedBytes)}</strong>
+                </div>
+                <div>
+                  <span>Letzte erfolgreiche Sicherung</span>
+                  <strong>{formatDate(status.lastBackupAt)}</strong>
+                </div>
+              </div>
+              <p>
+                Der Speicherplatz hängt vom Browser ab. Lokale Sicherungen
+                brauchen ebenfalls Platz. Exportiere regelmäßig eine Datei,
+                besonders vor einem Gerätewechsel oder dem Löschen von
+                Browserdaten.
+              </p>
+              {status.issue && (
+                <p className="settings-error" role="alert">
+                  {status.issue.message}
+                </p>
+              )}
+            </section>
 
-      {error && (
-        <p className="settings-error" role="alert">
-          {error}
-        </p>
-      )}
-      {success && (
-        <p className="settings-success" role="status">
-          {success}
-        </p>
-      )}
-        </details>
-        <Trash />
-       </div>
+            <section className="card settings-card">
+              <div>
+                <p className="eyebrow">Sicherung</p>
+                <h2>Daten exportieren</h2>
+                <p>
+                  Erstellt eine vollständige JSON-Datei aller lokalen
+                  Anwendungsdaten inklusive Schema-Version und Exportzeitpunkt.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="button primary"
+                onClick={() => exportData()}
+              >
+                Daten exportieren
+              </button>
+              {status.state === 'blocked' && (
+                <div>
+                  <p>
+                    Bei vollem Speicher kannst du den zuletzt gespeicherten
+                    Stand als Datei sichern. Offene Eingaben fehlen darin. Diese
+                    Aktion legt keine weitere Kopie im Browser an.
+                  </p>
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={() => exportData(true)}
+                  >
+                    Letzten Speicherstand herunterladen
+                  </button>
+                </div>
+              )}
+            </section>
+
+            <section className="card settings-card">
+              <div>
+                <p className="eyebrow">Wiederherstellung</p>
+                <h2>Daten importieren</h2>
+                <p>
+                  Eine zuvor exportierte JSON-Datei wird vollständig geprüft.
+                  Bestehende Daten werden erst nach deiner Bestätigung ersetzt.
+                </p>
+              </div>
+              <input
+                ref={fileInput}
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={(event) =>
+                  void selectImportFile(event.target.files?.[0])
+                }
+              />
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => fileInput.current?.click()}
+              >
+                Backup-Datei auswählen
+              </button>
+
+              {preview && (
+                <div className="settings-import-preview">
+                  <div>
+                    <strong>Vorschau</strong>
+                    <span>
+                      Schema-Version {preview.schemaVersion}
+                      {preview.exportedAt
+                        ? ` · Export ${formatDate(preview.exportedAt)}`
+                        : ''}
+                    </span>
+                  </div>
+                  <div className="settings-preview-grid">
+                    {previewRows(preview).map(([label, count]) => (
+                      <span key={label}>
+                        {label}: <strong>{count}</strong>
+                      </span>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="button primary"
+                    onClick={importData}
+                  >
+                    Import bestätigen
+                  </button>
+                </div>
+              )}
+            </section>
+
+            <section className="card settings-card settings-danger-card">
+              <div>
+                <p className="eyebrow">Zurücksetzen</p>
+                <h2>Lokale Daten zurücksetzen</h2>
+                <p>
+                  Exportiere zuerst deine Daten. Das Zurücksetzen verlangt zwei
+                  ausdrückliche Bestätigungen und erstellt vorher eine lokale
+                  Sicherung.
+                </p>
+              </div>
+              <div className="settings-actions">
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => exportData()}
+                >
+                  Zuerst Daten exportieren
+                </button>
+                <button
+                  type="button"
+                  className="button danger"
+                  onClick={resetData}
+                >
+                  Tracker und dieses Profil zurücksetzen
+                </button>
+              </div>
+            </section>
+
+            {error && (
+              <p className="settings-error" role="alert">
+                {error}
+              </p>
+            )}
+            {success && (
+              <p className="settings-success" role="status">
+                {success}
+              </p>
+            )}
+          </details>
+          <Trash />
+        </div>
       </div>
     </div>
   )

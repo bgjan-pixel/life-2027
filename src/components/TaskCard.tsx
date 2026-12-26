@@ -100,12 +100,14 @@ export function TaskCard({
             <Timer size={17} />
           </button>
         )}
-<MoreActions name={task.title}>
-        <button type="button" title="Bearbeiten" onClick={onEdit}><Pencil size={17} /> Bearbeiten
-        </button>
-        <button type="button" title="Löschen" onClick={onDelete}><Trash2 size={17} /> Löschen
-        </button>
-</MoreActions>
+        <MoreActions name={task.title}>
+          <button type="button" title="Bearbeiten" onClick={onEdit}>
+            <Pencil size={17} /> Bearbeiten
+          </button>
+          <button type="button" title="Löschen" onClick={onDelete}>
+            <Trash2 size={17} /> Löschen
+          </button>
+        </MoreActions>
       </div>
     </article>
   )

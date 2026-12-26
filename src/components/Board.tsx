@@ -16,11 +16,11 @@ export function Board({
   cards,
   children,
 }: {
-  cards: Record<Widget, ReactNode>
-  children: ReactNode
+  cards?: Record<Widget, ReactNode>
+  children?: ReactNode
 }) {
   const { space, update } = useSpace()
-  const [editing, edit] = useState(false)
+  const [editing, edit] = useState(!cards)
   const available = [
     'timer','year',
     'stars',
@@ -48,13 +48,13 @@ export function Board({
   }
   return (
     <>
-      <PageHeader>
+      {cards&&<PageHeader>
         {children}
         <button className="button secondary" onClick={() => edit(!editing)}>
           <SlidersHorizontal size={17} />
           {editing ? 'Fertig' : 'Dashboard bearbeiten'}
         </button>
-      </PageHeader>
+      </PageHeader>}
       {editing && (
         <section className="card studio">
           <h2>Widgets hinzufügen</h2>
@@ -142,7 +142,7 @@ export function Board({
                   </button>
                 </div>
               )}
-              {cards[c.id]}
+              {cards?.[c.id]}
             </div>
           )
         })}

@@ -245,6 +245,7 @@ export const spaceSchema = z
       .array(card)
       .refine((a) => unique(a.map((c) => c.id)))
       .optional(),
+    calendarView: z.enum(['Monat','Woche','Tag','Agenda']).optional(),
     density: z.enum(['Kompakt','Standard','Großzügig']).optional(),
     collapsed: z.boolean().optional(),
     theme: z.enum(themes).optional(),

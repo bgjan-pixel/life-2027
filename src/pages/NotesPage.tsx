@@ -230,7 +230,7 @@ export function NoteEditor({
               borderRadius: '50%',
               width: 34,
               height: 34,
-              border: draft.color === color ? '2px solid #78668e' : 'none',
+              border: draft.color === color ? '2px solid var(--ink)' : 'none',
             }}
             aria-label={'Farbe ' + (i + 1)}
             onClick={() => change({ color })}
@@ -342,7 +342,7 @@ export function NotesPage() {
               key={n.id}
               style={
                 {
-                  background: n.color,
+                  background: "color-mix(in srgb, var(--note-color) 20%, var(--surface))",
                   '--note-color': n.color,
                 } as React.CSSProperties
               }

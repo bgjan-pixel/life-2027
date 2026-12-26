@@ -18,7 +18,7 @@ import { Dashboard } from './pages/Dashboard'
 import { useAuth } from './lib/auth/useAuth'
 import { PersonalContext, usePersonalSpace } from './hooks/useSpace'
 import { resolvePage, statisticsArea } from './lib/modules'
-import { NotesPage, NoteEditor } from './pages/NotesPage'
+
 import { QuickActions } from './components/QuickActions'
 import { TaskForm } from './components/TaskForm'
 import { SportForm } from './components/SportForm'
@@ -32,6 +32,8 @@ import type { SportActivity, SportCategory } from './types/sport'
 import { toggleTaskOccurrence } from './lib/taskRecurrence'
 import { authPages } from './lib/auth/pages'
 
+const NotesPage = lazy(() => import('./pages/NotesPage').then(m=>({default:m.NotesPage})))
+const NoteEditor = lazy(() => import('./pages/NotesPage').then(m=>({default:m.NoteEditor})))
 const AuthPage = lazy(() => import('./pages/AuthPage').then(m=>({default:m.AuthPage})))
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
@@ -369,7 +371,7 @@ function ProfileApp({ owner }: { owner: string }) {
           )}
           <UndoToast />
           {personal.error && <p role="alert">{personal.error}</p>}
-          {page === 'notes' && <NotesPage />}
+          {page === 'notes' && <Suspense fallback={<p role="status">Notizen werden geladen …</p>}><NotesPage /></Suspense>}
           {page === 'dashboard' && (
             <Dashboard
               goalYear={goalYear}

@@ -110,7 +110,7 @@ export function TaskCalendar({
                     type="button"
                     className={completed ? 'completed' : ''}
                     style={{
-                      borderLeftColor: category?.color ?? '#AA96C1',
+                      borderLeftColor: category?.color ?? 'var(--muted)',
                     }}
                     onClick={() => onToggle(task, dateKey)}
                     title={task.title}

@@ -1,5 +1,5 @@
 import { MoreActions } from './MoreActions'
-import {iconInk} from '../lib/iconInk'
+import { iconInk } from '../lib/iconInk'
 import { Archive, CalendarPlus, Pencil, Trash2 } from 'lucide-react'
 import type { Habit } from '../types/habit'
 import { HabitIcon } from './HabitIcon'
@@ -35,7 +35,9 @@ export function HabitCard({
             : `${habit.name} für heute erledigen`
         }
       >
-        <span style={{ backgroundColor: habit.color,color:iconInk(habit.color) }}>
+        <span
+          style={{ backgroundColor: habit.color, color: iconInk(habit.color) }}
+        >
           <HabitIcon name={habit.icon} />
         </span>
         <span>
@@ -49,14 +51,17 @@ export function HabitCard({
         <button type="button" title="Einträge" onClick={onEntries}>
           <CalendarPlus size={17} />
         </button>
-<MoreActions name={habit.name}>
-        <button type="button" title="Bearbeiten" onClick={onEdit}><Pencil size={17} /> Bearbeiten
-        </button>
-        <button type="button" title="Archivieren" onClick={onArchive}><Archive size={17} /> Archivieren
-        </button>
-        <button type="button" title="Löschen" onClick={onDelete}><Trash2 size={17} /> Löschen
-        </button>
-</MoreActions>
+        <MoreActions name={habit.name}>
+          <button type="button" title="Bearbeiten" onClick={onEdit}>
+            <Pencil size={17} /> Bearbeiten
+          </button>
+          <button type="button" title="Archivieren" onClick={onArchive}>
+            <Archive size={17} /> Archivieren
+          </button>
+          <button type="button" title="Löschen" onClick={onDelete}>
+            <Trash2 size={17} /> Löschen
+          </button>
+        </MoreActions>
       </div>
     </article>
   )

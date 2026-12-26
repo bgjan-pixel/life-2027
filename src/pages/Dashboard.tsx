@@ -386,7 +386,7 @@ const describe=(e:typeof events[number])=>e.date+' · '+e.title
               <div
                 className="progress-ring"
                 style={{
-                  background: `conic-gradient(#78668E ${yearProgress.percentage}%, #EBE5F3 0)`,
+                  background: `conic-gradient(var(--chart) ${yearProgress.percentage}%, var(--soft) 0)`,
                 }}
               >
                 <span>{yearProgress.percentage}%</span>

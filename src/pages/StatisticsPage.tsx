@@ -1,3 +1,4 @@
+import { EmptyState } from '../components/EmptyState'
 import { Flame, Trophy } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { ChevronLeft, ChevronRight, ChartNoAxesCombined } from 'lucide-react'
@@ -960,7 +961,7 @@ function Distribution({
           </ResponsiveContainer>
         </div>
       ) : (
-        <p>Keine Werte im Zeitraum.</p>
+        <EmptyState kind="statistics" title="Keine Aktivitäten im Zeitraum" hint="Wähle einen anderen Zeitraum oder erfasse neue Aktivitäten."/>
       )}
     </div>
   )

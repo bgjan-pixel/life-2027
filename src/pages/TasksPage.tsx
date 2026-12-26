@@ -1,3 +1,4 @@
+import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import {Batch} from '../components/Batch'
 import { iconInk } from '../lib/iconInk'
@@ -285,7 +286,7 @@ export function TasksPage({
             )
           }}</Batch>
           {filteredTasks.length === 0 && (
-            <div className="empty-state">Keine Aufgaben in dieser Ansicht.</div>
+            <EmptyState kind={query?'search':'tasks'} title={query?'Keine passenden Aufgaben':tasks.length?'Keine Aufgaben in dieser Ansicht':'Deine Aufgabenliste ist noch leer'} hint={tasks.length?'Prüfe deine Filter oder wechsle die Ansicht.':'Lege eine Aufgabe mit Termin oder Wiederholung an.'} action={['Neue Aufgabe',createTask]}/>
           )}
         </section>
       )}

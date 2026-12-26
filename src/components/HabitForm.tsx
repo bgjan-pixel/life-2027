@@ -1,3 +1,4 @@
+import { themeColor } from '../components/themeColor'
 import {editFrequency} from '../lib/frequency'
 import {ModalLayer} from '../components/ModalLayer'
 import { useReminder } from './Reminder'
@@ -27,7 +28,7 @@ export function HabitForm({ habit, onSave, onClose }: HabitFormProps) {
   const reminder = useReminder('habit', habit?.id)
   const [name, setName] = useState(habit?.name ?? '')
   const [icon, setIcon] = useState(habit?.icon ?? 'Sparkles')
-  const [color, setColor] = useState(habit?.color ?? '#AA96C1')
+  const [color, setColor] = useState(()=>habit?.color ?? themeColor())
   const [startDate, setStartDate] = useState(
     habit?.startDate ?? defaultStartDate,
   )

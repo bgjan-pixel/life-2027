@@ -1,3 +1,4 @@
+import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import {Batch} from '../components/Batch'
 import { ManagerDialog } from '../components/ManagerDialog'
@@ -479,7 +480,7 @@ const entryForm=<BookForm
             />
           )}</Batch>
           {filteredBooks.length === 0 && (
-            <div className="empty-state">Keine Bücher in dieser Ansicht.</div>
+            !data.books.length?<EmptyState kind="reading" title="Deine Bibliothek ist noch leer" hint="Füge ein Buch hinzu und halte deinen Lesefortschritt fest." action={['Erstes Buch hinzufügen',()=>{setEditing(undefined);setFormOpen(true)}]}/>:<EmptyState kind="search" title={search?'Keine passenden Bücher':'Keine Bücher in dieser Ansicht'} hint="Ändere die Suche oder wähle einen anderen Lesestatus."/>
           )}
         </section>
       {formOpen && (

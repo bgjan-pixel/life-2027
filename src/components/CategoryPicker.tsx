@@ -1,10 +1,11 @@
+import { themeColor } from '../components/themeColor'
 import { iconInk } from '../lib/iconInk'
 import { useState } from 'react'
 import { categories } from '../data/templates'
 import type { TaskCategory } from '../types/task'
 import { HabitIcon, IconPicker } from './HabitIcon'
 
-const blank = { name: '', color: '#78668E', icon: 'Tag', id: '' }
+const blank = () => ({ name: '', color: themeColor(), icon: 'Tag', id: '' })
 export function CategoryPicker({
   items,
   value,
@@ -84,7 +85,7 @@ export function CategoryPicker({
           aria-label="Kategorie bearbeiten"
           value={draft.id}
           onChange={(e) =>
-            set(items.find((i) => i.id === e.target.value) ?? blank)
+            set(items.find((i) => i.id === e.target.value) ?? blank())
           }
         >
           <option value="">Neu erstellen</option>

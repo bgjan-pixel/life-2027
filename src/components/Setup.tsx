@@ -47,17 +47,45 @@ export function Design() {
         ))}
       </div>
       <div className="previews">
-        {themes.map(theme=>{
-          const selected=(space.theme??themes[0])===theme
-          return <button key={theme} aria-pressed={selected} onClick={()=>update(s=>({...s,theme}))}>
-           <span className="mini" data-theme={theme} aria-hidden="true"><i/><b/><b/>{selected&&<Check size={18}/>}</span>{theme}
-          </button>
+        {themes.map((theme) => {
+          const selected = (space.theme ?? themes[0]) === theme
+          return (
+            <button
+              key={theme}
+              aria-pressed={selected}
+              onClick={() => update((s) => ({ ...s, theme }))}
+            >
+              <span className="mini" data-theme={theme} aria-hidden="true">
+                <i />
+                <b />
+                <b />
+                {selected && <Check size={18} />}
+              </span>
+              {theme}
+            </button>
+          )
         })}
       </div>
       <h3>Darstellungsdichte</h3>
-      <div className="note-tools">{(['Kompakt','Standard','Großzügig'] as const).map(density=>
-        <button key={density} aria-pressed={(space.density??'Standard')===density} onClick={()=>update(s=>({...s,density}))}>{density}</button>)}</div>
-      <label><input type="checkbox" checked={!!space.collapsed} onChange={()=>update(s=>({...s,collapsed:!s.collapsed}))}/> Desktop-Sidebar einklappen</label>
+      <div className="note-tools">
+        {(['Kompakt', 'Standard', 'Großzügig'] as const).map((density) => (
+          <button
+            key={density}
+            aria-pressed={(space.density ?? 'Standard') === density}
+            onClick={() => update((s) => ({ ...s, density }))}
+          >
+            {density}
+          </button>
+        ))}
+      </div>
+      <label>
+        <input
+          type="checkbox"
+          checked={!!space.collapsed}
+          onChange={() => update((s) => ({ ...s, collapsed: !s.collapsed }))}
+        />{' '}
+        Desktop-Sidebar einklappen
+      </label>
     </div>
   )
 }
