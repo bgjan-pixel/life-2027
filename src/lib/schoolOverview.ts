@@ -15,7 +15,7 @@ export function schoolOverview(
   data: SchoolData,
   tasks: Task[],
   date: Date,
-  week: 'A' | 'B',
+  week: 'A' | 'B' | 'weekly',
 ) {
   const today = toDateKey(date)
   const clock = date.toTimeString().slice(0, 5)

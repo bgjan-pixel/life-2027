@@ -132,14 +132,14 @@ export function endOfWeek(date: Date): Date {
 export function getWeekPlan(
   timetable: TimetableEntry[],
   date: Date,
-  week: 'A' | 'B',
+  week: 'A' | 'B' | 'weekly',
 ): TimetableEntry[] {
   const weekday = date.getDay() === 0 ? 7 : date.getDay()
   return timetable
     .filter(
       (entry) =>
         entry.weekday === weekday &&
-        (entry.week === 'both' || entry.week === week),
+        (week==='weekly' || entry.week === 'both' || entry.week === week),
     )
     .sort((a, b) => a.startTime.localeCompare(b.startTime))
 }

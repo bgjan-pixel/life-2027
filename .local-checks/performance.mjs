@@ -105,7 +105,7 @@ try {
     for (const [id, selector] of [
       ['tasks', '.task-card'],
       ['reading', '.book-card'],
-      ['calendar', '.agenda-row'],
+      ['calendar', '.calendar-day .day-tag'],
       ['statistics', '.statistics-kpi'],
     ])
       await measure(id, selector, () => go(id))

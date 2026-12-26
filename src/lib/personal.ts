@@ -132,6 +132,7 @@ const appointment = z
 export type Appointment = z.infer<typeof appointment>
 const journal = z
   .object({
+    goals: z.array(z.object({id:z.string().uuid(),text:z.string().min(1),done:z.boolean()}).strict()).refine(a=>unique(a.map(v=>v.id))).optional(),
     goal: z.string(),
     notes: z.string(),
     good: z.string(),
@@ -255,6 +256,7 @@ export const spaceSchema = z
       .refine((a) => unique(a.map((e) => e.id)))
       .optional(),
     weeks: z.record(z.iso.date(), journal).optional(),
+    timetableMode: z.enum(['weekly','alternating']).optional(),
     weekAnchor: z.iso.date().optional(),
     order: areas,
     hidden: areas,

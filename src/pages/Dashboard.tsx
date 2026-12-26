@@ -1,4 +1,4 @@
-import {project,schoolWeek} from '../lib/planner'
+import {project,schoolWeek,alternating} from '../lib/planner'
 import {endOfWeek,addDays} from '../lib/date'
 import { Board } from '../components/Board'
 import { StudyTimer } from '../components/StudyTimer'
@@ -130,7 +130,7 @@ export function Dashboard({
     next,
     homework: openHomework,
     plan,
-  } = schoolOverview(schoolData, tasks, today, schoolWeek(today,space))
+  } = schoolOverview(schoolData, tasks, today, alternating(space,schoolData)?schoolWeek(today,space):'weekly')
   const schoolWeekMinutes = learningMinutes(
     schoolData.learningSessions,
     toDateKey(startOfWeek(today)),
@@ -410,7 +410,7 @@ const describe=(e:typeof events[number])=>e.date+' · '+e.title
                   .slice(0, 2)
                   .map((t) => t.title + ' bis ' + t.due),
                 schoolWeekMinutes + ' min gelernt',
-                next ? schoolWeek(today,space)+'-Woche · ' + next.startTime + ' Uhr' : '',
+                next ? (alternating(space,schoolData)?schoolWeek(today,space)+'-Woche · ':'') + next.startTime + ' Uhr' : '',
               ]
                 .filter(Boolean)
                 .join(' · ')}

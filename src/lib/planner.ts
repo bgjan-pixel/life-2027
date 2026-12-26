@@ -28,6 +28,14 @@ export type Entry = {
   done?: boolean
   priority?: string
 }
+export function calendarWeek(date:Date){
+ const first=startOfWeek(date)
+ const year=addDays(first,3).getFullYear()
+ return 1+Math.round((+first- +startOfWeek(new Date(year,0,4)))/604800000)
+}
+export function alternating(space:Space, school:Source['school']){
+ return space.timetableMode ? space.timetableMode==='alternating' : !!space.weekAnchor || school.timetable.some(v=>v.week!=='both')
+}
 export function schoolWeek(date: Date, space: Space) {
   return Math.round(
     (+startOfWeek(date) -
@@ -191,7 +199,7 @@ export function project(
       for (const v of getWeekPlan(
         d.school.timetable,
         cursor,
-        schoolWeek(cursor, s),
+        alternating(s,d.school)?schoolWeek(cursor, s):'weekly',
       ))
         if (v.exception !== 'cancelled')
           add({
@@ -241,33 +249,24 @@ export function review(d: Source, s: Space, start: string, now: Date) {
   if (!s.hidden.includes('sport'))
     results.push(
       sport.length +
-        ' Trainings · ' +
+        (sport.length===1?' Training · ':' Trainings · ') +
         sport.reduce((a, b) => a + (b.durationMinutes ?? 0), 0) +
         ' min',
     )
-  if (!s.hidden.includes('school'))
-    results.push(
-      d.school.learningSessions.reduce(
-        (a, b) => a + (inside(b.date) ? b.durationMinutes : 0),
-        0,
-      ) + ' Lernminuten',
-    )
-  if (!s.hidden.includes('reading'))
-    results.push(
-      d.reading.books.filter(
-        (b) =>
-          b.status === 'read' && b.completionDate && inside(b.completionDate),
-      ).length + ' Bücher beendet',
-    )
+  if (!s.hidden.includes('school')){
+    const minutes=d.school.learningSessions.reduce((a,b)=>a+(inside(b.date)?b.durationMinutes:0),0)
+    results.push(minutes+(minutes===1?' Lernminute':' Lernminuten'))
+  }
+  if (!s.hidden.includes('reading')){
+    const count=d.reading.books.filter(b=>b.status==='read'&&b.completionDate&&inside(b.completionDate)).length
+    results.push(count+(count===1?' Buch beendet':' Bücher beendet'))
+  }
   const tasks = d.tasks.filter(
     (t) => !s.hidden.includes(t.source === 'school' ? 'school' : 'tasks'),
   )
-  if (tasks.length)
-    results.push(
-      tasks
-        .flatMap((t) => t.completionHistory)
-        .filter((c) => inside(toDateKey(new Date(c.completedAt)))).length +
-        ' Aufgaben erledigt',
-    )
+  if (!s.hidden.includes('tasks')||tasks.length){
+    const count=tasks.flatMap(t=>t.completionHistory).filter(c=>inside(toDateKey(new Date(c.completedAt)))).length
+    results.push(count+(count===1?' Aufgabe erledigt':' Aufgaben erledigt'))
+  }
   return results
 }

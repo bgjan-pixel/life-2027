@@ -4,7 +4,7 @@ import {schedule,mark,pending,quiet,before} from '../src/lib/alerts.ts'
 import {initialPrefs,type Rule,type Focus} from '../src/lib/personal.ts'
 import {completeFocus,pauseFocus} from '../src/lib/focusTimer.ts'
 import {bin,capture,changes,recover,type State} from '../src/lib/recovery.ts'
-import {project,review,schoolWeek} from '../src/lib/planner.ts'
+import {project,review,schoolWeek,calendarWeek,alternating} from '../src/lib/planner.ts'
 import {standard,widget} from '../src/lib/personal.ts'
 import {defaults,move,spaceSchema,type Note} from '../src/lib/personal.ts'
 import {navigation,resolvePage,visibleActions} from '../src/lib/modules.ts'
@@ -612,7 +612,7 @@ test('Kalender projiziert Serien, doppelte Tage, A/B-Wochen und Ferien ohne Trai
  assert.equal(schoolWeek(new Date(2027,0,18),s),'B')
  d.school.holidays=[{name:'Frei',id:'h',startDate:range.start,endDate:range.end,isManual:true}]
  assert.ok(!project(d,s,range).some(r=>r.kind==='timetable'))
- assert.ok(review(d,s,range.start,new Date(2027,0,19)).includes('1 Trainings · 45 min'))
+ assert.ok(review(d,s,range.start,new Date(2027,0,19)).includes('1 Training · 45 min'))
  s.hidden=['sport','school']
  assert.ok(!project(d,s).some(v=>s.hidden.includes(v.area)))
  assert.ok(!project(d,s,range).some(v=>v.kind==='event'))
@@ -642,7 +642,7 @@ test('Sieben Papierkorbtypen ohne aktive Treffer, Serien- und Fortschrittsdaten 
  assert.equal(restored.space.notes[0].archived,true)
  assert.equal(restored.space.events?.[0].deletedAt,undefined)
  assert.equal(bin(restored).length,0)
- assert.ok(review(restored.data,restored.space,'2027-01-11',new Date(2027,0,20)).includes('1 Trainings · 45 min'))
+ assert.ok(review(restored.data,restored.space,'2027-01-11',new Date(2027,0,20)).includes('1 Training · 45 min'))
  assert.equal(project(restored.data,restored.space,{start:'2027-01-11',end:'2027-01-18'}).filter(v=>v.kind==='task').length,4)
 })
 test('Wiederherstellung ergänzt fehlende Referenzen und respektiert archivierte Kategorien',()=>{
@@ -947,4 +947,39 @@ test('Dateirettung lehnt fehlende, beschädigte und unbekannte Daten ab',()=>{
  assert.throws(()=>repo.exportSavedCopy())
  assert.equal(disk.getItem(CURRENT_STORAGE_KEY),text)
  }
+})
+
+test('ISO-Woche, Referenzwoche und Modellwechsel über Jahresgrenze und Sommerzeit',()=>{
+ const s=defaults(), d=syntheticData()
+ d.school.holidays=[]
+ d.school.timetable=[{id:'slot',weekday:1,week:'A',subjectId:'subject-a',startTime:'08:00',endTime:'09:00',createdAt:new Date().toISOString()}]
+ assert.equal(alternating(s,d.school),true)
+ s.weekAnchor='2026-12-30'
+ assert.equal(calendarWeek(new Date(2027,0,1)),53)
+ assert.equal(calendarWeek(new Date(2027,0,4)),1)
+ assert.equal(schoolWeek(new Date(2027,0,4),s),'B')
+ assert.equal(schoolWeek(new Date(2027,2,29),s),'B')
+ const lessons=()=>project(d,s,{start:'2026-12-28',end:'2027-01-04'}).filter(v=>v.kind==='timetable')
+ assert.equal(lessons().length,1)
+ s.timetableMode='weekly'
+ assert.equal(lessons().length,2)
+ s.timetableMode='alternating'
+ assert.equal(lessons().length,1)
+ assert.equal(d.school.timetable[0].week,'A')
+})
+test('Profil und Wochenliste erhalten Freitext, Reihenfolge und Fortschritt über Dateiwiederherstellung',()=>{
+ const repo=createLocalStorageAdapter(new MemoryStorage())
+ const s=defaults()
+ s.density='Großzügig'
+ s.collapsed=true
+ s.timetableMode='weekly'
+ const goal={id:crypto.randomUUID(),text:'Übung',done:true}
+ const week={goal:'Eins\nZwei',notes:'Notiz',good:'Gut',improve:'Mehr',next:'Morgen'}
+ s.weeks={'2027-01-04':week,'2027-01-11':{...week,goals:move([goal,{...goal,id:crypto.randomUUID(),done:false}],1,-1)}}
+ repo.saveData({...syntheticData(),spaces:{guest:s}})
+ const file=repo.exportData()
+ repo.resetData()
+ repo.importData(file)
+ assert.deepEqual(repo.loadData()?.spaces?.guest,s)
+ assert.equal(spaceSchema.safeParse({...s,weeks:{'2027-01-04':{...week,goals:[goal,goal]}}}).success,false)
 })

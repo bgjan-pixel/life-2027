@@ -174,3 +174,40 @@ body{background:var(--paper);color:var(--ink)}
 :root .more-actions button:hover{background:var(--soft)}
 :root .book-actions button:not([title]):not([popovertarget]){width:auto;padding:6px;font-size:.84rem}
 :root [popovertarget]{min-height:40px;min-width:40px}
+
+.calendar-grid,.week-panels,.week-agenda,.week-metrics{display:grid;gap:var(--row);min-width:0;align-items:start}
+.calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,.55vw,9px);text-align:center;align-items:stretch}
+.calendar-grid strong{font-size:.875rem;padding:6px 0}
+.calendar-day{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:120px;padding:7px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.calendar-day:nth-child(7n),.calendar-day:nth-child(7n-1){background:var(--hover)}
+.calendar-day[data-outside=true]{background:transparent;color:var(--hint);border-style:dashed}
+.calendar-day b{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%}
+.calendar-day[aria-current=date]{border-color:var(--accent)}
+.calendar-day[aria-current=date] b{background:var(--accent);color:var(--on-accent)}
+.calendar-day:hover{background:var(--active)}
+.day-items{display:grid;gap:3px;width:100%;min-width:0}
+.day-tag{display:flex;align-items:center;gap:4px;padding:4px;min-width:0;border-radius:6px;font-size:.78rem;color:var(--ink);background:var(--soft);border-left:3px solid var(--mark,var(--accent))}
+.day-tag[data-area=school]{--mark:var(--warning)}
+.day-tag[data-area=sport]{--mark:var(--success)}
+.day-tag[data-area=habits]{--mark:var(--error)}
+.day-tag[data-area=tasks]{--mark:var(--grid)}
+.day-tag svg{flex-shrink:0}
+.day-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.range-title{margin:var(--row) 0}
+.week-panels,.week-agenda{grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr))}
+.week-metrics{grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));margin-top:8px;font-size:.85rem}
+.week-metrics span{padding:9px;border-radius:12px;background:var(--soft)}
+.week-goal{display:grid;grid-template-columns:auto minmax(0,1fr) repeat(3,auto);gap:4px;align-items:center}
+.week-panels progress{width:100%;accent-color:var(--accent)}
+.week-panels summary svg{display:inline}
+@media(max-width:1100px){
+ .calendar-day{align-items:center;min-height:62px;padding:4px 0;border-radius:9px}
+ .day-items{display:flex;justify-content:center;flex-wrap:wrap}
+ .day-tag:is(.calendar-day *){width:7px;height:7px;padding:0;background:var(--mark,var(--accent));border:0}
+ .calendar-day .day-tag>*,.day-items small{display:none}
+}
+@media(max-width:540px){
+ .week-goal{grid-template-columns:auto 1fr repeat(3,auto)}
+ .week-goal input:nth-child(2){grid-column:2/-1}
+ .week-goal button:first-of-type{grid-column:3}
+}

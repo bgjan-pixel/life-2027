@@ -1,7 +1,7 @@
 import { PageHeader } from '../components/PageHeader'
 import {ModalLayer} from '../components/ModalLayer'
 import {useReminder} from '../components/Reminder'
-import {schoolWeek} from '../lib/planner'
+import {alternating,schoolWeek} from '../lib/planner'
 import {useSpace} from '../hooks/useSpace'
 import { iconInk } from '../lib/iconInk'
 import { taskRows } from '../lib/taskSelectors'
@@ -132,7 +132,8 @@ export function SchoolPage({
     | null
   >(null)
   const [editingId, setEditingId] = useState<string>()
-  const {space:profile,openFocus}=useSpace()
+  const {space:profile,openFocus,update}=useSpace()
+ const rotating=alternating(profile,data)
  const [weekType, setWeekType] = useState<'A' | 'B'>(()=>schoolWeek(new Date(),profile))
   const [chartSubjectId, setChartSubjectId] = useState(
     data.subjects.find((s) => !s.isArchived)?.id ?? '',
@@ -226,7 +227,7 @@ export function SchoolPage({
     plan: todayPlan,
     next,
     clock,
-  } = schoolOverview(data, tasks, clockDate, weekType)
+  } = schoolOverview(data, tasks, clockDate, rotating?schoolWeek(clockDate,profile):'weekly')
   const nextExam = exams[0]
   const learningToday = learningMinutes(data.learningSessions, today, today)
   const weekStart = startOfWeek(currentDate)
@@ -402,7 +403,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
               <div className="card-heading">
                 <div>
                   <p className="eyebrow">Heute</p>
-                  <h2>Stundenplan · Woche {weekType}</h2>
+                  <h2>Stundenplan{rotating?' · Woche '+schoolWeek(clockDate,profile):''}</h2>
                 </div>
                 <button type="button" onClick={() => setView('timetable')}>
                   Öffnen
@@ -833,10 +834,21 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
           <div className="section-heading">
             <div>
               <p className="eyebrow">Wochenstundenplan</p>
-              <h2>A- und B-Wochen</h2>
+              <h2>Stundenplan</h2>
+              <details className="studio"><summary>Stundenplaneinstellungen</summary>
+               <label>Modell<select value={rotating?'alternating':'weekly'} onChange={e=>{
+                 const timetableMode=e.target.value==='weekly'?'weekly':'alternating'
+                 update(s=>({...s,timetableMode}))
+               }}><option value="weekly">Normaler Stundenplan</option><option value="alternating">Zweiwöchiger Stundenplan</option></select></label>
+               {rotating?<><p>Die Woche des gewählten Datums ist Woche A. Danach wechseln sich B und A jeden Montag ab.</p>
+               <label>Referenzwoche A<input type="date" value={profile.weekAnchor??'2026-01-05'} onChange={e=>{
+                 const weekAnchor=e.target.value
+                 if(weekAnchor&&update(s=>({...s,weekAnchor})))setWeekType(schoolWeek(clockDate,{...profile,weekAnchor}))
+               }}/></label></>:<p>Alle Stunden erscheinen jede Woche. Frühere Zuordnungen bleiben für einen späteren Wechsel gespeichert.</p>}
+              </details>
             </div>
             <div>
-              <button
+              {rotating&&<><button
                 type="button"
                 className={weekType === 'A' ? 'active' : ''}
                 onClick={() => setWeekType('A')}
@@ -849,7 +861,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
                 onClick={() => setWeekType('B')}
               >
                 B-Woche
-              </button>
+              </button></>}
               <button
                 type="button"
                 className="button primary"
@@ -880,7 +892,7 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
                   .filter(
                     (entry) =>
                       entry.weekday === weekday &&
-                      (entry.week === 'both' || entry.week === weekType),
+                      (!rotating || entry.week === 'both' || entry.week === weekType),
                   )
                   .map((entry) => {
                     const subject = data.subjects.find(
@@ -1036,6 +1048,7 @@ function SchoolForm({continueAfterSubject,
   const [startTime, setStartTime] = useState('08:00')
   const [endTime, setEndTime] = useState('08:45')
   const [weekday, setWeekday] = useState(1)
+  const rotating=alternating(useSpace().space,data)
   const [week, setWeek] = useState<'A' | 'B' | 'both'>('both')
   const [room, setRoom] = useState('')
   const [endDate, setEndDate] = useState(today)
@@ -1628,7 +1641,7 @@ function SchoolForm({continueAfterSubject,
                   onChange={(event) => setRoom(event.target.value)}
                 />
               </label>
-              <label>
+              {rotating&&<label>
                 Woche
                 <select
                   value={week}
@@ -1640,7 +1653,7 @@ function SchoolForm({continueAfterSubject,
                   <option value="A">A-Woche</option>
                   <option value="B">B-Woche</option>
                 </select>
-              </label>
+              </label>}
             </>
           )}
 

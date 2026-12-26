@@ -4,7 +4,7 @@ import {Batch} from '../components/Batch'
 import { useReminder } from '../components/Reminder'
 import { useEffect,useMemo, useRef, useState } from 'react'
 import { useClock } from '../hooks/useClock'
-import { Search, ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
+import { Search, ChevronLeft, ChevronRight, CalendarDays, ArrowUp, ArrowDown, Trash2, X, ChartNoAxesColumn, ListChecks } from 'lucide-react'
 import {
   addDays,
   fromDateKey,
@@ -20,10 +20,11 @@ import { modules, registered } from '../lib/modules'
 import {
   project,
   review,
-  schoolWeek,
+  calendarWeek,
   type Entry,
   type Source,
 } from '../lib/planner'
+import { move } from '../lib/personal'
 import type { Appointment, Journal } from '../lib/personal'
 import { useSpace } from '../hooks/useSpace'
 type Props = { data: Source; open: (e: Entry) => void }
@@ -372,18 +373,19 @@ export function Planner({ data, open }: Props) {
   const [view, change] = useState(() => (innerWidth < 700 ? 'Agenda' : 'Monat'))
   const [area, select] = useState('')
   const [category, filter] = useState('')
+  const [detail,showDay]=useState('')
   const [only, toggle] = useState(false)
   const month = view === 'Monat',
     week = view === 'Woche',
     single = view === 'Tag'
   const monday = toDateKey(startOfWeek(cursor))
   const start = month
-    ? startOfMonth(cursor)
+    ? startOfWeek(startOfMonth(cursor))
     : week
       ? startOfWeek(cursor)
       : cursor
   const end = month
-    ? endOfMonth(cursor)
+    ? endOfWeek(endOfMonth(cursor))
     : week
       ? endOfWeek(cursor)
       : single
@@ -401,7 +403,12 @@ export function Planner({ data, open }: Props) {
       (!only || (v.kind === 'task' && !v.done)),
   )
   const values = space.weeks?.[monday] ?? journal
-  function field(id: keyof Journal, label: string) {
+  const goals=values.goals??[]
+  const reached=goals.filter(g=>g.done).length
+  function saveGoals(goals:NonNullable<Journal['goals']>){
+    return update(s=>({...s,weeks:{...s.weeks,[monday]:{...values,goals}}}))
+  }
+  function field(id: Exclude<keyof Journal,'goals'>, label: string) {
     return (
       <label>
         {label}
@@ -447,8 +454,10 @@ export function Planner({ data, open }: Props) {
             </button>
           ))}
         </div>
+        <h2 className="range-title">{month?cursor.toLocaleDateString('de-DE',{month:'long',year:'numeric'}):week?
+         new Intl.DateTimeFormat('de-DE',{dateStyle:'long'}).formatRange(start,end)+' · KW '+calendarWeek(cursor):single?formatShortDate(first):formatShortDate(first)+' – '+formatShortDate(last)}</h2>
         <div className="note-tools">
-          <button aria-label="Zurück" onClick={() => shift(-1)}>
+          <button aria-label="Zurück"  onClick={() => shift(-1)}>
             <ChevronLeft />
           </button>
           <button onClick={() => set(new Date())}>Heute</button>
@@ -504,48 +513,64 @@ export function Planner({ data, open }: Props) {
             Nur offene Aufgaben
           </label>
         </div>
-        <h2>
-          {formatShortDate(days[0])} – {formatShortDate(days.at(-1)!)}
-        </h2>
+        {month&&<details><summary>Legende</summary><div className="note-tools">{registered(space).filter(m=>m.active&&['calendar','school','sport','tasks','habits'].includes(m.id)).map(({id,icon:Icon,label})=><span className="day-tag" data-area={id} key={id}><Icon size={15}/>{label}</span>)}</div></details>}
       </section>
-      {week && (
-        <section className="card">
-          <h2>Wochenplanung</h2>
-          {field('goal', 'Wochenziele')}
-          {field('notes', 'Freie Notizen')}
-          {!space.hidden.includes('school') && (
-            <button
-              onClick={() => update((s) => ({ ...s, weekAnchor: monday }))}
-            >
-              Schulwoche {schoolWeek(cursor, space)} · als A-Woche festlegen
-            </button>
-          )}
-          <details>
-            <summary>Wochenrückblick</summary>
-            {review(data, space, monday, now).map((t) => (
-              <p key={t}>{t}</p>
-            ))}
-            {field('good', 'Was lief gut?')}
-            {field('improve', 'Was möchte ich verbessern?')}
-            {field('next', 'Was ist nächste Woche wichtig?')}
-          </details>
-        </section>
-      )}
+      {week && <div className="week-panels">
+        <details className="card studio">
+          <summary><ListChecks size={18}/> Wochenplanung · {reached} von {goals.length} Wochenzielen erreicht</summary>
+          <progress value={reached} max={goals.length||1} aria-label="Wochenfortschritt"/>
+          {goals.map((goal,i)=><div className="week-goal" key={goal.id}>
+            <input type="checkbox" checked={goal.done} aria-label={goal.text+' erreicht'} onChange={()=>saveGoals(goals.map(g=>g===goal?{...g,done:!g.done}:g))}/>
+            <input aria-label={'Wochenziel '+(i+1)} value={goal.text} onChange={e=>{const text=e.target.value;if(text)saveGoals(goals.map(g=>g===goal?{...g,text}:g))}}/>
+            <button aria-label="Ziel nach oben" disabled={!i} onClick={()=>saveGoals(move(goals,i,-1))}><ArrowUp size={16}/></button>
+            <button aria-label="Ziel nach unten" disabled={i===goals.length-1} onClick={()=>saveGoals(move(goals,i,1))}><ArrowDown size={16}/></button>
+            <button aria-label="Ziel löschen" onClick={()=>{if(confirm('Wochenziel endgültig löschen?'))saveGoals(goals.filter(g=>g!==goal))}}><Trash2 size={16}/></button>
+          </div>)}
+          <form key={monday} onSubmit={e=>{e.preventDefault()
+            const input=e.currentTarget.elements.namedItem('goal') as HTMLInputElement
+            if(input.value.trim()&&saveGoals([...goals,{id:crypto.randomUUID(),text:input.value.trim(),done:false}]))input.value=''
+          }}><label>Neues Wochenziel<input name="goal" required/></label><button>Ziel hinzufügen</button></form>
+          {values.goal&&field('goal','Bisherige Wochenziele (Freitext)')}
+          <details><summary>Notizen</summary>{field('notes','Freie Notizen')}</details>
+        </details>
+        <details className="card studio">
+          <summary><ChartNoAxesColumn size={18}/> <span>Wochenrückblick</span>
+            <span className="week-metrics">{review(data,space,monday,now).map(t=><span key={t}>{t}</span>)}</span>
+          </summary>
+          {field('good', 'Was lief gut?')}
+          {field('improve', 'Was möchte ich verbessern?')}
+          {field('next', 'Was ist nächste Woche wichtig?')}
+        </details>
+      </div>}
+      {month&&<div className="calendar-grid">
+       {['Mo','Di','Mi','Do','Fr','Sa','So'].map(day=><strong key={day}>{day}</strong>)}
+       {days.map(date=>{
+        const d=fromDateKey(date),items=selected.filter(v=>v.date===date)
+        return <button key={date} className="calendar-day" data-outside={d.getMonth()!==cursor.getMonth()} aria-current={date===toDateKey(now)?'date':undefined}
+          aria-label={d.toLocaleDateString('de-DE',{dateStyle:'full'})+', '+items.length+' Einträge'} onClick={()=>showDay(date)}>
+         <b>{d.getDate()}</b><span className="day-items">{items.slice(0,3).map((v,i)=>{
+          const Icon=modules[v.area].icon
+          return <span key={i} className="day-tag" data-area={v.area}><Icon size={13}/><span>{v.time} {v.title}</span></span>
+         })}{items.length>3&&<small>+{items.length-3} weitere</small>}</span>
+        </button>
+       })}
+      </div>}
+      {detail&&<ModalLayer title="Tagesdetails" close={()=>showDay('')}>
+       <section className="modal studio">
+        <button aria-label="Tagesdetails schließen" onClick={()=>showDay('')}><X/></button>
+        <h2>{fromDateKey(detail).toLocaleDateString('de-DE',{dateStyle:'full'})}</h2>
+        <button onClick={()=>{showDay('');create(detail)}}>Termin erstellen</button>
+        <button onClick={()=>{set(fromDateKey(detail));change('Tag');showDay('')}}>Tagesansicht</button>
+        {!selected.some(v=>v.date===detail)&&<p>Keine Einträge für diese Auswahl.</p>}
+        <Batch rows={selected.filter(v=>v.date===detail)}>{v=><Row key={v.kind+v.id} item={v} open={entry=>{showDay('');open(entry)}}/>}</Batch>
+       </section>
+      </ModalLayer>}
       {!selected.length && <p>Keine Einträge für diese Auswahl.</p>}
-      <div className={month ? 'month-grid' : 'agenda'}>
-        {days.map((date, i) => {
-          const items = selected.filter((v) => v.date === date)
-          if (!items.length && view === 'Agenda') return null
-          return (
-            <section
-              className="card"
-              key={date}
-              style={
-                month && i === 0
-                  ? { gridColumnStart: start.getDay() || 7 }
-                  : undefined
-              }
-            >
+      {!month&&<div className={week?'agenda week-agenda':'agenda'}>
+        {days.map(date=>{
+          const items=selected.filter(v=>v.date===date)
+          if(!items.length&&view==='Agenda')return null
+          return (<section className="card" key={date}>
               <div className="note-tools">
                 <button
                   onClick={() => {
@@ -566,23 +591,13 @@ export function Planner({ data, open }: Props) {
                   <CalendarDays size={16} />
                 </button>
               </div>
-              <Batch rows={month?items.slice(0,3):items}>{(v) => (
+              <Batch rows={items}>{(v) => (
                 <Row key={v.kind + v.id} item={v} open={open} />
               )}</Batch>
-              {month && items.length > 3 && (
-                <button
-                  onClick={() => {
-                    set(fromDateKey(date))
-                    change('Tag')
-                  }}
-                >
-                  Weitere {items.length - 3}
-                </button>
-              )}
             </section>
           )
         })}
-      </div>
+      </div>}
     </div>
   )
 }

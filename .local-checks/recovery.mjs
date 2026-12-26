@@ -53,6 +53,7 @@ try {
     await page.locator('.task-card [popovertarget]').click()
     await remove.click()
     await go('calendar')
+    await button('Tag').click()
     await button('Termin erstellen').click()
     await page.locator('.modal').getByLabel('Titel').fill('Kalendertest')
     await button('Speichern').click()
@@ -83,6 +84,7 @@ try {
     await page.locator('.task-card [popovertarget]').click()
     await remove.click()
     await go('calendar')
+    await button('Tag').click()
     await page
       .locator('.agenda-row')
       .filter({ hasText: 'Kalendertest' })
