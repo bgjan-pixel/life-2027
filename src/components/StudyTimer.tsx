@@ -225,7 +225,7 @@ export function StudyTimer({
       )}
       <div className="clock-face">
         <svg viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="54" stroke="#d4c5e2" />
+          <circle cx="60" cy="60" r="54" stroke="var(--grid)" />
           <circle
             cx="60"
             cy="60"

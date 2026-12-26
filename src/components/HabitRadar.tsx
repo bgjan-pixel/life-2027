@@ -3,7 +3,7 @@ import {
   PolarGrid,
   PolarRadiusAxis,
   Radar,
-  RadarChart,
+  RadarChart, Tooltip,
   ResponsiveContainer,
 } from 'recharts'
 import type { HabitPeriod, HabitProgress } from '../types/habit'
@@ -48,32 +48,33 @@ export function HabitRadar({ data, period, onPeriodChange }: HabitRadarProps) {
       </div>
 
       {chartData.length > 0 ? (
-        <div className="radar-chart" aria-label="Radar-Diagramm der Habits">
+        <><div className="radar-chart" aria-label="Radar-Diagramm der Habits">
           <ResponsiveContainer width="100%" height="100%">
-            <RadarChart data={chartData} outerRadius="72%">
-              <PolarGrid stroke="#D4C5E2" />
+            <RadarChart data={chartData} outerRadius="70%">
+              <PolarGrid stroke="var(--grid)" />
               <PolarRadiusAxis
-                angle={90}
+                tickFormatter={v=>v+'%'} angle={90}
                 domain={[0, 100]}
                 ticks={[20, 40, 60, 80, 100]}
-                tick={{ fill: '#78668E', fontSize: 11 }}
+                tick={{ fill: 'var(--chart)', fontSize: 12 }}
                 axisLine={false}
               />
               <PolarAngleAxis
-                dataKey="habit"
-                tick={{ fill: '#51435F', fontSize: 12, fontWeight: 600 }}
+                dataKey="habit" tickFormatter={(name,index)=>name.length>6||data.length>8?String(index+1):name}
+                tick={{ fill: 'var(--axis)', fontSize: 12, fontWeight: 600 }}
               />
+              <Tooltip formatter={v=>[v+' %','Erfüllung']}/>
               <Radar
                 dataKey="value"
-                stroke="#78668E"
+                stroke="var(--chart)"
                 strokeWidth={2}
-                fill="#D4C5E2"
-                fillOpacity={0.55}
-                animationDuration={500}
+                fill="var(--heat)"
+                fillOpacity={0.32}
+                isAnimationActive={false}
               />
             </RadarChart>
           </ResponsiveContainer>
-        </div>
+        </div><ol className="radar-key">{chartData.map((item,i)=><li key={i}>{item.habit} <strong>{item.value} %</strong></li>)}</ol></>
       ) : (
         <div className="empty-state">
           Markiere Habits als Main-Habit, um sie hier zu sehen.

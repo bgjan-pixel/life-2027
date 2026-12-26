@@ -211,3 +211,20 @@ body{background:var(--paper);color:var(--ink)}
  .week-goal input:nth-child(2){grid-column:2/-1}
  .week-goal button:first-of-type{grid-column:3}
 }
+
+:root .recharts-wrapper text{fill:var(--axis);font-weight:620;font-size:12px}
+:root .recharts-default-tooltip{background:var(--raised)!important;border:1px solid var(--grid)!important;border-radius:12px;max-width:230px;white-space:normal!important;overflow-wrap:anywhere}
+:root .recharts-default-tooltip :is(li,p){color:var(--ink)!important}
+:root .recharts-tooltip-cursor{fill:var(--soft)}
+.radar-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;list-style:decimal inside;font-size:.86rem;overflow-wrap:anywhere}
+:root .habit-streak-grid span{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--ink)}
+.habit-streak-grid b{font-size:1.55rem;margin-left:auto}
+.heat-key,.heat-key span{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.85rem}
+:root .heat-key i{width:18px;height:18px}
+:root .heatmap-day{background:var(--surface);border:1px solid var(--grid);border-radius:5px}
+:root .heatmap-day.level-1{background:var(--soft)}
+:root .heatmap-day.level-2{background:var(--heat)}
+:root .heatmap-day.level-3{background:color-mix(in srgb,var(--heat),var(--ink))}
+:root .heatmap-day.level-4{background:var(--ink)}
+:root .heatmap-day.future{border-style:dashed;background:var(--paper);opacity:1}
+:root .heatmap-day[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}

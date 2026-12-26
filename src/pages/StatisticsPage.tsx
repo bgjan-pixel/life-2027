@@ -1,3 +1,4 @@
+import { Flame, Trophy } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { ChevronLeft, ChevronRight, ChartNoAxesCombined } from 'lucide-react'
 import { FocusSummary } from '../components/FocusSummary'
@@ -567,7 +568,8 @@ export function StatisticsPage({
                 <button
                   key={day.date}
                   type="button"
-                  title={day.date}
+                  title={day.date+' · '+(day.future?'Zukünftiger Tag':day.count+' erledigt'+(!day.planned?' · nicht geplant':''))}
+                  aria-pressed={selectedDay===day.date}
                   className={`heatmap-day level-${Math.min(4, day.count)} ${
                     day.future ? 'future' : ''
                   } ${day.planned ? '' : 'not-planned'}`}
@@ -575,6 +577,7 @@ export function StatisticsPage({
                 />
               ))}
             </div>
+            <div className="heat-key">{['0','1','2','3','4+','Zukunft'].map((v,i)=><span key={v}><i className={'heatmap-day '+(i===5?'future':'level-'+i)}/>{v}</span>)}</div>
             {selectedHeatmapDay && (
               <div className="heatmap-detail">
                 <strong>{selectedHeatmapDay.date}</strong>
@@ -597,8 +600,8 @@ export function StatisticsPage({
               {habitStats.perHabit.map((item) => (
                 <article key={item.habit.id} className="card">
                   <strong>{item.habit.name}</strong>
-                  <span>Aktuelle Serie: {item.currentStreak}</span>
-                  <span>Längste Serie: {item.longestStreak}</span>
+                  <span><Flame size={18}/> Aktuelle Serie <b>{item.currentStreak}</b></span>
+                  <span><Trophy size={18}/> Längste Serie <b>{item.longestStreak}</b></span>
                 </article>
               ))}
             </div>
@@ -939,7 +942,7 @@ function Distribution({
         <div className="statistics-chart">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data}>
-              <CartesianGrid vertical={false} stroke="#ebe5f3" />
+              <CartesianGrid vertical={false} stroke="var(--grid)" />
               <XAxis dataKey="name" minTickGap={24} tick={{ fontSize: 11 }} />
               <YAxis
                 width={35}
@@ -950,7 +953,7 @@ function Distribution({
               <Bar
                 dataKey="value"
                 name={label}
-                fill="#AA96C1"
+                fill="var(--chart)"
                 radius={[7, 7, 0, 0]}
               />
             </BarChart>

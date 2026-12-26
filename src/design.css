@@ -148,13 +148,13 @@
   display: block;
 }
 .agenda-row[data-area='school'] {
-  border-color: #779bbe;
+  border-color: var(--warning);
 }
 .agenda-row[data-area='sport'] {
-  border-color: #72a799;
+  border-color: var(--success);
 }
 .agenda-row[data-area='habits'] {
-  border-color: #bc8b6a;
+  border-color: var(--error);
 }
 .month-grid .agenda-row {
   flex-wrap: wrap;
@@ -538,7 +538,7 @@ body:has(dialog[open]) {
   gap: 16px;
 }
 .statistics-page .statistics-kpi {
-  --tone: #d9c2f5;
+  --tone: var(--muted);
   min-width: 0;
   grid-template-rows: auto 1fr auto auto;
   gap: 7px;
@@ -548,16 +548,16 @@ body:has(dialog[open]) {
   border-radius: 20px;
 }
 .statistics-kpi[data-area='tasks'] {
-  --tone: #aacbf5;
+  --tone: var(--grid);
 }
 .statistics-kpi[data-area='school'] {
-  --tone: #f7d09f;
+  --tone: var(--warning);
 }
 .statistics-kpi[data-area='sport'] {
-  --tone: #a6e2ca;
+  --tone: var(--success);
 }
 .statistics-kpi[data-area='reading'] {
-  --tone: #efb6ce;
+  --tone: var(--error);
 }
 :root .app-shell .statistics-page article.card.statistics-kpi {
   background: color-mix(in srgb, var(--tone) 17%, var(--paper));

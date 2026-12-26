@@ -603,14 +603,14 @@ const needsSubject=quick&&!quickId&&activeSubjects.length===0
                 <Line
                   type="monotone"
                   dataKey="value"
-                  stroke="#78668E"
+                  stroke="var(--chart)"
                   strokeWidth={2}
-                  dot={{ fill: '#AA96C1' }}
+                  dot={{ fill: 'var(--chart)' }}
                 />
                 {chartSubject?.target !== undefined && (
                   <ReferenceLine
                     y={chartSubject.target}
-                    stroke="#AA96C1"
+                    stroke="var(--warning)"
                     strokeDasharray="5 5"
                     label="Ziel"
                   />

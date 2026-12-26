@@ -241,7 +241,7 @@ export function SportPage({
             <div className="sport-bar-chart">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stats.monthly}>
-                  <CartesianGrid vertical={false} stroke="#EBE5F3" />
+                  <CartesianGrid vertical={false} stroke="var(--grid)" />
                   <XAxis
                     dataKey="label"
                     tick={{ fill: '#78668E', fontSize: 11 }}
@@ -251,7 +251,7 @@ export function SportPage({
                     tick={{ fill: '#78668E', fontSize: 11 }}
                   />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#AA96C1" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="count" fill="var(--chart)" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
