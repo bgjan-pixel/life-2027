@@ -1,0 +1,133 @@
+@font-face {
+ font-family: 'Plus Jakarta Sans';
+ font-display: swap;
+ font-weight: 200 800;
+ src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+}
+:root,[data-theme="Pastell-Lila"] {
+  --paper: #F7F4FA;
+  --surface: #FFFFFF;
+  --soft: #DFD3ED;
+  --muted: #B39BCB;
+  --ink: #51435F;
+}
+:root[data-mode="dark"][data-theme="Pastell-Lila"],:root[data-mode="dark"] [data-theme="Pastell-Lila"] {
+  --paper: #201C28;
+  --surface: #2D2638;
+  --soft: #3C324A;
+  --muted: #AC95CC;
+  --ink: #F0E9F7;
+}
+[data-theme="Salbeigrün"] {
+  --paper: #F0F5F0;
+  --surface: #FFFFFF;
+  --soft: #D0E2D4;
+  --muted: #8CB69A;
+  --ink: #304B3B;
+}
+:root[data-mode="dark"][data-theme="Salbeigrün"],:root[data-mode="dark"] [data-theme="Salbeigrün"] {
+  --paper: #192620;
+  --surface: #24352C;
+  --soft: #32483B;
+  --muted: #92BCA0;
+  --ink: #E4EFE7;
+}
+[data-theme="Pastellblau"] {
+  --paper: #EAF1FA;
+  --surface: #FFFFFF;
+  --soft: #C7DBF2;
+  --muted: #86ACD7;
+  --ink: #304D70;
+}
+:root[data-mode="dark"][data-theme="Pastellblau"],:root[data-mode="dark"] [data-theme="Pastellblau"] {
+  --paper: #192331;
+  --surface: #243448;
+  --soft: #314761;
+  --muted: #91B7E2;
+  --ink: #E6EFFB;
+}
+[data-theme="Rosé"] {
+  --paper: #FBF0F3;
+  --surface: #FFFFFF;
+  --soft: #EED2DC;
+  --muted: #CD98AD;
+  --ink: #704655;
+}
+:root[data-mode="dark"][data-theme="Rosé"],:root[data-mode="dark"] [data-theme="Rosé"] {
+  --paper: #281F26;
+  --surface: #392B35;
+  --soft: #4C3945;
+  --muted: #CF9FB4;
+  --ink: #F6E8EF;
+}
+[data-theme="Sand und Beige"] {
+  --paper: #F6F1E8;
+  --surface: #FFFFFF;
+  --soft: #E8D8C1;
+  --muted: #C3A77F;
+  --ink: #65523D;
+}
+:root[data-mode="dark"][data-theme="Sand und Beige"],:root[data-mode="dark"] [data-theme="Sand und Beige"] {
+  --paper: #27231E;
+  --surface: #373027;
+  --soft: #4A4033;
+  --muted: #CFB48E;
+  --ink: #F3EADD;
+}
+[data-theme="Neutrales Grau"] {
+  --paper: #EFF1F4;
+  --surface: #FFFFFF;
+  --soft: #D9DEE5;
+  --muted: #9CA8B7;
+  --ink: #384250;
+}
+:root[data-mode="dark"][data-theme="Neutrales Grau"],:root[data-mode="dark"] [data-theme="Neutrales Grau"] {
+  --paper: #202328;
+  --surface: #2C3037;
+  --soft: #3C424C;
+  --muted: #A9B4C3;
+  --ink: #EDF0F4;
+}
+
+:root {
+ --accent:color-mix(in srgb,var(--ink) 88%,var(--muted));
+ --on-accent:var(--surface);
+ --hint:var(--accent);
+ --line:color-mix(in srgb,var(--ink) 22%,var(--surface));
+ --sidebar:var(--surface);--raised:var(--surface);--field:var(--surface);
+ --hover:color-mix(in srgb,var(--soft) 55%,var(--surface));
+ --active:var(--soft);--focus:var(--ink);--disabled:var(--hint);
+ --success:#236441;--warning:#814c12;--error:#96334e;
+ --chart:var(--accent);--axis:var(--ink);--grid:color-mix(in srgb,var(--ink) 70%,var(--surface));
+ --heat:var(--muted);
+ --unit:8px;--row:12px;--gap:18px;--pad:clamp(16px,2vw,22px);--section:28px;
+ font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+ font-weight:450;line-height:1.55
+}
+:root[data-mode=dark]{--success:#a0e8ba;--warning:#ffcd94;--error:#ffb5c3;--field:var(--paper)}
+:root[data-density=Kompakt]{--row:8px;--gap:12px;--pad:14px;--section:20px}
+:root[data-density=Großzügig]{--row:16px;--gap:24px;--pad:clamp(18px,2.4vw,30px);--section:36px}
+body,button,input,textarea,select,dialog,svg text{font-family:inherit}
+body{background:var(--paper);color:var(--ink)}
+:root button{font-weight:620;cursor:pointer}
+:root button:disabled{cursor:default;color:var(--disabled);background:var(--hover)}
+:root :is(.card,.modal,.habit-card,.book-card,.task-card,.studio,dialog,.setup,.mobile-menu,.bottom-nav,.statistics-controls,.discovery-card){background:var(--raised);color:var(--ink);border-color:var(--line)}
+:root :is(.app-shell .card,.board .card,.habit-card,.book-card,.task-card){padding:var(--pad);border-radius:20px;box-shadow:0 4px 16px color-mix(in srgb,var(--ink) 5%,transparent)}
+:root :is(.board,.page,.habit-grid,.book-grid,.task-list,.statistics-grid,.settings-page,.reading-page){gap:var(--gap)}
+:root :is(.reading-tabs,.note-tools,.modal-actions,.genre-list){gap:var(--unit)}
+:root .reading-page .reading-tabs{margin-block:clamp(16px,var(--gap),24px);display:flex;flex-wrap:wrap}
+:root .reading-tabs button{background:var(--surface);color:var(--hint);border:1px solid var(--line);min-height:44px}
+:root .reading-tabs button.active{background:var(--active);color:var(--ink);border-color:var(--accent)}
+:root .habit-card h3{color:var(--ink);font-weight:750}
+:root .page-header h1{font-size:clamp(1.8rem,3vw,2.45rem);font-weight:780;line-height:1.2;letter-spacing:-.035em;color:var(--ink)}
+:root h2{font-size:clamp(1.2rem,2vw,1.5rem);line-height:1.35;font-weight:690}
+:root h3{font-size:1.06rem;font-weight:690}
+:root :is(.statistics-kpi,.study,time,progress,.focus-summary){font-variant-numeric:tabular-nums}
+:root .app-shell :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range],[type=color]),:root .auth-card input:not([type=checkbox]){
+ background:var(--field);color:var(--ink);border:1px solid var(--grid);min-height:44px;border-radius:12px;padding:.6rem .75rem;max-width:100%;min-width:0}
+:root .app-shell input[aria-invalid=true]{border-color:var(--error)}
+:root :is(.modal,dialog){max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+:root :is(.modal form,.studio label){row-gap:var(--row)}
+:root .app-shell :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:root .app-shell .button.primary{color:var(--on-accent);background:var(--accent)}
+:root .app-shell .button.secondary{color:var(--ink);background:var(--surface);border-color:var(--line)}

@@ -13,7 +13,7 @@ import type { SportCategory } from '../types/sport'
 const hues = [275, 152, 211, 345, 38, 235]
 export function Theme() {
   const {
-    space: { theme = themes[0], mode = 'System' },
+    space: { theme = themes[0], density = 'Standard', mode = 'System' },
   } = useSpace()
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -25,11 +25,12 @@ export function Theme() {
       root.style.setProperty('--h', String(hues[themes.indexOf(theme)]))
       root.style.setProperty('--sat', theme === 'Neutrales Grau' ? '3%' : '22%')
       root.dataset.theme = theme
+      root.dataset.density = density
     }
     apply()
     query.addEventListener('change', apply)
     return () => query.removeEventListener('change', apply)
-  }, [theme, mode])
+  }, [theme, mode, density])
   return null
 }
 export function Design() {

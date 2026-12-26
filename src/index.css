@@ -27,9 +27,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 86% 0%, rgba(212, 197, 226, 0.32), transparent 28%),
-    var(--paper);
+  background: var(--paper);
 }
 
 button,
@@ -53,8 +51,8 @@ button {
   padding: 32px 22px 24px;
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.9);
-  border-right: 1px solid rgba(212, 197, 226, 0.45);
+  background: var(--surface);
+  border-right: 1px solid var(--line);
   backdrop-filter: blur(18px);
   z-index: 20;
 }
@@ -121,10 +119,10 @@ button {
   width: min(1180px, calc(100% - 48px));
   margin: 12px auto 0;
   padding: 14px 16px;
-  border: 1px solid #8a4f66;
+  border: 1px solid var(--error);
   border-radius: 14px;
-  background: #fff7fa;
-  color: #6f4052;
+  background: var(--soft);
+  color: var(--error);
 }
 
 .storage-error-banner strong {
@@ -200,8 +198,8 @@ button {
 }
 
 .card {
-  background: #fff;
-  border: 1px solid rgba(212, 197, 226, 0.55);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 22px;
   box-shadow: 0 10px 35px rgba(81, 67, 95, 0.06);
 }
@@ -213,7 +211,7 @@ button {
   gap: 30px;
   margin-bottom: 22px;
   padding: 26px 30px;
-  background: linear-gradient(120deg, #fff 45%, var(--soft));
+  background: var(--surface);
 }
 
 .progress-number {
@@ -241,7 +239,7 @@ button {
   grid-area: 1 / 1;
   width: 68px;
   height: 68px;
-  background: #fff;
+  background: var(--surface);
   border-radius: 50%;
 }
 
@@ -293,7 +291,7 @@ button {
 }
 
 .segmented-control button.active {
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(81, 67, 95, 0.08);
@@ -320,7 +318,7 @@ button {
   padding: 12px;
   border: 1px solid var(--soft);
   border-radius: 15px;
-  background: #fff;
+  background: var(--surface);
   text-align: left;
   cursor: pointer;
   transition: border 160ms ease, background 160ms ease;
@@ -337,7 +335,7 @@ button {
   height: 40px;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--on-accent);
   border-radius: 12px;
 }
 
@@ -370,7 +368,7 @@ button {
 .today-list button.done .today-check {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .section-heading {
@@ -402,7 +400,7 @@ button {
   align-items: center;
   gap: 15px;
   padding: 20px;
-  border: 1px solid rgba(212, 197, 226, 0.55);
+  border: 1px solid var(--line);
   text-align: left;
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease;
@@ -464,11 +462,11 @@ button {
 
 .button.primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .button.secondary {
-  background: #fff;
+  background: var(--surface);
   border-color: var(--line);
 }
 
@@ -488,8 +486,8 @@ button {
   justify-content: space-between;
   gap: 12px;
   padding: 16px;
-  background: #fff;
-  border: 1px solid rgba(212, 197, 226, 0.55);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 18px;
   box-shadow: 0 8px 28px rgba(81, 67, 95, 0.05);
 }
@@ -513,7 +511,7 @@ button {
   place-items: center;
   flex: 0 0 auto;
   border-radius: 14px;
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .habit-check strong,
@@ -583,7 +581,7 @@ button {
   overflow: auto;
   padding: 26px;
   border-radius: 22px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 24px 70px rgba(81, 67, 95, 0.18);
 }
 
@@ -616,7 +614,7 @@ button {
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   outline: none;
 }
@@ -649,13 +647,13 @@ button {
   padding: 9px 3px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
 }
 
 .weekday-picker button.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .checkbox-label {
@@ -705,7 +703,7 @@ button {
   padding: 11px 12px;
   border: 1px solid var(--soft);
   border-radius: 11px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -775,7 +773,7 @@ button {
   padding: 9px 13px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   color: var(--accent);
   cursor: pointer;
   font-size: 12px;
@@ -785,7 +783,7 @@ button {
 .task-view-tabs button.active {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .task-filter-card {
@@ -813,7 +811,7 @@ button {
   padding: 9px 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
 }
 
@@ -828,9 +826,9 @@ button {
   align-items: start;
   gap: 14px;
   padding: 18px;
-  border: 1px solid rgba(212, 197, 226, 0.55);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 8px 28px rgba(81, 67, 95, 0.05);
 }
 
@@ -851,8 +849,8 @@ button {
   padding: 0;
   border: 1.5px solid var(--muted);
   border-radius: 9px;
-  background: #fff;
-  color: #fff;
+  background: var(--surface);
+  color: var(--on-accent);
   cursor: pointer;
 }
 
@@ -901,7 +899,7 @@ button {
 
 .priority-pill.high {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .task-meta {
@@ -920,7 +918,7 @@ button {
 
 .task-meta .category-chip {
   border: 1px solid;
-  background: #fff;
+  background: var(--surface);
 }
 
 .task-card-actions {
@@ -1014,7 +1012,7 @@ button {
   padding: 11px;
   border: 1px solid var(--soft);
   border-radius: 13px;
-  background: #fff;
+  background: var(--surface);
   text-align: left;
   cursor: pointer;
 }
@@ -1071,7 +1069,7 @@ button {
   padding: 8px 11px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -1094,7 +1092,7 @@ button {
   padding: 7px;
   border-top: 1px solid var(--soft);
   border-left: 1px solid var(--soft);
-  background: #fff;
+  background: var(--surface);
 }
 
 .calendar-day:nth-child(7n) {
@@ -1149,7 +1147,7 @@ button {
   padding: 9px 13px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   color: var(--accent);
   cursor: pointer;
   font-size: 12px;
@@ -1159,7 +1157,7 @@ button {
 .sport-period-tabs button.active {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .sport-summary-grid {
@@ -1267,7 +1265,7 @@ button {
   border: 0;
   border-top: 1px solid var(--soft);
   border-left: 1px solid var(--soft);
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   text-align: left;
   cursor: pointer;
@@ -1339,7 +1337,7 @@ button {
   padding: 10px;
   border: 1px solid var(--soft);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   text-align: left;
   cursor: pointer;
 }
@@ -1447,7 +1445,7 @@ button {
 }
 
 .reading-page {
-  --reading-accent: #edd6e1;
+  --reading-accent: var(--soft);
 }
 
 .reading-tabs {
@@ -1463,7 +1461,7 @@ button {
   padding: 9px 13px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   color: var(--accent);
   cursor: pointer;
   font-size: 12px;
@@ -1473,7 +1471,7 @@ button {
 .reading-tabs button.active {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .reading-filter-card {
@@ -1498,7 +1496,7 @@ button {
   padding: 9px 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .reading-layout-toggle {
@@ -1518,7 +1516,7 @@ button {
 }
 
 .reading-layout-toggle button.active {
-  background: #edd6e1;
+  background: var(--soft);
 }
 
 .reading-goal-card {
@@ -1555,7 +1553,7 @@ button {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #edd6e1;
+  background: var(--soft);
 }
 
 .reading-page-goal {
@@ -1603,9 +1601,9 @@ button {
   display: grid;
   gap: 14px;
   padding: 16px;
-  border: 1px solid rgba(212, 197, 226, 0.55);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 8px 28px rgba(81, 67, 95, 0.05);
 }
 
@@ -1625,7 +1623,7 @@ button {
   place-items: center;
   overflow: hidden;
   border-radius: 12px;
-  background: #edd6e1;
+  background: var(--soft);
   color: var(--accent);
   font-size: 24px;
   font-weight: 800;
@@ -1656,7 +1654,7 @@ button {
 .book-status {
   padding: 4px 7px;
   border-radius: 999px;
-  background: #edd6e1;
+  background: var(--soft);
   color: var(--accent);
   font-size: 9px;
   font-weight: 750;
@@ -1737,7 +1735,7 @@ button {
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -1804,13 +1802,13 @@ button {
   margin-top: 6px;
   border: 1px solid var(--soft);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   text-align: left;
   cursor: pointer;
 }
 
 .form-error {
-  color: #8a4f66;
+  color: var(--error);
   font-size: 12px;
 }
 
@@ -1846,9 +1844,9 @@ button {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     padding: 7px;
-    border: 1px solid rgba(212, 197, 226, 0.55);
+    border: 1px solid var(--line);
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.94);
+    background: var(--surface);
     box-shadow: 0 12px 40px rgba(81, 67, 95, 0.16);
     backdrop-filter: blur(18px);
   }
@@ -1880,7 +1878,7 @@ button {
     width: 100%;
     padding: 22px;
     border-radius: 22px;
-    background: #fff;
+    background: var(--surface);
   }
 
   .mobile-menu > button {
@@ -1925,7 +1923,7 @@ button {
     padding: 9px 12px;
     border: 1px solid var(--line);
     border-radius: 11px;
-    background: #fff;
+    background: var(--surface);
     color: var(--accent);
     cursor: pointer;
     font-size: 12px;
@@ -1934,7 +1932,7 @@ button {
 
   .statistics-periods button.active {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
 
   .statistics-custom-range,
@@ -1949,7 +1947,7 @@ button {
     padding: 9px 11px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #fff;
+    background: var(--surface);
   }
 
   .statistics-navigation {
@@ -2163,7 +2161,7 @@ button {
     padding: 9px 13px;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--surface);
     color: var(--accent);
     cursor: pointer;
     font-size: 12px;
@@ -2173,7 +2171,7 @@ button {
   .school-tabs button.active {
     border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
 
   .school-overview-grid {
@@ -2195,7 +2193,7 @@ button {
     display: grid;
     place-items: center;
     border-radius: 12px;
-    background: #d4ddf0;
+    background: var(--soft);
     color: var(--ink);
   }
 
@@ -2248,7 +2246,7 @@ button {
     gap: 5px;
     padding: 16px;
     border-radius: 14px;
-    background: #d4ddf0;
+    background: var(--soft);
   }
 
   .school-actions {
@@ -2265,7 +2263,7 @@ button {
     padding: 13px;
     border: 1px solid var(--line);
     border-radius: 13px;
-    background: #fff;
+    background: var(--surface);
     cursor: pointer;
     font-weight: 700;
   }
@@ -2284,7 +2282,7 @@ button {
     border: 1px solid var(--soft);
     border-top: 4px solid;
     border-radius: 14px;
-    background: #fff;
+    background: var(--surface);
   }
 
   .subject-average-card span {
@@ -2313,7 +2311,7 @@ button {
     padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #fff;
+    background: var(--surface);
   }
 
   .grade-list {
@@ -2399,7 +2397,7 @@ button {
   }
 
   .exam-calendar > div.has-exam {
-    background: #d4ddf0;
+    background: var(--soft);
   }
 
   .exam-calendar strong,
@@ -2419,7 +2417,7 @@ button {
     padding: 18px;
     margin: 18px 0;
     border-radius: 15px;
-    background: #d4ddf0;
+    background: var(--soft);
   }
 
   .learning-timer strong {
@@ -2430,7 +2428,7 @@ button {
     padding: 9px 12px;
     border: 0;
     border-radius: 10px;
-    background: #fff;
+    background: var(--surface);
     cursor: pointer;
   }
 
@@ -2925,9 +2923,9 @@ button {
 }
 
 .settings-error {
-  border: 1px solid #8a4f66;
-  background: #fff7fa;
-  color: #6f4052;
+  border: 1px solid var(--error);
+  background: var(--soft);
+  color: var(--error);
 }
 
 .settings-success {
@@ -2937,9 +2935,9 @@ button {
 }
 
 .button.danger {
-  border-color: #8a4f66;
-  background: #8a4f66;
-  color: #fff;
+  border-color: var(--error);
+  background: var(--error);
+  color: var(--on-accent);
 }
 
 @media (max-width: 900px) {
@@ -2981,18 +2979,14 @@ button {
 details.studio:not([open]) {display:block}
 .studio summary, .studio button, .insight summary {cursor:pointer;font-weight:600}
 .studio summary svg,.category-chip svg {display:inline;vertical-align:middle}
-.studio button {display:inline-flex;align-items:center;justify-content:center;gap:.45rem;background:white;border:1px solid var(--line);padding:.55rem .8rem;border-radius:16px;min-height:44px;min-width:44px}
+.studio button {display:inline-flex;align-items:center;justify-content:center;gap:.45rem;background:var(--surface);border:1px solid var(--line);padding:.55rem .8rem;border-radius:16px;min-height:44px;min-width:44px}
 .studio button[aria-pressed=true],.studio button:hover {background:var(--soft);box-shadow:inset 0 0 0 2px var(--accent)}
 .studio button:disabled {opacity:.55}
 .choices {display:flex;flex-wrap:wrap;gap:.45rem;max-height:14rem;overflow:auto;padding:.25rem}
-.auth-card input:not([type=checkbox]),.studio :is(input,select,textarea) {width:100%;min-width:0;min-height:44px;border:1px solid #927ca8;background:white;color:var(--ink);border-radius:12px;padding:.65rem}
+.auth-card input:not([type=checkbox]),.studio :is(input,select,textarea) {width:100%;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:.65rem}
 .auth-card input:focus,.studio :focus-visible {outline:3px solid var(--muted);outline-offset:2px}
-.auth-card input[aria-invalid=true]{border-color:#a33453}
-:root[data-mode="dark"] {
- .studio,.auth-card.card {background:#332c40;color:var(--ink)}
- .studio button,.studio :is(input,select,textarea),.auth-card input:not([type=checkbox]) {background:#433950;color:white}
- .studio button[aria-pressed=true],.studio button:hover {background:#655476}
-}
+.auth-card input[aria-invalid=true]{border-color:var(--error)}
+
 
 .insight {padding:1.15rem; min-width:0; border-left:5px solid var(--line)}
 .insight summary {display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
@@ -3004,14 +2998,14 @@ details.studio:not([open]) {display:block}
 .statistics-navigation[data-custom=true] button {display:none}
 
 .statistics-page .statistics-periods,.statistics-navigation {flex-wrap:wrap}
-.insight:nth-of-type(3){border-color:#d3e5d9}
-.insight:nth-of-type(4){border-color:#d4ddf0}
-.insight:nth-of-type(5){border-color:#edd6e1}
+.insight:nth-of-type(3){border-color:var(--soft)}
+.insight:nth-of-type(4){border-color:var(--soft)}
+.insight:nth-of-type(5){border-color:var(--soft)}
 
 .studio :is(section,article,footer,div) {min-width:0}
 .studio input[type=checkbox]{width:auto;min-height:auto}
 .discovery {display:flex;gap:.8rem;overflow:auto;scroll-snap-type:x proximity;padding:.2rem}
-.discovery-card {scroll-snap-align:start;flex:0 0 min(100%,310px);border:1px solid #aa96c177;border-radius:16px;padding:.9rem;display:grid;grid-template-columns:26% minmax(0,1fr);gap:.8rem;box-shadow:0 4px 12px #51435f0c}
+.discovery-card {scroll-snap-align:start;flex:0 0 min(100%,310px);border:1px solid var(--line);border-radius:16px;padding:.9rem;display:grid;grid-template-columns:26% minmax(0,1fr);gap:.8rem;box-shadow:0 4px 12px #51435f0c}
 .discovery-card img {width:100%;border-radius:7px}
 .discovery-card a {display:block;text-decoration:underline;font-size:.8rem}
 .discovery-card footer {grid-column:1/-1;align-self:end;display:flex;gap:.4rem;flex-wrap:wrap}
@@ -3020,24 +3014,13 @@ details.studio:not([open]) {display:block}
 .studio > * + * {margin-top:.45rem}
 
 .auth-card .password-input {grid-template-columns:minmax(0,1fr) auto}
-.auth-card input:focus:invalid {border-color:#9c5168}
-:root[data-mode="dark"] {
- &,body {background:#241f2d;color:var(--ink)}
- .app-shell :is(.card,.modal,.sidebar,.bottom-nav,.mobile-nav,.studio,.statistics-controls,.discovery-card){background:#342d40;color:var(--ink);border-color:#685b79}
- .app-shell :is(.page-header,.card,.modal,.studio,.sidebar) :is(h1,h2,h3,label,.eyebrow,.page-subtitle,.brand,summary,small){color:#e5daef}
- .app-shell :is(.modal,.card,.studio) :is(input,textarea,select){background:#282333;color:#fff;border-color:#af99c6;color-scheme:dark}
- .app-shell .auth-card input:not([type=checkbox]){background:#282333;color:#fff;border-color:#af99c6}
- .app-shell .insight summary span,.app-shell .statistics-kpi :is(span,strong),.app-shell .statistics-section>p {color:#ebdff5}
- .app-shell .studio button {border-color:#a598b5}
- .app-shell .studio button span:has(svg){border-radius:12px;padding:5px}
- .app-shell .studio button[aria-pressed=true]:has(svg){box-shadow:inset 0 0 0 3px var(--muted)}
- .recharts-cartesian-axis-tick text {fill:#e5daef}
-}
+.auth-card input:focus:invalid {border-color:var(--error)}
+
 
 .genre-list {display:flex;flex-wrap:wrap;gap:.45rem;margin-block:.5rem;min-width:0}
 .genre-list .category-chip {padding:.25rem .65rem;background:var(--soft);color:var(--ink);white-space:normal;overflow-wrap:anywhere;max-width:100%;border-radius:1rem;font-size:.8rem}
-.genre-list .category-chip:nth-child(3n+2){background:#edd6e1}
-.genre-list .category-chip:nth-child(3n){background:#d3e5d9}
+.genre-list .category-chip:nth-child(3n+2){background:var(--soft)}
+.genre-list .category-chip:nth-child(3n){background:var(--soft)}
 .manage dialog {margin:auto;padding:0;border:0;border-radius:20px;width:min(94vw,540px);max-height:85dvh;overflow:auto}
 .manage dialog::backdrop {background:#30244066}
 .manage>button {min-height:44px;min-width:44px;padding:.6rem}
@@ -3052,7 +3035,7 @@ details.studio:not([open]) {display:block}
 .school-list-row button.button.secondary {width:auto;height:auto;min-height:44px;padding:.5rem .8rem}
 
 .modal {max-height:calc(100dvh - 2rem);overscroll-behavior:contain}
-.modal-actions {position:sticky;bottom:0;padding:.65rem 0 calc(.65rem + env(safe-area-inset-bottom));background:#fff;z-index:2;flex-wrap:wrap}
+.modal-actions {position:sticky;bottom:0;padding:.65rem 0 calc(.65rem + env(safe-area-inset-bottom));background:var(--surface);z-index:2;flex-wrap:wrap}
 .modal :focus-visible,.manage :focus-visible {outline:3px solid var(--muted);outline-offset:2px;scroll-margin-block:5rem}
 .study {max-width:740px;margin:auto}
 .study.fullscreen {position:fixed;inset:0;max-width:none;z-index:120;align-content:center;overflow:auto;grid-template-columns:minmax(0,540px);justify-content:center;border-radius:0}
@@ -3063,4 +3046,3 @@ details.studio:not([open]) {display:block}
 .clock-face strong {display:block;font-size:clamp(1.3rem,6vw,2rem);font-variant-numeric:tabular-nums}
 .clock-face svg {position:absolute;width:100%;height:100%;fill:none;stroke-width:6;transform:rotate(-90deg)}
 .task-tools select {min-width:0;padding:.6rem;border:1px solid var(--muted);border-radius:12px}
-:root[data-mode="dark"] {.modal-actions {background:#342d40}}
