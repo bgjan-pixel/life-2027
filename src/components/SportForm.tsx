@@ -154,7 +154,7 @@ export function SportForm({
             <details className="studio">
               <summary>Aus Vorlagen wählen</summary>
               <input
-                placeholder="Sportart oder Gruppe suchen"
+                aria-label="Sportart oder Gruppe suchen" placeholder="Sportart oder Gruppe suchen"
                 value={query}
                 onChange={(e) => search(e.target.value)}
               />

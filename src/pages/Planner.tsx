@@ -111,6 +111,7 @@ export function Lookup({ data, open }: Props) {
       </button>
       <dialog
         ref={modal}
+        aria-label="Einträge suchen"
         className="card note-editor"
         onClose={() => search('')}
         onKeyDown={(e) => {

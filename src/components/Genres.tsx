@@ -20,7 +20,7 @@ export function GenrePicker({
     <div className="studio">
       <strong>Genres · {value.length} gewählt</strong>
       <input
-        placeholder="Suchen oder neu anlegen"
+        aria-label="Genre suchen oder neu anlegen" placeholder="Suchen oder neu anlegen"
         value={q}
         onChange={(e) => search(e.target.value)}
       />
@@ -126,7 +126,7 @@ export function GenreManager({
         ))}
       </select>
       <input
-        placeholder="Genre"
+        aria-label="Genrename" placeholder="Genre"
         value={name}
         onChange={(e) => edit(e.target.value)}
       />

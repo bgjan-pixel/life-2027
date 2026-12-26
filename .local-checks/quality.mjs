@@ -130,7 +130,7 @@ try {
             )
           return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
         }
-        return [
+        const ratios = [
           '.global-tools button',
           '.preferences',
           '.preferences .note-tools button[aria-pressed=true]',
@@ -147,6 +147,17 @@ try {
           const back = luminance(getComputedStyle(bg).backgroundColor)
           return (Math.max(fg, back) + 0.05) / (Math.min(fg, back) + 0.05)
         })
+        const field = document.querySelector('.trash input[type=search]')
+        const style = getComputedStyle(field)
+        const surface = luminance(style.backgroundColor)
+        for (const color of [
+          style.borderTopColor,
+          getComputedStyle(field, '::placeholder').color,
+        ]) {
+          const ink = luminance(color)
+          ratios.push((Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05))
+        }
+        return ratios
       })
       if (contrast.some((c) => c < 4.5))
         issues.add(theme + ' ' + mode + ' ' + contrast.map((c) => c.toFixed(2)))
@@ -170,8 +181,18 @@ try {
     await page.keyboard.press('Escape')
     await modal.waitFor({ state: 'hidden' })
     await page.keyboard.press('Control+k')
-    await page.getByLabel('Globale Suche').waitFor()
+    const search = page.getByRole('dialog', { name: 'Einträge suchen' })
+    await search.getByLabel('Globale Suche').waitFor()
+    await page.keyboard.press('Tab')
+    assert.ok(await search.evaluate((d) => d.contains(document.activeElement)))
+    await page.keyboard.press('Shift+Tab')
+    assert.ok(
+      await search
+        .getByLabel('Globale Suche')
+        .evaluate((e) => e === document.activeElement),
+    )
     await page.keyboard.press('Escape')
+    await search.waitFor({ state: 'hidden' })
   }
   console.log('dialog checks', JSON.stringify([...issues].slice(0, 20)))
   assert.equal(issues.size, 0)

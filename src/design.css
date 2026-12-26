@@ -430,7 +430,7 @@ body:has(.modal-backdrop, dialog[open], .mobile-menu-backdrop) .undo {
   ) {
   min-width: 0;
   max-width: 100%;
-  border: 1px solid var(--muted);
+  border: 1px solid var(--hint);
   background-color: var(--surface);
   color: var(--ink);
   border-radius: 12px;

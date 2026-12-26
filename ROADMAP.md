@@ -395,3 +395,9 @@ Die lokale Prüfung umfasst Listen, Kalender, Statistiken, Formulare und Datenbe
 ### Ergänzung zu Abschnitt 9 – Schule und Statistiken
 
 Die Statistikansichten nutzen gemeinsame Zeiträume, Berechnungen und Karten. Der globale Menüpunkt und die Einzelrouten sind unabhängig schaltbar über die Sichtbarkeit der jeweiligen Module. Die Browserprüfung deckt Direktaufruf, Verlauf, Neuladen, Modulfilter, alle sechs Designs in beiden Helligkeitsmodi und acht Breiten ab. Auf echten Geräten bleiben Datumseingaben, Bildschirmtastatur und Screenreader zu prüfen. Der nächste technische Schritt bleibt 7.3.5.
+
+### Abnahmestand der Abschnitte 8 und 9
+
+Beide Abschnitte bleiben bis zur jeweiligen Abnahme offen. Für Abschnitt 8 sind die lokalen Funktionen einschließlich Fokusstatistik, Serienzuordnung und Schutz vor mehrfacher Zustellung mit Web Locks vorhanden. Ausstehend sind echte Berechtigungen, Signale, Sperre und Wiederaufnahme auf Zielgeräten. PWA-Push und native Terminplanung folgen erst mit der jeweiligen Plattformintegration.
+
+Abschnitt 9 umfasst jetzt zusätzlich Feldprüfungen in Hoch- und Querformat, Tastaturwechsel in der Suche und Dateirettung bei vollem Speicher. Offen bleiben die vollständige Barrierefreiheitsprüfung einschließlich Screenreader, reale Bildschirmtastaturen, sichere Bildschirmränder und langsame Hardware. Die Freigabegrenzen und die Reihenfolge 7.3.5 vor 7.4 bleiben bestehen.

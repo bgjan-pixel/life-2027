@@ -96,7 +96,7 @@ export function CategoryPicker({
           ))}
         </select>
         <input
-          placeholder="Kategoriename"
+          aria-label="Kategoriename" placeholder="Kategoriename"
           value={draft.name}
           onChange={(e) => set({ ...draft, name: e.target.value })}
         />

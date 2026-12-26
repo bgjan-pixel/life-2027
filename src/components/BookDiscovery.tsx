@@ -122,6 +122,7 @@ export function Search({ pick }: { pick: (result: Result) => void }) {
         Ab drei Zeichen gehen Suchbegriff und Coveranfragen an Open Library.
       </small>
       <input
+        aria-label="Titel, Autor oder ISBN"
         placeholder="Titel, Autor oder ISBN"
         value={query}
         onChange={(e) => {

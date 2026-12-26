@@ -208,3 +208,7 @@ Bei Änderungen an Formularen ModalLayer und bei langen Listen Batch wiederverwe
 ### Ergänzung zu Abschnitt 9 – Schule und Statistiken
 
 Statistikrouten über die Modulregistrierung auflösen. Die globale Ansicht und alle fünf Bereichsansichten verwenden StatisticsPage. Bei Änderungen an Navigation und Auswertung zusätzlich .local-checks/statistics.mjs, journeys.mjs und goal.mjs gegen den lokalen Produktionsbuild prüfen. Die fünf Formularaktionen der Schule bleiben über Unterbereiche und konfigurierbare Schnellaktionen verfügbar.
+
+### Nachprüfung der Abschnitte 8 und 9
+
+Bei Änderungen an Erinnerungen alerts.mjs und delivery.mjs unter .local-checks ausführen. Die Terminvorschau hängt vom lokalen Kalendertag ab, die Zustellung von der aktuellen Uhrzeit. Bei Formularänderungen fields.mjs und quality.mjs prüfen. Bei Speicheränderungen backup.mjs und recovery.mjs ergänzend ausführen. Eine Dateirettung bei Schreibsperre muss rein lesend bleiben und die Profilgrenze beachten. Browserfenster mit mobilen Abmessungen separat von echten Gerätetests dokumentieren.

@@ -921,3 +921,30 @@ test('Einzelhinweis für weite Aufgabenintervalle verwendet das nächste echte V
  s.rules=[{...taskRule,custom:'2027-01-18T10:00',offsets:[]}]
  assert.equal(schedule(d,s,moment)[0]?.entry.date,'2029-01-11')
 })
+
+test('Volles Browserprofil erlaubt geprüfte Dateirettung ohne Schreibzugriff und ohne fremde Profile',()=>{
+ const disk=new MemoryStorage(),repo=createLocalStorageAdapter(disk)
+ const owner=crypto.randomUUID(),s=defaults()
+ s.focus=focusFixture()
+ repo.saveData({...syntheticData(),spaces:{[owner]:s}},owner)
+ const original=[...disk.values]
+ let writes=0
+ disk.setItem=()=>{writes++;throw new DOMException('quota','QuotaExceededError')}
+ assert.throws(()=>repo.exportData(owner),/Speicher ist voll/)
+ assert.equal(repo.getStatus().state,'blocked')
+ const attempts=writes
+ assert.equal(repo.previewImport(repo.exportSavedCopy(owner),owner).data.spaces?.[owner].focus?.id,s.focus.id)
+ assert.equal(repo.previewImport(repo.exportSavedCopy()).data.spaces,undefined)
+ assert.deepEqual([...disk.values],original)
+ assert.equal(writes,attempts)
+ assert.equal(repo.getStatus().state,'blocked')
+})
+test('Dateirettung lehnt fehlende, beschädigte und unbekannte Daten ab',()=>{
+ const disk=new MemoryStorage(),repo=createLocalStorageAdapter(disk)
+ assert.throws(()=>repo.exportSavedCopy())
+ for(const text of ['{',JSON.stringify({schemaVersion:999,data:syntheticData()})]){
+ disk.setItem(CURRENT_STORAGE_KEY,text)
+ assert.throws(()=>repo.exportSavedCopy())
+ assert.equal(disk.getItem(CURRENT_STORAGE_KEY),text)
+ }
+})

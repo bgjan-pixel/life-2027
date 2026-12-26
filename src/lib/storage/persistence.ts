@@ -44,6 +44,13 @@ export class StorageUnavailableError extends Error {
   }
 }
 
+function writeFailure(error:unknown,fallback:string){
+ const quota=error instanceof Error && error.name==='QuotaExceededError'
+ return new StorageUnavailableError(quota
+ ? 'Der lokale Speicher ist voll. Sichere offene Eingaben separat und lade in den Einstellungen den letzten gespeicherten Stand herunter.'
+ :fallback)
+}
+
 export function emptyAppData(): AppData {
   return {
     habits: [],
@@ -110,10 +117,8 @@ export function writeCentralEnvelope(
   }
   try {
     storage.setItem(CURRENT_STORAGE_KEY, JSON.stringify(envelope))
-  } catch {
-    throw new StorageUnavailableError(
-      'Die Daten konnten nicht lokal gespeichert werden.',
-    )
+  } catch (error) {
+    throw writeFailure(error,'Die Daten konnten nicht lokal gespeichert werden.')
   }
 }
 
@@ -225,10 +230,8 @@ export function writeMigrationBackup(
   try {
     storage.setItem(key, JSON.stringify(backup))
     storage.setItem(LAST_BACKUP_AT_KEY, timestamp)
-  } catch {
-    throw new StorageUnavailableError(
-      'Die Sicherung vor der Migration konnte nicht erstellt werden.',
-    )
+  } catch (error) {
+    throw writeFailure(error,'Die Sicherung vor der Migration konnte nicht erstellt werden.')
   }
   return key
 }
@@ -261,10 +264,8 @@ export function writeBackup(
   try {
     storage.setItem(key, text)
     storage.setItem(LAST_BACKUP_AT_KEY, timestamp)
-  } catch {
-    throw new StorageUnavailableError(
-      'Die Sicherung konnte nicht lokal erstellt werden.',
-    )
+  } catch (error) {
+    throw writeFailure(error,'Die Sicherung konnte nicht lokal erstellt werden.')
   }
   return key
 }

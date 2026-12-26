@@ -160,7 +160,10 @@ export function Alerts({
       window.removeEventListener('keydown', sound)
     }
   }, [prefs.sound])
-  const rows = useMemo(() => schedule(data, space, now), [data, space, now])
+  // Only the rolling calendar horizon changes with the day. Delivery still
+  // checks the exact timestamp on every tick.
+  const day = new Date(now).setHours(0, 0, 0, 0)
+  const rows = useMemo(() => schedule(data, space, day), [data, space, day])
   const due = rows.filter((v) => v.at <= now).reverse()
   const unread = due.filter((v) => !v.status.read)
   const next = rows.filter((v) => v.at > now)

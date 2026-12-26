@@ -1,11 +1,13 @@
-import {AlertSettings} from '../components/Alerts'
+import { AlertSettings } from '../components/Alerts'
 import { Trash } from '../components/Recovery'
 import { Design } from '../components/Setup'
 import { Preferences } from '../components/Preferences'
 import { useSpace } from '../hooks/useSpace'
-import { useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import {
   appStorage,
+  getStorageStatus,
+  subscribeStorageStatus,
   CURRENT_SCHEMA_VERSION,
   type BackupPreview,
   type StorageStatus,
@@ -49,11 +51,21 @@ function downloadName(): string {
 }
 
 function previewRows(preview: BackupPreview): [string, number][] {
-  const profiles=Object.values(preview.data.spaces??{})
+  const profiles = Object.values(preview.data.spaces ?? {})
   return [
-    ['Erinnerungsregeln',profiles.reduce((sum,s)=>sum+(s.rules?.length??0),0)],
-    ['Fokussitzungen',profiles.reduce((sum,s)=>sum+(s.sessions?.length??0),0)],
-    ['Offene Timer',profiles.filter(s=>s.focus).length+Number(!!preview.data.school.timer)],
+    [
+      'Erinnerungsregeln',
+      profiles.reduce((sum, s) => sum + (s.rules?.length ?? 0), 0),
+    ],
+    [
+      'Fokussitzungen',
+      profiles.reduce((sum, s) => sum + (s.sessions?.length ?? 0), 0),
+    ],
+    [
+      'Offene Timer',
+      profiles.filter((s) => s.focus).length +
+        Number(!!preview.data.school.timer),
+    ],
     [
       'Notizen',
       Object.values(preview.data.spaces ?? {}).reduce(
@@ -101,8 +113,10 @@ export function SettingsPage({
   onNavigate: (page: AppPage) => void
 }) {
   const { owner } = useSpace()
-  const [status, setStatus] = useState<StorageStatus>(() =>
-    appStorage.getStatus(),
+  const status = useSyncExternalStore(
+    subscribeStorageStatus,
+    getStorageStatus,
+    getStorageStatus,
   )
   const [preview, setPreview] = useState<BackupPreview>()
   const [importText, setImportText] = useState('')
@@ -110,15 +124,13 @@ export function SettingsPage({
   const [success, setSuccess] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
 
-  function refreshStatus() {
-    setStatus(appStorage.getStatus())
-  }
-
-  function exportData() {
+  function exportData(savedOnly = false) {
     setError('')
     setSuccess('')
     try {
-      const text = appStorage.exportData(owner)
+      const text = savedOnly
+        ? appStorage.exportSavedCopy(owner)
+        : appStorage.exportData(owner)
       const blob = new Blob([text], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
@@ -126,9 +138,18 @@ export function SettingsPage({
       link.download = downloadName()
       link.click()
       URL.revokeObjectURL(url)
-      setSuccess('Der Datenexport wurde erstellt.')
-      refreshStatus()
+      setSuccess(
+        savedOnly
+          ? 'Datei aus dem letzten Speicherstand erstellt. Ungespeicherte Eingaben sind nicht enthalten.'
+          : 'Der Datenexport wurde erstellt.',
+      )
     } catch (exportError) {
+      if (savedOnly) {
+        setError(
+          'Kein gültiger Speicherstand für den Download verfügbar. Die lokalen Daten bleiben unverändert.',
+        )
+        return
+      }
       setError(
         exportError instanceof Error
           ? exportError.message
@@ -181,7 +202,6 @@ export function SettingsPage({
           ? importError.message
           : 'Der Import ist fehlgeschlagen.',
       )
-      refreshStatus()
     }
   }
 
@@ -215,7 +235,6 @@ export function SettingsPage({
           ? resetError.message
           : 'Das Zurücksetzen ist fehlgeschlagen.',
       )
-      refreshStatus()
     }
   }
 
@@ -227,8 +246,9 @@ export function SettingsPage({
           <h1>Daten und Speicher</h1>
           <p className="page-subtitle">
             Sicherungen enthalten die gemeinsamen lokalen Tracker sowie Notizen,
-            Kalender, Wochenplanung, Erinnerungen, Fokuszeiten, Papierkorb und Einstellungen des aktuellen
-            Profils. Andere Profile behalten ihre Notizen und Einstellungen.
+            Kalender, Wochenplanung, Erinnerungen, Fokuszeiten, Papierkorb und
+            Einstellungen des aktuellen Profils. Andere Profile behalten ihre
+            Notizen und Einstellungen.
           </p>
         </div>
       </header>
@@ -239,7 +259,8 @@ export function SettingsPage({
           <Design />
         </details>
       </Preferences>
-      <AlertSettings/><Trash />
+      <AlertSettings />
+      <Trash />
       <AccountSettings onNavigate={onNavigate} />
 
       <section className="card settings-card">
@@ -267,7 +288,11 @@ export function SettingsPage({
             <strong>{formatDate(status.lastBackupAt)}</strong>
           </div>
         </div>
-        <p>Der Speicherplatz hängt vom Browser ab. Lokale Sicherungen brauchen ebenfalls Platz. Exportiere regelmäßig eine Datei, besonders vor einem Gerätewechsel oder dem Löschen von Browserdaten.</p>
+        <p>
+          Der Speicherplatz hängt vom Browser ab. Lokale Sicherungen brauchen
+          ebenfalls Platz. Exportiere regelmäßig eine Datei, besonders vor einem
+          Gerätewechsel oder dem Löschen von Browserdaten.
+        </p>
         {status.issue && (
           <p className="settings-error" role="alert">
             {status.issue.message}
@@ -284,9 +309,29 @@ export function SettingsPage({
             inklusive Schema-Version und Exportzeitpunkt.
           </p>
         </div>
-        <button type="button" className="button primary" onClick={exportData}>
+        <button
+          type="button"
+          className="button primary"
+          onClick={() => exportData()}
+        >
           Daten exportieren
         </button>
+        {status.state === 'blocked' && (
+          <div>
+            <p>
+              Bei vollem Speicher kannst du den zuletzt gespeicherten Stand als
+              Datei sichern. Offene Eingaben fehlen darin. Diese Aktion legt
+              keine weitere Kopie im Browser an.
+            </p>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => exportData(true)}
+            >
+              Letzten Speicherstand herunterladen
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="card settings-card">
@@ -356,7 +401,7 @@ export function SettingsPage({
           <button
             type="button"
             className="button secondary"
-            onClick={exportData}
+            onClick={() => exportData()}
           >
             Zuerst Daten exportieren
           </button>

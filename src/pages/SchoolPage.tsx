@@ -1204,7 +1204,7 @@ function SchoolForm({continueAfterSubject,
                 <details className="studio">
                   <summary>Fach aus Vorlage wählen</summary>
                   <input
-                    placeholder="Fach suchen"
+                    aria-label="Fach suchen" placeholder="Fach suchen"
                     value={query}
                     onChange={(e) => search(e.target.value)}
                   />

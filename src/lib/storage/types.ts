@@ -71,6 +71,7 @@ export interface AppStorage {
   saveSchool(data: AppData['school']): void
   loadReading(): AppData['reading'] | null
   saveReading(data: AppData['reading']): void
+  exportSavedCopy(owner?: string): string
   exportData(owner?: string): string
   previewImport(text: string, owner?: string): BackupPreview
   importData(text: string, owner?: string): void

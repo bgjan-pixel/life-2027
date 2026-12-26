@@ -360,6 +360,16 @@ export class LocalStorageAdapter implements AppStorage {
     this.updateData((current) => ({ ...current, reading: data }))
   }
 
+  exportSavedCopy(owner = 'guest'): string {
+    ownerSchema.parse(owner)
+    const saved = readCentralEnvelope(this.storage)?.envelope
+    if (!saved || saved.schemaVersion !== CURRENT_SCHEMA_VERSION)
+      throw new StorageUnavailableError('Kein aktueller, geprüfter Speicherstand vorhanden.')
+    const { spaces, ...shared } = saved.data
+    const profile = spaces?.[owner]
+    return serializeBackup(profile ? { ...shared, spaces: { [owner]: profile } } : shared)
+  }
+
   exportData(owner = 'guest'): string {
     this.initialize()
     if (this.isBlocked()) {

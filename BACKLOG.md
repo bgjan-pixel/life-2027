@@ -171,3 +171,13 @@ Erledigt sind die schrittweise Anzeige langer Listen, die gemeinsame Dialogsteue
 ### Ergänzung zu Abschnitt 9 – Schule und Statistiken
 
 Erledigt sind die vereinfachte Schulübersicht, responsive Kennzahlenkarten, Zeitraumsteuerung, fünf eigene Statistikrouten und die Unterscheidung von Singular und Plural in den Detailauswertungen. Beim Jahresleseziel besteht kein Korrekturauftrag. Die Regression prüft weiterhin zwei Abschlüsse und gleicht Dashboard, globale Statistik und Lesestatistik ab.
+
+### Nachprüfung der Abschnitte 8 und 9
+
+| ID | Bereich und Abnahmekriterium | Phase | Priorität | Aufwand | Voraussetzung | Stand |
+|---|---|---|---|---|---|---|
+| G4 | Serien, Verschiebung und Ruhezeit mit zwei Tabs prüfen, Fokus ohne Schule nach Neuladen fortsetzen und auswerten | 8 | P1 | 1–2 | G1–G3 | Edge mit simulierter Zustellung bestanden, reale Signale offen |
+| H7 | Beschriftete, erreichbare Eingaben und Tastaturführung bei acht Breiten prüfen | 9 | P1 | 1–2 | H3–H6 | Lokale Feldprüfung bestanden, Geräte und Screenreader offen |
+| H8 | Bei voller Speicherquote gültigen letzten Stand ohne Schreibzugriff und ohne fremde Profilbereiche herunterladen und wieder importieren | 9 | P1 | 1 | Schema 8 | Lokal und in Edge bei 375 und 1280 Pixeln bestanden |
+
+Die automatische Feldprüfung umfasst 21 Abläufe einschließlich der Unterbereiche der Schule. Sie deckt nicht jede dynamische Kombination ab. Der gemeinsame Bestand älterer Tracker bleibt Gegenstand von T74. Beide Abschnitte bleiben in der Abnahme.
