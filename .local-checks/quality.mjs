@@ -30,6 +30,7 @@ try {
     'dashboard',
     'tasks',
     'habits',
+    'tracker',
     'sport',
     'school',
     'reading',

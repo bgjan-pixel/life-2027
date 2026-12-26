@@ -1,3 +1,4 @@
+import { trackers, options } from './trackerModel.ts'
 import { z } from 'zod'
 export const areaIds = [
   'school',
@@ -7,6 +8,7 @@ export const areaIds = [
   'tasks',
   'notes',
   'calendar',
+  'tracker',
   'statistics',
 ] as const
 export const actionIds = [
@@ -63,6 +65,8 @@ export const themes = [
   'Neutrales Grau',
 ] as const
 export const labels = {
+  score: 'Daily Score',
+  metric: 'Tracker',
   tasks: 'Aufgabenübersicht',
   due: 'Heute fällig',
   soon: 'Anstehende Aufgaben',
@@ -103,10 +107,7 @@ const card = z
     pinned: z.boolean(),
     instance: z.string().min(1).optional(),
     visible: z.boolean().optional(),
-    settings: z
-      .object({ title: z.string().max(60).optional() })
-      .strict()
-      .optional(),
+    settings: options.optional(),
     grid: z
       .object({
         desktop: box.optional(),
@@ -126,7 +127,16 @@ export function widget(id: Widget): Card {
   }
 }
 export const standard: Card[] = (
-  ['tasks', 'sport', 'year', 'radar', 'today', 'reading', 'school'] as Widget[]
+  [
+    'tasks',
+    'sport',
+    'year',
+    'radar',
+    'today',
+    'reading',
+    'school',
+    'score',
+  ] as Widget[]
 ).map(widget)
 const appointment = z
   .object({
@@ -267,6 +277,17 @@ const session = z
   .strict()
 export const spaceSchema = z
   .object({
+    trackers: trackers.optional(),
+    assignments: z
+      .array(
+        z
+          .object({ id: z.string(), created: z.string(), date: z.iso.date() })
+          .strict(),
+      )
+      .refine((a) =>
+        unique(a.map((x) => JSON.stringify([x.id, x.created, x.date]))),
+      )
+      .optional(),
     habitDays: z
       .array(
         z
@@ -322,6 +343,7 @@ export const spaceSchema = z
   .strict()
 export const ownerSchema = z.union([z.literal('guest'), z.string().uuid()])
 export type Space = z.infer<typeof spaceSchema> & {
+  plans?: import('./storage/schema.ts').PlanVersion[]
   removed?: import('./storage/schema.ts').Removed[]
 }
 export type Note = z.infer<typeof note>
@@ -333,6 +355,7 @@ export const defaultOrder: Area[] = [
   'school',
   'sport',
   'reading',
+  'tracker',
   'statistics',
 ]
 export function defaults(): Space {
@@ -348,7 +371,16 @@ export function defaults(): Space {
 export function ordered(space: Space) {
   const order =
     space.order.join() === areaIds.join() ? defaultOrder : space.order
-  return [...new Set([...order, ...areaIds])].sort(
+  const visibleOrder = [...order]
+  if (!visibleOrder.includes('tracker'))
+    visibleOrder.splice(
+      visibleOrder.indexOf('statistics') < 0
+        ? visibleOrder.length
+        : visibleOrder.indexOf('statistics'),
+      0,
+      'tracker',
+    )
+  return [...new Set([...visibleOrder, ...areaIds])].sort(
     (a, b) =>
       Number(space.favorites.includes(b)) - Number(space.favorites.includes(a)),
   )

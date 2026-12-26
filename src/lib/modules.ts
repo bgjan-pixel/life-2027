@@ -1,5 +1,5 @@
 import {
-  CalendarDays,
+  Activity,CalendarDays,
   BarChart3,
   BookOpen,
   CalendarCheck2,
@@ -31,6 +31,7 @@ type Info = {
   dependencies: Area[]
 }
 export const modules: Record<Area, Info> = {
+  tracker:{label:'Tracker',icon:Activity,description:'Messwerte, Ziele und Verlauf',widgets:['metric'],actions:[],search:false,statistics:false,dependencies:[]},
   school: {
     label: 'Schule',
     icon: GraduationCap,

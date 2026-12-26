@@ -48,7 +48,19 @@ export function previewCloudModel(owner: string, input: unknown): Rows {
   const s = d.spaces?.[user_id]
   if (!s || Object.keys(d.spaces ?? {}).length !== 1)
     throw Error('Genau ein passendes Kontoprofil erforderlich')
-  if(s.habitDays?.length) throw Error('Profilbezogene Habit-Korrekturen benötigen vor Übernahme die Kontomigration')
+  if (
+    s.sources ||
+    s.trackers?.length ||
+    s.plans?.length ||
+    s.assignments?.length
+  )
+    throw Error(
+      'Tracker und Planhistorie benötigen vor Übernahme die Kontomigration',
+    )
+  if (s.habitDays?.length)
+    throw Error(
+      'Profilbezogene Habit-Korrekturen benötigen vor Übernahme die Kontomigration',
+    )
   const school = d.school,
     r = d.reading,
     t = school.timer

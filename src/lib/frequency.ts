@@ -3,7 +3,7 @@ import type {
   HabitFrequency,
   HabitFrequencyHistory,
 } from '../types/habit'
-export function frequencyForDate(habit: Habit, date: string): HabitFrequency {
+export function frequencyForDate(habit: Pick<Habit,'frequencyHistory'>, date: string): HabitFrequency {
   let best: HabitFrequencyHistory | undefined,
     first: HabitFrequencyHistory | undefined
   for (const change of habit.frequencyHistory) {

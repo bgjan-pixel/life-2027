@@ -5,7 +5,7 @@ Bestandsaufnahme zu `2047875` auf main. Lokale Umsetzung vorgezogen. T74 und T75
 | ID | Bereich und Ziel | Phase | Priorität | Aufwand | Voraussetzung | Stand |
 |---|---|---|---|---|---|---|
 | T735 | Kontobezogene Schlüssel | 7.3.5 | P0 | 3–6 | FK-Inventar | lokal geprüft, reale Abnahme offen |
-| T74 | Isolation und Sync | 7.4 | P0 | 15–30 | T735 | Repository vorbereitet |
+| T74 | Isolation und Sync | 7.4 | P0 | 15–30 | T735 | lokale Profiltrennung umgesetzt, Altzuordnung und Sync offen |
 | T75 | Sicherheit und Datenschutz | 7.5 | P0 | 5–10 | T74 | teilweise |
 | F07 | Grafische Symbolauswahl | 8.1A | P1 | 2–4 | T75 | lokal geprüft |
 | F01 | Aufgabenkategorien | 8.1A | P1 | 4–7 | F07, T74 | lokal, Löschung eingeschränkt |
@@ -215,12 +215,12 @@ Abnahme DB bei abgeglichenem Inventar, erhaltenen Beziehungen und nachgewiesener
 | ID | Bereich und Ziel | Phase | Priorität | Aufwand | Voraussetzung | Stand | Abnahme |
 |---|---|---|---|---|---|---|---|
 | LA80 | Jahresleseziel · ReadingPage und ModalLayer anpassen, Zielberechnung unverändert lassen | 8.0 | P1 | 2–4 | T74 für Sync | lokal umgesetzt | Historische Jahre, optionales Seitenziel, Abbrechen, Fokus und Speichern auf Mobilgerät prüfen |
-| LA81 | Daily Score · Tagesplanung versionieren, Berechnung testen, Ring, Details und Verlauf anbinden | 8.1 | P1 | 10–17 | LA80 | geplant, gesperrt | 8/10 ergibt 80, kein Plan bleibt leer, nachträgliche Korrektur genau einmal, alte Tage bleiben stabil |
-| LA82 | Universelle Tracker · Konfiguration und Zielhistorie, Eingaben, Verwaltung, Schlaf und Bildschirmzeit | 8.2 | P1 | 16–26 | LA81 | geplant, gesperrt | Alle Vorlagen, Typen und Aggregationen, Nullwerte, Zeitwechsel und vollständiger Import-Rundlauf |
-| LA83 | Modulquellen · Quellenadapter für Sport, Schule, Fokus, Lesen, Aufgaben und Habits | 8.3 | P1 | 8–14 | LA82 | geplant, gesperrt | Abgleich mit Originalen, keine Kopien, doppelte Zeiten oder erfundenen Seitenwerte |
-| LA84 | Life Analytics · StatisticsPage um Zeiträume, Kennzahlen, Diagramme und Vergleiche erweitern | 8.4 | P1 | 11–19 | LA83, F08 | geplant, gesperrt | Lücken, Einheiten, Vergleichsbasis, Bedienung per Tastatur und Touch geprüft |
-| LA85 | Dashboard · Board auf Instanzen migrieren, Bibliothek, Bearbeitungsmodus und Schnelleingabe ergänzen | 8.5 | P1 | 12–21 | LA84 | Raster lokal umgesetzt, Analytics offen | Zwei Instanzen unabhängig, Layout nach Offline-Konflikt, Login und Restore erhalten |
-| LA86 | Weekly Recap · Wochenaggregation, Ansicht, Archiv, Vergleich und Korrekturen | 8.6 | P1 | 9–16 | LA85 | geplant, gesperrt | Genau ein Rückblick je Woche, 590/7 gerundet 84, Version und Lesestatus nachvollziehbar |
+| LA81 | Daily Score · Tagesplanung versionieren, Berechnung testen, Ring, Details und Verlauf anbinden | 8.1 | P1 | 10–17 | LA80 | lokal umgesetzt, Mehrgerät offen | 8/10 ergibt 80, kein Plan bleibt leer, nachträgliche Korrektur genau einmal, alte Tage bleiben stabil |
+| LA82 | Universelle Tracker · Konfiguration und Zielhistorie, Eingaben, Verwaltung, Schlaf und Bildschirmzeit | 8.2 | P1 | 16–26 | LA81 | lokal umgesetzt, Cloud offen | Alle Vorlagen, Typen und Aggregationen, Nullwerte, Zeitwechsel und vollständiger Import-Rundlauf |
+| LA83 | Modulquellen · Quellenadapter für Sport, Schule, Fokus, Lesen, Aufgaben und Habits | 8.3 | P1 | 8–14 | LA82 | lokale Quellen umgesetzt | Abgleich mit Originalen, keine Kopien, doppelte Zeiten oder erfundenen Seitenwerte |
+| LA84 | Life Analytics · StatisticsPage um Zeiträume, Kennzahlen, Diagramme und Vergleiche erweitern | 8.4 | P1 | 11–19 | LA83, F08 | Einzelansichten umgesetzt, Zentrale offen | Lücken, Einheiten, Vergleichsbasis, Bedienung per Tastatur und Touch geprüft |
+| LA85 | Dashboard · Board auf Instanzen migrieren, Bibliothek, Bearbeitungsmodus und Schnelleingabe ergänzen | 8.5 | P1 | 12–21 | LA84 | lokale Instanzen und Eingabe umgesetzt, Sync offen | Zwei Instanzen unabhängig, Layout nach Offline-Konflikt, Login und Restore erhalten |
+| LA86 | Weekly Recap · Wochenaggregation, Ansicht, Archiv, Vergleich und Korrekturen | 8.6 | P1 | 9–16 | LA85 | Wochenaggregation vorbereitet, Recap offen | Genau ein Rückblick je Woche, 590/7 gerundet 84, Version und Lesestatus nachvollziehbar |
 | LA87 | Recap-Termine · Zeitplanung, In-App-Zustellung und vorhandene Kanäle verbinden | 8.7 | P1 | 6–11 | LA86 | geplant, gesperrt | Montag 08 Uhr, alternative Termine, Zeitwechsel, Ruhezeiten, Offline-Nachholung ohne Duplikate |
 | LA88 | Teilen · Auswahl, Vorschau, lokale Bildausgabe und systemseitiges Teilen | 8.8 | P1 | 6–11 | LA87 | geplant, gesperrt | PNG 9:16 und 1:1, sensible Felder standardmäßig aus, Abbruch ohne Übertragung |
 | LA89 | Gesamtabnahme · Navigation, Sicherheit, Datenkonsistenz, Zugriff, Performance und UX prüfen | 8.9 | P0 | 10–18 | LA88, UX01, UX02 | geplant, gesperrt | Gesamte Testmatrix dokumentiert, keine offenen kritischen Fehler, Gerätebefunde getrennt |
@@ -237,3 +237,15 @@ UX01 bei 1daefba erneut geprüft. fields.mjs meldet im lokalen Edge-Build über 
 | T74-H | Mengen, Rücknahmen und Instanzen auf mehreren Geräten | 7.4 | P0 | 3–6 | T735 und Kontozuordnung | offen | Zwei Konten und Geräte, Offline-Konflikte, keine doppelten Einträge oder verlorenen Mengen |
 
 143 lokale Tests bestanden. Automatisierte Edge-Prüfungen mit Maus und simulierter Touch-Eingabe, keine physische Geräteabnahme. Offene UX02-Prüfungen und T74-H bleiben bestehen. Die Ergebnisse von LA85-R ersetzen keine vollständige Abnahme von LA85.
+
+## Arbeitspaket B · Prüfergebnisse und Folgebedarf
+
+[Abnahme](docs/ARBEITSPAKET_B.md). 156/156 lokale Prüfungen einschließlich 13 neuer Tests. Edge mit synthetischen Kontrolldaten für Score, Tracker, Offline-Bearbeitung, Schlaf, Bildschirmzeit und Mehrfachwidgets bestanden. Schema 8 → 9 einschließlich Sicherung und Trennung zweier synthetischer Profil-IDs geprüft. Reale Geräte und Konten bleiben offen.
+
+| ID | Bereich und Ziel | Phase | Priorität | Aufwand | Voraussetzung | Stand | Abnahme |
+|---|---|---|---|---|---|---|---|
+| T74-B | Tracker und Planversionen synchronisieren | 7.4 | P0 | 6–12 | T735, T74-H | offen | RLS, Fremdverweise, Konflikte, Löschungen und wiederholte Offline-Aufträge mit zwei Konten und Geräten prüfen |
+| T74-L | Sichere explizite Zuordnung von Altbeständen und verwaisten Verweisen | 7.4 | P0 | 3–6 | Schema 9 | offen | Vorschau, Bestätigung und Rücksicherung ohne automatisches Zusammenführen |
+| LA86-B | Korrekturen und Zustellschlüssel | 8.6–8.7 | P1 | 3–5 | weekSummary, T74 | vorbereitet | Gleiche Woche neu berechnen, Archivrevision nachvollziehen, keine doppelte Benachrichtigung |
+
+Schätzungen in Personentagen, als Teil der jeweiligen Gesamtaufgabe. Die Erfassung historischer Seiten und Scores ist auf belegbare Quelldaten begrenzt.

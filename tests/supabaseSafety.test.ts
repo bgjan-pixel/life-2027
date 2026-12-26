@@ -19,7 +19,7 @@ const { a, b } = configuration(source, {}, 'rls')
 test('Lokale Tests verwenden eine feste Liste unabhängig von vollständiger Konfiguration', () => {
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
   const files = ['taskRecurrence','sportStats','schoolCalculations','readingCalculations',
-    'statistics','storage','storageSchema','supabaseConfig','auth','supabaseMigration','supabaseSafety','cloudModel']
+    'statistics','storage','storageSchema','supabaseConfig','auth','supabaseMigration','supabaseSafety','cloudModel','metrics']
   assert.equal(scripts.test, 'node --experimental-strip-types --test ' +
     files.map(file => 'tests/' + file + '.test.ts').join(' '))
   for (const hook of ['pretest','posttest','prebuild','postbuild','prelint','postlint']) {

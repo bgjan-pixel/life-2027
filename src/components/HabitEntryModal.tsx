@@ -1,3 +1,4 @@
+import { useSpace } from '../hooks/useSpace'
 import { ModalLayer } from '../components/ModalLayer'
 import { useState } from 'react'
 import { Check, X } from 'lucide-react'
@@ -24,6 +25,9 @@ export function HabitEntryModal({
   onToggleEntry,
   onClose,
 }: HabitEntryModalProps) {
+  const { space, update } = useSpace()
+  const matches = (a: { id: string; created: string; date: string }) =>
+    a.id === habit.id && a.created === habit.createdAt && a.date === date
   const todayKey = getTodayKey()
   const [date, setDate] = useState(todayKey)
 
@@ -59,7 +63,7 @@ export function HabitEntryModal({
               type="date"
               value={date}
               min={habit.startDate}
-              max={todayKey}
+              max={allowsCount(habit, date || todayKey) ? undefined : todayKey}
               onChange={(event) => setDate(event.target.value)}
             />
           </label>
@@ -74,6 +78,26 @@ export function HabitEntryModal({
           </button>
         </div>
 
+        {date >= habit.startDate && allowsCount(habit, date) && (
+          <label>
+            <input
+              type="checkbox"
+              checked={space.assignments?.some(matches) ?? false}
+              onChange={() =>
+                update((s) => ({
+                  ...s,
+                  assignments: s.assignments?.some(matches)
+                    ? s.assignments.filter((a) => !matches(a))
+                    : [
+                        ...(s.assignments ?? []),
+                        { id: habit.id, created: habit.createdAt, date },
+                      ],
+                }))
+              }
+            />{' '}
+            Für diesen Tag einplanen
+          </label>
+        )}
         <div className="entry-week">
           {Array.from({ length: 7 }, (_, i) => {
             const day = addDays(start, i),

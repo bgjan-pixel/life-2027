@@ -27,7 +27,7 @@ export function AppLayout({
   function group(id?: string) {
     if (space.favorites.some((f) => f === id)) return 'Favoriten'
     if (['tasks', 'calendar', 'notes'].includes(id ?? '')) return 'Organisation'
-    if (['habits', 'school', 'sport', 'reading'].includes(id ?? ''))
+    if (['habits', 'school', 'sport', 'reading','tracker'].includes(id ?? ''))
       return 'Mein Leben'
     return id === 'statistics' ? 'Analyse' : ''
   }

@@ -101,7 +101,9 @@ const migrationRegistry: Migration[] = [
   {fromVersion:4,toVersion:5,migrate:data=>data},
   {fromVersion:5,toVersion:6,migrate:data=>data},
   {fromVersion:6,toVersion:7,migrate:data=>data},
-  {fromVersion:7,toVersion:CURRENT_SCHEMA_VERSION,migrate:data=>data},
+  {fromVersion:7,toVersion:8,migrate:data=>data},
+  // Keep old sources unassigned. Only explicit account writes create scoped sources.
+  {fromVersion:8,toVersion:CURRENT_SCHEMA_VERSION,migrate:data=>data},
 ]
 
 export function migrateAppData(

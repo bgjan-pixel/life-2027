@@ -176,6 +176,20 @@ export function recover(
     )
   }
   if(purge){
+    // Keep anonymous completion facts for closed days, drop the original labels.
+    if(space.plans)space.plans=space.plans.map(plan=>({
+      ...plan,
+      tasks:plan.tasks.map(t=>selected.has(identity('task',t.id))?{...t,title:'Gelöschte Aufgabe'}:t),
+      habits:plan.habits.map(h=>{
+        if(!selected.has(identity('habit',h.id)))return h
+        const entries=new Set(h.entries)
+        for(const d of space.habitDays??[])if(d.id===h.id&&d.created===h.createdAt){
+          if(d.count)entries.add(d.date)
+          else entries.delete(d.date)
+        }
+        return {...h,name:'Gelöschter Habit',entries:[...entries]}
+      })
+    }))
     if(space.habitDays)space.habitDays=space.habitDays.filter(d=>!selected.has(identity('habit',d.id)))
     space.rules=space.rules?.filter(r=>!selected.has(identity(r.kind,r.id)))
     if(space.notices)space.notices=Object.fromEntries(Object.entries(space.notices).filter(([key])=>{

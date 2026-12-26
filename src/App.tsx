@@ -41,6 +41,7 @@ const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 )
 const TasksPage=lazy(()=>import('./pages/TasksPage').then(m=>({default:m.TasksPage})))
+const TrackerPage=lazy(()=>import('./pages/TrackerPage'))
 const HabitsPage=lazy(()=>import('./pages/HabitsPage').then(m=>({default:m.HabitsPage})))
 const StatisticsPage = lazy(() => import('./pages/StatisticsPage'))
 const SportPage = lazy(() => import('./pages/SportPage'))
@@ -384,7 +385,7 @@ function ProfileApp({ owner }: { owner: string }) {
               onNavigate={navigate}
             /></Suspense>
           )}
-          <Suspense fallback={<p role="status">Bereich wird geladen …</p>}>{page === 'habits' && (
+          <Suspense fallback={<p role="status">Bereich wird geladen …</p>}>{page==='tracker'&&<TrackerPage/>}{page === 'habits' && (
             <HabitsPage
               habits={habits}
               onSave={saveHabit}

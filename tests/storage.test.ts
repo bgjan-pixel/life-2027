@@ -1,3 +1,4 @@
+import {createTracker} from '../src/lib/trackerModel.ts'
 import {arrange,columns,identity as cardKey,intersects,screenFor} from '../src/lib/grid.ts'
 import {corrected,dayCount,recordDay,calculateHabitStreaks} from '../src/lib/habitDays.ts'
 import {calculateHabitProgress} from '../src/lib/habitCalculations.ts'
@@ -871,4 +872,38 @@ test('Wochen-, Monats- und Jahresgrenzen, Mengen und Radar berechnen denselben k
  assert.equal(habitStatistics([updated],range,now).perHabit[0].percentage,100)
  assert.equal(calculateHabitStreaks(updated,range,now).current,1)
  assert.equal(calculateHabitStreaks(corrected(h,first),range,now).current,0)
+})
+
+test('Schema 9 trennt Gast und zwei Konten inklusive Tracker, Modulquellen und Notfallkopie',()=>{
+ const disk=new MemoryStorage()
+ const guest=syntheticData(),a=crypto.randomUUID(),b=crypto.randomUUID()
+ const raw=JSON.stringify({schemaVersion:8,updatedAt:new Date().toISOString(),data:guest})
+ disk.setItem('life-2027.data.v2',raw)
+ const repo=createLocalStorageAdapter(disk)
+ assert.deepEqual(repo.loadData()?.habits,guest.habits)
+ assert.ok([...disk.values.values()].includes(raw))
+ assert.deepEqual(repo.loadData(a)?.habits,[])
+ const sa=defaults()
+ const t=createTracker('Schritte')
+ t.name='Profil A Messreihe'
+ t.entries=[{id:crypto.randomUUID(),value:123,date:'2026-04-04',note:'Nur Konto A',created:'2026-04-04T10:00:00Z',changed:'2026-04-04T10:00:00Z',zone:'Europe/Berlin'}]
+ sa.trackers=[t]
+ const personal=syntheticData()
+ personal.tasks[0].title='Aufgabe nur in A'
+ repo.saveData({...personal,spaces:{[a]:sa}},a)
+ repo.saveData({...syntheticData(),spaces:{[b]:defaults()}},b)
+ const backup=repo.exportData(a)
+ for(const copy of [repo.exportData(b),repo.exportSavedCopy(b),repo.exportData(),repo.exportSavedCopy()]){
+ assert.doesNotMatch(copy,/Nur Konto A|Profil A Messreihe|Aufgabe nur in A/)
+ }
+ assert.throws(()=>repo.importData(backup,b))
+ assert.throws(()=>repo.importData(backup))
+ assert.equal(createLocalStorageAdapter(disk).loadData(a)?.tasks[0].title,'Aufgabe nur in A')
+ repo.resetData(b)
+ assert.deepEqual(repo.loadData(a)?.spaces?.[a]?.trackers,[t])
+ repo.resetData(a)
+ assert.deepEqual(repo.loadData(a)?.habits,[])
+ repo.importData(backup,a)
+ assert.deepEqual(repo.loadData(a)?.spaces?.[a]?.trackers,[t])
+ assert.deepEqual(repo.loadData()?.habits,guest.habits)
 })

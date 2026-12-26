@@ -74,6 +74,7 @@ try {
     'Großzügig',
   )
   await button('Einstellungsbereich Dashboard').click()
+  await button('Dashboard bearbeiten').click()
   await page.locator('.settings-layout .board [data-widget]').first().waitFor()
   await button('Einstellungsbereich Allgemein').click()
   await page.getByLabel('Startansicht im Kalender').selectOption('Woche')

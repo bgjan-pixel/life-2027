@@ -1,0 +1,208 @@
+.tracker-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.tracker-wall > .card,
+.board .metric-tile {
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.tracker-panel > .metric-tile.card {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 14px 0 0;
+  margin: 0;
+}
+.tracker-panel header,
+.metric-report header,
+.track-form footer,
+.metric-log,
+.score-body,
+.metric-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tracker-panel header strong {
+  flex: 1;
+}
+.tracker-badge {
+  border-radius: 14px;
+  padding: 10px;
+  display: grid;
+  place-items: center;
+}
+.metric-report header,
+.metric-log {
+  justify-content: space-between;
+}
+.metric-tools select {
+  width: auto;
+  max-width: 100%;
+}
+.metric-report.modal,
+.track-form.modal,
+.metric-tile.card,
+.metric-open {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.metric-report.modal {
+  width: min(820px, 100%);
+  overflow-wrap: anywhere;
+}
+.track-form label,
+.grid-settings label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.track-form label:has(input[type='checkbox']),
+.grid-settings label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+}
+.track-form :is(input:not([type='checkbox']), select, textarea),
+.metric-report input[type='date'] {
+  min-width: 0;
+  width: 100%;
+}
+.track-form input[type='color'] {
+  height: 42px;
+}
+.track-form footer {
+  justify-content: flex-end;
+}
+.track-pair,
+.metric-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 12px;
+}
+.track-pair button {
+  white-space: normal;
+}
+.metric-kpis > div {
+  border-radius: 16px;
+  background: var(--paper);
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+}
+.metric-kpis strong {
+  font-size: 1.18rem;
+}
+.metric-plot {
+  height: 240px;
+  min-width: 0;
+  font-size: 0.86rem;
+}
+.metric-tile .metric-plot {
+  height: 166px;
+}
+.metric-open {
+  background: none;
+  text-align: left;
+  border: none;
+  color: var(--ink);
+  padding: 2px;
+  cursor: pointer;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.metric-open > strong {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+.metric-open progress {
+  accent-color: var(--accent);
+  width: 100%;
+}
+.metric-ring {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: min(124px, 100%);
+  aspect-ratio: 1;
+}
+.metric-ring strong {
+  display: grid;
+  place-items: center;
+  width: 84%;
+  aspect-ratio: 1;
+  background: var(--surface);
+  border-radius: 50%;
+  font-size: 1.75rem;
+}
+.score-body {
+  line-height: 1.8;
+}
+.metric-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  max-height: 360px;
+  overflow: auto;
+}
+.metric-calendar button {
+  font: inherit;
+  cursor: pointer;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 54px;
+  padding: 3px 0;
+  overflow-wrap: anywhere;
+}
+.metric-calendar button span {
+  display: block;
+  font-weight: 700;
+}
+.metric-calendar .measured {
+  background: var(--soft);
+}
+.metric-calendar button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.metric-calendar button:disabled {
+  opacity: 0.5;
+}
+.metric-log {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+@container (max-width:300px) {
+  .board .metric-tile.card {
+    padding: 10px;
+  }
+  .score-body {
+    gap: 6px;
+    line-height: 1.45;
+  }
+  .metric-ring {
+    width: 84px;
+  }
+  .metric-ring strong {
+    font-size: 1.35rem;
+  }
+}
+@media (max-width: 520px) {
+  .metric-report.modal {
+    padding: 14px;
+  }
+  .metric-calendar {
+    font-size: 0.87rem;
+  }
+  .metric-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -7,6 +7,7 @@ import {
   useState,
   type SetStateAction,
 } from 'react'
+import {preservePlan} from '../lib/score'
 import { withRule } from '../lib/alerts'
 import { defaults, type Rule, type Space } from '../lib/personal'
 import { appStorage } from '../lib/storage'
@@ -100,7 +101,7 @@ export function usePersonalSpace(owner: string) {
       if (rule) result.space = withRule(result.space, rule)
       const next = {
         data: result.data,
-        space: { ...result.space, revision: before.space.revision + 1 },
+        space: { ...preservePlan(before.data,result.data,result.space), revision: before.space.revision + 1 },
       }
       const actions = log ? changes(before, next) : []
       appStorage.commitProfile(owner, {

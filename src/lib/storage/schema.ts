@@ -2,7 +2,7 @@ import {ownerSchema,spaceSchema} from '../personal.ts'
 import {normalizeCompletionDate} from '../readingCalculations.ts'
 import { z } from 'zod'
 
-export const CURRENT_SCHEMA_VERSION = 8
+export const CURRENT_SCHEMA_VERSION = 9
 export const LEGACY_SCHEMA_VERSION = 1
 
 const dateKeySchema = z
@@ -415,8 +415,7 @@ const removed=z.discriminatedUnion('kind',[
 ])
 const removedRow=z.object({deletedAt:z.iso.datetime(),row:removed}).strict()
 export type Removed=z.infer<typeof removedRow>
-const storedSpace=spaceSchema.extend({removed:z.array(removedRow).refine(rows=>new Set(rows.map(r=>r.row.kind+':'+r.row.value.id)).size===rows.length).optional()})
-export const appDataSchema = z
+const sourceSchema = z
   .object({
     habits: z.array(habitSchema),
     tasks: z.array(taskSchema),
@@ -425,14 +424,22 @@ export const appDataSchema = z
     sportActivities: z.array(sportActivitySchema),
     school: schoolDataSchema,
     reading: readingDataSchema,
-    spaces:z.record(ownerSchema,storedSpace).optional(),
     settings: z.record(z.string(), z.unknown()).optional(),
   })
   .strict()
 
+const planVersion=z.object({
+ until:dateKeySchema,
+ tasks:z.array(taskSchema.pick({id:true,title:true,dueDate:true,recurrence:true,completionHistory:true,createdAt:true})),
+ habits:z.array(habitSchema.pick({id:true,name:true,isArchived:true,startDate:true,frequencyHistory:true,entries:true,createdAt:true}))
+}).strict()
+export type PlanVersion=z.infer<typeof planVersion>
+const storedSpace=spaceSchema.extend({plans:z.array(planVersion).refine(rows=>rows.every((r,i)=>!i||rows[i-1].until<r.until)).optional(),sources:sourceSchema.optional(),removed:z.array(removedRow).refine(rows=>new Set(rows.map(r=>r.row.kind+':'+r.row.value.id)).size===rows.length).optional()})
+export const appDataSchema=sourceSchema.extend({spaces:z.record(ownerSchema,storedSpace).optional()})
+
 export const storageEnvelopeSchema = z
   .object({
-    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5),z.literal(6),z.literal(7),z.literal(CURRENT_SCHEMA_VERSION)]),
+    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5),z.literal(6),z.literal(7),z.literal(8),z.literal(CURRENT_SCHEMA_VERSION)]),
     updatedAt: isoDateTimeSchema,
     data: appDataSchema,
   })
@@ -440,7 +447,7 @@ export const storageEnvelopeSchema = z
 
 export const backupEnvelopeSchema = z
   .object({
-    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5),z.literal(6),z.literal(7),z.literal(CURRENT_SCHEMA_VERSION)]),
+    schemaVersion: z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5),z.literal(6),z.literal(7),z.literal(8),z.literal(CURRENT_SCHEMA_VERSION)]),
     exportedAt: isoDateTimeSchema,
     data: appDataSchema,
   })
@@ -560,6 +567,7 @@ export function parseAppData(input: unknown): AppData {
 }
 function checkRelationships(data:AppData):AppData{
   const issues = relationshipIssues(data)
+  for(const profile of Object.values(data.spaces??{}))if(profile.sources)issues.push(...relationshipIssues(profile.sources))
   if (issues.length > 0) {
     throw new DataValidationError(issues.join('; '))
   }
@@ -576,7 +584,7 @@ export function parseStorageEnvelope(input: unknown): StorageEnvelope {
   }
 
   const version = (input as { schemaVersion?: unknown }).schemaVersion
-  if (version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== CURRENT_SCHEMA_VERSION) {
+  if (version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7 && version !== 8 && version !== CURRENT_SCHEMA_VERSION) {
     if (typeof version === 'number') {
       throw new UnknownSchemaVersionError(version)
     }
@@ -625,7 +633,7 @@ export function parseBackupEnvelope(input: unknown): {
     }
   }
 
-  if (version === 2 || version === 3 || version === 4 || version === 5 || version === 6 || version === 7 || version === CURRENT_SCHEMA_VERSION) {
+  if (version === 2 || version === 3 || version === 4 || version === 5 || version === 6 || version === 7 || version === 8 || version === CURRENT_SCHEMA_VERSION) {
     const backup = backupEnvelopeSchema.parse(input)
     return {
       schemaVersion: version,

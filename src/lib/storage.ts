@@ -1,4 +1,4 @@
-import { ownerSchema, type Space } from './personal.ts'
+import { defaults, ownerSchema, type Space } from './personal.ts'
 import {
   CURRENT_SCHEMA_VERSION,
   DataValidationError,
@@ -200,17 +200,26 @@ export class LocalStorageAdapter implements AppStorage {
   loadData(owner = 'guest'): AppData | null {
     this.initialize()
     if (this.isBlocked() || !this.currentData) return null
-    const { spaces, ...shared } = this.currentData
-    const space = spaces?.[ownerSchema.parse(owner)]
-    return space ? { ...shared, spaces: { [owner]: space } } : shared
+    return this.scoped(this.currentData,owner)
+  }
+
+  private scoped(data: AppData, owner:string):AppData {
+    const {spaces,...legacy}=data
+    const profile=spaces?.[ownerSchema.parse(owner)]
+    const local=owner==='guest'?legacy:profile?.sources??emptyAppData()
+    if(!profile)return local
+    const space={...profile}
+    delete space.sources
+    return {...local,spaces:{[owner]:space}}
   }
 
   private mergeOwner(data: AppData, owner: string, reset = false): AppData {
     ownerSchema.parse(owner)
     if (Object.keys(data.spaces ?? {}).some((key) => key !== owner))
       throw Error('Diese Sicherung gehört zu einem anderen Profil.')
-    const latest = readCentralEnvelope(this.storage)?.envelope.data.spaces
-    const spaces = { ...latest }
+    const stored=readCentralEnvelope(this.storage)?.envelope.data??emptyAppData()
+    const spaces = { ...stored.spaces }
+    if(data.spaces?.[owner]?.sources)throw Error('Interne Profilstruktur ist kein Importformat.')
     if (reset) delete spaces[owner]
     else if (data.spaces?.[owner]) {
       if (
@@ -220,7 +229,12 @@ export class LocalStorageAdapter implements AppStorage {
         throw Error('Anderer Tab hat Änderungen gespeichert. Bitte neu laden.')
       spaces[owner] = data.spaces[owner]
     }
-    const result = { ...data }
+    const result = owner==='guest'?{...data}:{...stored}
+    if(owner!=='guest'&&!reset){
+      const sources={...data}
+      delete sources.spaces
+      spaces[owner]={...(spaces[owner]??defaults()),sources}
+    }
     if (Object.keys(spaces).length) result.spaces = spaces
     else delete result.spaces
     return result
@@ -246,7 +260,7 @@ export class LocalStorageAdapter implements AppStorage {
     )
       return
     this.currentData = latest
-    return space
+    return this.scoped(latest,owner).spaces?.[owner]
   }
 
   commitProfile(owner: string, data: AppData) {
@@ -270,7 +284,7 @@ export class LocalStorageAdapter implements AppStorage {
     if ((latest?.spaces?.[owner]?.revision ?? 0) + 1 !== next.revision)
       throw Error('Veraltete Version')
     this.saveData(
-      { ...(latest ?? emptyAppData()), spaces: { [owner]: next } },
+      { ...this.scoped(latest??emptyAppData(),owner), spaces: { [owner]: next } },
       owner,
     )
   }
@@ -365,9 +379,7 @@ export class LocalStorageAdapter implements AppStorage {
     const saved = readCentralEnvelope(this.storage)?.envelope
     if (!saved || saved.schemaVersion !== CURRENT_SCHEMA_VERSION)
       throw new StorageUnavailableError('Kein aktueller, geprüfter Speicherstand vorhanden.')
-    const { spaces, ...shared } = saved.data
-    const profile = spaces?.[owner]
-    return serializeBackup(profile ? { ...shared, spaces: { [owner]: profile } } : shared)
+    return serializeBackup(this.scoped(saved.data,owner))
   }
 
   exportData(owner = 'guest'): string {
@@ -392,7 +404,7 @@ export class LocalStorageAdapter implements AppStorage {
 
   previewImport(text: string, owner = 'guest'): BackupPreview {
     const preview = parseBackupText(text)
-    if (Object.keys(preview.data.spaces ?? {}).some((key) => key !== owner))
+    if (preview.data.spaces?.[owner]?.sources || Object.keys(preview.data.spaces ?? {}).some((key) => key !== owner))
       throw Error('Diese Sicherung gehört zu einem anderen Profil.')
     return preview
   }

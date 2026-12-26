@@ -727,3 +727,11 @@ Unter Habits → Einträge über das Datum zu einer beliebigen gültigen Woche w
 Ältere Tracker bleiben browserweit gemeinsam. Die Korrekturen in Space.habitDays sind profilspezifisch und im Export enthalten. Die Cloud-Vorschau bricht bei noch nicht abbildbaren Korrekturen explizit ab. Ein Lesegerät mit altem, strengem Schema kann neue optionale Felder ablehnen. Beim Import die aktuelle Version verwenden. Keine automatische Cloud-Übertragung.
 
 Prüfstand mit 143 lokalen Tests, TypeScript, Linter und Produktionsbuild. Edge-Skripte unter .local-checks mit node ausführen. spatial.mjs prüft Altlayout, Maus, emulierte Touch-Eingaben, Neuanordnung, Kollisionen, Entwurfsaktionen, Navigation, Offline-Nachtrag und Zielbearbeitung bei 375, 768 und 1280 CSS-Pixeln. board.mjs, goal.mjs, journeys.mjs, statistics.mjs, fields.mjs, backup.mjs und recovery.mjs ergänzen die Regression. Keine physischen Geräte oder reale Cloud-Synchronisierung geprüft.
+
+## Arbeitspaket B · Daily Score und Tracker
+
+**Aktueller Stand mit Schema 9.** Der bislang gemeinsame Modulbestand bleibt im Gastbereich. Lokale Konten erhalten getrennte Quellen. Bestehende persönliche Profiloptionen bleiben erhalten. Frühere Aussagen zum gemeinsamen Bestand beziehen sich auf ältere Versionen. Vor einem Gerätewechsel die Sicherung des richtigen Profils exportieren. Es gibt noch keine Cloud-Synchronisierung.
+
+Über Tracker → Tracker hinzufügen lassen sich 13 Vorlagen auswählen. Der Klick auf eine Kachel öffnet Verlauf, Kalender und Kennzahlen. Im Dashboard können mehrere Karten desselben Trackers unterschiedliche Zeiträume, Diagramme und Schnelleingaben verwenden. Über Habits → Einträge lassen sich flexible Habits einem Tag zuweisen.
+
+[Bedienung, Berechnungsregeln, Kontotrennung und Grenzen](docs/ARBEITSPAKET_B.md). 156 lokale Tests bestanden, TypeScript, Linter und Produktionsbuild erfolgreich. Die lokale Edge-Abnahme umfasst Tracker bei 375, 768 und 1280 CSS-Pixeln, eine zusätzliche Prüfung von 192 Ansichten und 3184 Feldprüfungen. Keine physische Geräteabnahme. Die isolierten SQL-Proben 001–011 betreffen das bisherige Cloud-Modell.

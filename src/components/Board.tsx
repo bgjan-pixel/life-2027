@@ -1,3 +1,6 @@
+import { MetricTile } from './MetricViews'
+import { Choices } from './TrackerForms'
+import { forms } from '../lib/trackerModel'
 import { ModalLayer } from './ModalLayer'
 import { PageHeader } from '../components/PageHeader'
 import {
@@ -40,7 +43,7 @@ export function Board({
   cards,
   children,
 }: {
-  cards?: Record<Widget, ReactNode>
+  cards?: Partial<Record<Widget, ReactNode>>
   children?: ReactNode
 }) {
   const { space, update } = useSpace()
@@ -54,7 +57,11 @@ export function Board({
   const hasCards = !!cards
   const editing = !!draft
   const layout = draft ?? space.layout ?? standard
+  const trackers = (space.trackers ?? []).filter(
+    (t) => t.visible && !t.archived,
+  )
   const available = [
+    'score',
     'timer',
     'year',
     'stars',
@@ -63,10 +70,19 @@ export function Board({
       .flatMap((e) => e.widgets),
   ]
   const visible = layout
-    .filter((c) => available.includes(c.id) && c.visible !== false)
+    .filter(
+      (c) =>
+        available.includes(c.id) &&
+        c.visible !== false &&
+        (c.id !== 'metric' ||
+          trackers.some((t) => t.id === c.settings?.tracker)),
+    )
     .sort((a, b) => Number(b.pinned) - Number(a.pinned))
   const addable = (Object.keys(labels) as Widget[]).filter(
-    (id) => available.includes(id) && !visible.some((c) => c.id === id),
+    (id) =>
+      id !== 'metric' &&
+      available.includes(id) &&
+      !visible.some((c) => c.id === id),
   )
   const n = columns[screen]
   const boxes = arrange(visible, screen, drag, heights)
@@ -211,6 +227,46 @@ export function Board({
         <section className="card studio grid-studio">
           <h2>Widgets hinzufügen</h2>
           <div className="note-tools">
+            {available.includes('metric') &&
+              trackers.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() =>
+                    change([
+                      ...layout,
+                      {
+                        ...widget('metric'),
+                        instance: crypto.randomUUID(),
+                        settings: {
+                          tracker: t.id,
+                          period: 'today',
+                          form: 'value',
+                        },
+                      },
+                    ])
+                  }
+                >
+                  + {t.name}
+                </button>
+              ))}
+            {available.includes('metric') &&
+              layout
+                .filter(
+                  (c) =>
+                    c.id === 'metric' &&
+                    c.visible === false &&
+                    trackers.some((t) => t.id === c.settings?.tracker),
+                )
+                .map((c) => (
+                  <button
+                    key={identity(c)}
+                    onClick={() => patch(c, { visible: true })}
+                  >
+                    Wieder anzeigen ·{' '}
+                    {c.settings?.title ||
+                      trackers.find((t) => t.id === c.settings?.tracker)?.name}
+                  </button>
+                ))}
             {addable.map((id) => (
               <button
                 key={id}
@@ -270,8 +326,12 @@ export function Board({
         >
           {visible.map((c, i) => {
             const key = identity(c),
-              label = labels[c.id],
+              tracker = trackers.find((t) => t.id === c.settings?.tracker),
+              label = tracker?.name ?? labels[c.id],
               b = boxes.get(key)!
+            const configure = (
+              changes: Partial<NonNullable<Card['settings']>>,
+            ) => patch(c, { settings: { ...c.settings, ...changes } })
             return (
               <div
                 key={key}
@@ -307,7 +367,11 @@ export function Board({
                     <strong>{c.settings.title}</strong>
                   )}
                   <div data-content={key}>
-                    {cards?.[c.id] ?? <p>{label}</p>}
+                    {cards && (c.id === 'score' || c.id === 'metric') ? (
+                      <MetricTile t={tracker} settings={c.settings} />
+                    ) : (
+                      (cards?.[c.id] ?? <p>{label}</p>)
+                    )}
                   </div>
                 </div>
                 {editing && (
@@ -323,6 +387,93 @@ export function Board({
                   <ModalLayer title={label} close={() => select('')}>
                     <section className="modal grid-settings">
                       <h2>{label}</h2>
+                      {tracker && (
+                        <>
+                          <label>
+                            Tracker
+                            <select
+                              value={tracker.id}
+                              onChange={(e) =>
+                                configure({ tracker: e.target.value })
+                              }
+                            >
+                              {trackers.map((t) => (
+                                <option key={t.id} value={t.id}>
+                                  {t.name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            Zeitraum
+                            <select
+                              aria-label="Zeitraum"
+                              value={c.settings?.period ?? 'today'}
+                              onChange={(e) =>
+                                configure({
+                                  period: e.target.value as NonNullable<
+                                    Card['settings']
+                                  >['period'],
+                                })
+                              }
+                            >
+                              <Choices
+                                items={{
+                                  today: 'Heute',
+                                  week: 'Woche',
+                                  month: 'Monat',
+                                  year: 'Jahr',
+                                }}
+                              />
+                            </select>
+                          </label>
+                          <label>
+                            Darstellung
+                            <select
+                              aria-label="Darstellung"
+                              value={c.settings?.form ?? 'value'}
+                              onChange={(e) =>
+                                configure({
+                                  form: e.target.value as keyof typeof forms,
+                                })
+                              }
+                            >
+                              <Choices items={forms} />
+                            </select>
+                          </label>
+                          {(
+                            [
+                              'average',
+                              'total',
+                              'daily',
+                              'target',
+                              'quick',
+                            ] as const
+                          ).map((field, index) =>
+                            field === 'quick' &&
+                            tracker.source !== 'manual' ? null : (
+                              <label key={field}>
+                                <input
+                                  type="checkbox"
+                                  checked={!!c.settings?.[field]}
+                                  onChange={() =>
+                                    configure({ [field]: !c.settings?.[field] })
+                                  }
+                                />
+                                {
+                                  [
+                                    'Durchschnitt',
+                                    'Gesamtwert',
+                                    'Tageswert',
+                                    'Ziellinie',
+                                    'Schnelleingabe',
+                                  ][index]
+                                }
+                              </label>
+                            ),
+                          )}
+                        </>
+                      )}
                       <label>
                         Titel
                         <input
