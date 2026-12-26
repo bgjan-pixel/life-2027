@@ -207,3 +207,22 @@ Die Ausgangslage mit 20 Tabellen und 14 Beziehungen ist historisch. Jetzt 25 Tab
 | T735-QA | Reale Benutzerisolation und Aufräumen | 7.3.5 | P0 | 1–2 | T735-ST, Testfreigabe | Harness vorbereitet |
 
 Abnahme DB bei abgeglichenem Inventar, erhaltenen Beziehungen und nachgewiesener Rücksicherung. Storage bei wirksamen Typ-, Größen- und Pfadgrenzen, verweigertem Fremdzugriff und bestätigter Löschung. QA bei nachgewiesener Isolation aller Tabellen und Verweise, identischen lokalen IDs ohne Konflikte und vollständig wiederhergestellten Testkonten.
+
+## Life Analytics · verbindlicher Anforderungskatalog
+
+[Technische Spezifikation samt Teilanforderungen und Testmatrix](docs/PHASE_8_SPECIFICATION.md). Die IDs LA80–LA89 unterscheiden die neuen Pakete von bisherigen 8.x-Einträgen. Aufwand in Personentagen. Für alle gelten T735 und T74 als Vorbedingungen sowie die phasenweise Einzelabnahme. Die letzte Spalte ergänzt die vollständigen Kriterien der jeweiligen Spezifikation.
+
+| ID | Bereich und Ziel | Phase | Priorität | Aufwand | Voraussetzung | Stand | Abnahme |
+|---|---|---|---|---|---|---|---|
+| LA80 | Jahresleseziel · ReadingPage und ModalLayer anpassen, Zielberechnung unverändert lassen | 8.0 | P1 | 2–4 | T74 | geplant, gesperrt | Historische Jahre, optionales Seitenziel, Abbrechen, Fokus und Speichern auf Mobilgerät prüfen |
+| LA81 | Daily Score · Tagesplanung versionieren, Berechnung testen, Ring, Details und Verlauf anbinden | 8.1 | P1 | 10–17 | LA80 | geplant, gesperrt | 8/10 ergibt 80, kein Plan bleibt leer, nachträgliche Korrektur genau einmal, alte Tage bleiben stabil |
+| LA82 | Universelle Tracker · Konfiguration und Zielhistorie, Eingaben, Verwaltung, Schlaf und Bildschirmzeit | 8.2 | P1 | 16–26 | LA81 | geplant, gesperrt | Alle Vorlagen, Typen und Aggregationen, Nullwerte, Zeitwechsel und vollständiger Import-Rundlauf |
+| LA83 | Modulquellen · Quellenadapter für Sport, Schule, Fokus, Lesen, Aufgaben und Habits | 8.3 | P1 | 8–14 | LA82 | geplant, gesperrt | Abgleich mit Originalen, keine Kopien, doppelte Zeiten oder erfundenen Seitenwerte |
+| LA84 | Life Analytics · StatisticsPage um Zeiträume, Kennzahlen, Diagramme und Vergleiche erweitern | 8.4 | P1 | 11–19 | LA83, F08 | geplant, gesperrt | Lücken, Einheiten, Vergleichsbasis, Bedienung per Tastatur und Touch geprüft |
+| LA85 | Dashboard · Board auf Instanzen migrieren, Bibliothek, Bearbeitungsmodus und Schnelleingabe ergänzen | 8.5 | P1 | 12–21 | LA84 | geplant, gesperrt | Zwei Instanzen unabhängig, Layout nach Offline-Konflikt, Login und Restore erhalten |
+| LA86 | Weekly Recap · Wochenaggregation, Ansicht, Archiv, Vergleich und Korrekturen | 8.6 | P1 | 9–16 | LA85 | geplant, gesperrt | Genau ein Rückblick je Woche, 590/7 gerundet 84, Version und Lesestatus nachvollziehbar |
+| LA87 | Recap-Termine · Zeitplanung, In-App-Zustellung und vorhandene Kanäle verbinden | 8.7 | P1 | 6–11 | LA86 | geplant, gesperrt | Montag 08 Uhr, alternative Termine, Zeitwechsel, Ruhezeiten, Offline-Nachholung ohne Duplikate |
+| LA88 | Teilen · Auswahl, Vorschau, lokale Bildausgabe und systemseitiges Teilen | 8.8 | P1 | 6–11 | LA87 | geplant, gesperrt | PNG 9:16 und 1:1, sensible Felder standardmäßig aus, Abbruch ohne Übertragung |
+| LA89 | Gesamtabnahme · Navigation, Sicherheit, Datenkonsistenz, Zugriff, Performance und UX prüfen | 8.9 | P0 | 10–18 | LA88, UX01, UX02 | geplant, gesperrt | Gesamte Testmatrix dokumentiert, keine offenen kritischen Fehler, Gerätebefunde getrennt |
+
+UX01 bei 1daefba erneut geprüft. fields.mjs meldet im lokalen Edge-Build über alle geprüften Ansichten 3184 Feldprüfungen ohne geometrischen Befund einschließlich Login, Registrierung, Passwort vergessen und Reset. Rahmenkontrast und reale Bildschirmtastaturen bleiben Teil der UX-Abnahme. Kein neuer reproduzierbarer Defekt.

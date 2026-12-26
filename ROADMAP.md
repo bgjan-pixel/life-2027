@@ -411,3 +411,26 @@ Nächster Abnahmeschritt U07 ist ein Durchlauf auf einem physischen Smartphone m
 ## 7.3.5 – aktuelle Entscheidung
 
 Lokale Umstellung der 17 globalen Schlüssel und Erweiterung auf 25 Tabellen und 20 fachliche Beziehungen isoliert bestanden. [Reihenfolge und Freigabegrenzen](supabase/PHASE_735.md). 7.3.5 bleibt offen. Zuerst 001–008 mit dem realen Inventar abgleichen, Sicherung und Restore prüfen, fehlende Schritte bis 010 einzeln freigeben, danach privaten Bucket und 011 kontrollieren. Reale RLS- und Storage-Abnahme mit synthetischen Konten ausstehend. Erst anschließend 7.4 mit Lokalisierung der Altbestände je Konto, Konfliktbehandlung und Offline-Abgleich beginnen. Keine Veröffentlichung oder native Integration.
+
+## Verbindliche Reihenfolge ab 1daefba · Life Analytics
+
+7.3.5 vollständig abnehmen → 7.4 vollständig abnehmen → 8.0 bis 8.9 einzeln freigeben. Alle Anforderungen und Abnahmefälle der [technischen Spezifikation](docs/PHASE_8_SPECIFICATION.md) sind Teil dieser Roadmap. Aufwand in Personentagen für eine Person einschließlich lokaler Tests und Dokumentation. Keine Implementierungsfreigabe.
+
+1. T735-DB, T735-ST und T735-QA gemäß [Betriebsanleitung](supabase/PHASE_735.md). Kein automatischer Übergang bei erfolgreicher lokaler Probe.
+2. T74 in vier Schritten. Erst Gast, Altbestand und Konten trennen, dann Repository und dauerhafte Offline-Warteschlange absichern, anschließend Pull, Konflikte und Löschungen integrieren, zuletzt Kontowechsel, zwei Geräte und Wiederherstellung abnehmen. Schätzung 15–30 Tage aus dem Backlog bei Freigabe mit der geprüften Serverstruktur neu bewerten.
+3. Je Phase die unten verlinkten Anforderungen und jeweiligen Backlog-Kriterien abnehmen. Nach jeder Phase anhalten.
+
+| Phase | ID | Arbeitsschritt | Tage |
+|---|---|---|---|
+| 8.0 · Jahresleseziel | LA80 | ReadingPage und ModalLayer anpassen, Zielberechnung unverändert lassen | 2–4 |
+| 8.1 · Daily Score | LA81 | Tagesplanung versionieren, Berechnung testen, Ring, Details und Verlauf anbinden | 10–17 |
+| 8.2 · Universelle Tracker | LA82 | Konfiguration und Zielhistorie, Eingaben, Verwaltung, Schlaf und Bildschirmzeit | 16–26 |
+| 8.3 · Modulquellen | LA83 | Quellenadapter für Sport, Schule, Fokus, Lesen, Aufgaben und Habits | 8–14 |
+| 8.4 · Life Analytics | LA84 | StatisticsPage um Zeiträume, Kennzahlen, Diagramme und Vergleiche erweitern | 11–19 |
+| 8.5 · Dashboard | LA85 | Board auf Instanzen migrieren, Bibliothek, Bearbeitungsmodus und Schnelleingabe ergänzen | 12–21 |
+| 8.6 · Weekly Recap | LA86 | Wochenaggregation, Ansicht, Archiv, Vergleich und Korrekturen | 9–16 |
+| 8.7 · Recap-Termine | LA87 | Zeitplanung, In-App-Zustellung und vorhandene Kanäle verbinden | 6–11 |
+| 8.8 · Teilen | LA88 | Auswahl, Vorschau, lokale Bildausgabe und systemseitiges Teilen | 6–11 |
+| 8.9 · Gesamtabnahme | LA89 | Navigation, Sicherheit, Datenkonsistenz, Zugriff, Performance und UX prüfen | 10–18 |
+
+**Bestandsschutz.** Die bisherigen 8.1A–F bleiben über F01–F08 und UX01/02 referenzierbar. Offene Arbeiten dort werden mit den passenden LA-Aufgaben abgeglichen. Die früheren 8.2 und 8.3 heißen in neuen Verweisen WEB und PWA. T75 bleibt als Sicherheits- und Datenschutzarbeit vor öffentlichem Betrieb bestehen. Sicherheitsanforderungen gelten schon während der Entwicklung. WEB → PWA → 9.1–9.4 bleiben eigene spätere Freigaben nach der Gesamtintegration und den jeweils relevanten Sicherheitsprüfungen. Lokale „Abschnitte 8 und 9“ bezeichnen die frühere Erinnerungs- und UX-Arbeit. Persönliche Ziele bleiben zurückgestellt.

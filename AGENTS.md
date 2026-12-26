@@ -219,3 +219,7 @@ Bei Änderungen an Erinnerungen alerts.mjs und delivery.mjs unter .local-checks 
 ## Phase 7.3.5 – lokaler Prüfstand
 
 [Verbindlicher Prüfablauf](supabase/PHASE_735.md). 001–008 unverändert lassen. Für Änderungen an Tabellen, Schlüsseln oder Policies sowohl verify.mjs als auch phase735.mjs unter .local-checks ausführen. Typen nur aus geprüftem isoliertem Katalog erzeugen. Einen passenden Profilnamen oder eine UUID nie als Nachweis für die Zuordnung gemeinsam gespeicherter Alttracker verwenden. Keine Vorschau an die UI oder einen automatischen Upload anschließen. Reale Migrationen, Bucket und Integrationstests benötigen gesonderte Freigaben. 7.4 bleibt gesperrt.
+
+## Arbeitsfolge für Life Analytics
+
+Zuerst T735 einschließlich realer Sicherheitsabnahme, dann T74 einschließlich lokaler Kontotrennung, erst danach LA80 bis LA89 laut [Spezifikation](docs/PHASE_8_SPECIFICATION.md). Vor jeder Implementierungsphase Stand, Wiederverwendung, Abhängigkeiten, Risiken, Datenmodell und Migrationen prüfen, konkreten Plan vorlegen und ausdrückliche Freigabe abwarten. Nach jeder Phase Tests, TypeScript, Lint, Build, Browser, Datenintegrität und Sicherheit prüfen, dokumentieren, in Git sichern und mit offenen Fällen berichten. Danach auf die nächste Freigabe warten. Reale Eingriffe und Veröffentlichungen brauchen separate Zustimmung. Keine kostenpflichtigen Dienste oder Monetarisierung. Bestehende Funktionen erhalten. Keine zweiten Dashboard-, Statistik-, Timer- oder Benachrichtigungssysteme.
