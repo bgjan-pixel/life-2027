@@ -37,14 +37,10 @@ optimiert.
 
 ## Design
 
-- Pastell-Lila-Palette:
-  - Pearl `#F8F6FB`
-  - Soft Lilac `#EBE5F3`
-  - Lavender `#D4C5E2`
-  - Dusty Purple `#AA96C1`
-  - Muted Plum `#78668E`
-  - Dunkle Schrift `#51435F`
-  - Kartenhintergrund `#FFFFFF`
+- Die zwölf Paletten in src/ui.css sind maßgeblich. Pastell-Lila bleibt Standard.
+- Für neue Komponenten die semantischen Variablen verwenden. Individuelle Farben
+  erhalten und auf Vollflächen mit iconInk kombinieren. Die lokale variable
+  Plus Jakarta Sans und die drei Profildichten berücksichtigen.
 - Abgerundete Karten, dezente Schatten, viel Freiraum
 - Gute Lesbarkeit und moderne Typografie
 - Keine grellen Farben oder Farbverläufe
@@ -212,3 +208,10 @@ Statistikrouten über die Modulregistrierung auflösen. Die globale Ansicht und 
 ### Nachprüfung der Abschnitte 8 und 9
 
 Bei Änderungen an Erinnerungen alerts.mjs und delivery.mjs unter .local-checks ausführen. Die Terminvorschau hängt vom lokalen Kalendertag ab, die Zustellung von der aktuellen Uhrzeit. Bei Formularänderungen fields.mjs und quality.mjs prüfen. Bei Speicheränderungen backup.mjs und recovery.mjs ergänzend ausführen. Eine Dateirettung bei Schreibsperre muss rein lesend bleiben und die Profilgrenze beachten. Browserfenster mit mobilen Abmessungen separat von echten Gerätetests dokumentieren.
+
+## UI/UX-Nachprüfung
+
+- Gemeinsame Komponenten PageHeader, MoreActions, EmptyState und ModalLayer nutzen. Tägliche Aktionen direkt erreichbar lassen.
+- Profilfelder calendarView, density, collapsed, timetableMode und weeks[Montag].goals bleiben optional. Freitext in goal erhalten. Den Stundenplan über alternating und schoolWeek auswerten. Beim Modellwechsel keine Zuordnungen umschreiben.
+- Nach dem Build zusätzlich .local-checks/polish.mjs ausführen und die erzeugten PNGs in dist prüfen. Nur synthetische Daten verwenden. Screenshots bleiben lokal. performance.mjs allein starten.
+- Physische Geräte und reale Screenreader stehen weiterhin aus. Die Sicherheitsgrenzen der Abschnitte 8 und 9 bleiben bestehen.

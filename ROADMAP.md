@@ -401,3 +401,9 @@ Die Statistikansichten nutzen gemeinsame Zeiträume, Berechnungen und Karten. De
 Beide Abschnitte bleiben bis zur jeweiligen Abnahme offen. Für Abschnitt 8 sind die lokalen Funktionen einschließlich Fokusstatistik, Serienzuordnung und Schutz vor mehrfacher Zustellung mit Web Locks vorhanden. Ausstehend sind echte Berechtigungen, Signale, Sperre und Wiederaufnahme auf Zielgeräten. PWA-Push und native Terminplanung folgen erst mit der jeweiligen Plattformintegration.
 
 Abschnitt 9 umfasst jetzt zusätzlich Feldprüfungen in Hoch- und Querformat, Tastaturwechsel in der Suche und Dateirettung bei vollem Speicher. Offen bleiben die vollständige Barrierefreiheitsprüfung einschließlich Screenreader, reale Bildschirmtastaturen, sichere Bildschirmränder und langsame Hardware. Die Freigabegrenzen und die Reihenfolge 7.3.5 vor 7.4 bleiben bestehen.
+
+## UI/UX nach Abschnitt 9 · lokale Umsetzung und laufende Abnahme
+
+Ausgangsstand 841133f mit 133 Tests. Die lokalen Schritte sind in 50cd691 (Paletten und Schrift), 654ce5c (Navigation), 4c19b04 (Kalender und Schule), 3d233b6 (Statistiken) und 967de23 (Nacharbeit nach Sichtprüfung) gesichert. Prüfszenarien und Dokumentation folgen im gemeinsamen Abschlusscommit. Technischer Stand und Messwerte stehen in README.md.
+
+Nächster Abnahmeschritt U07 ist ein Durchlauf auf einem physischen Smartphone mit eingeblendeter Tastatur. Zuerst ein Wochenziel bearbeiten, die Tagesdetails öffnen und die Einstellungen mit Screenreader bedienen. Danach die Kalender- und Diagrammansicht auf langsamer Hardware prüfen. Offene Fälle aus Abschnitt 8 und 9 bleiben bestehen. Keine Freigabe zur Veröffentlichung, zur Synchronisierung oder für reale Migrationen. Persönliche Jahresziele bleiben zurückgestellt.

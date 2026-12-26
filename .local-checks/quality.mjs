@@ -80,7 +80,14 @@ try {
             nav = document.querySelector('.bottom-nav')?.getBoundingClientRect()
           return {
             wide: document.documentElement.scrollWidth - innerWidth,
-            overlap: !!(q && nav?.height && q.bottom > nav.top),
+            overlap: !!(
+              q &&
+              nav?.height &&
+              q.bottom > nav.top &&
+              q.top < nav.bottom &&
+              q.left < nav.right &&
+              q.right > nav.left
+            ),
             missing,
           }
         })
@@ -120,9 +127,13 @@ try {
       ])
       assert.deepEqual(actual, [theme, mode === 'Hell' ? 'light' : 'dark'])
       const contrast = await page.evaluate(() => {
+        const ctx = document
+          .createElement('canvas')
+          .getContext('2d', { willReadFrequently: true })
         function luminance(color) {
-          const rgb = color
-            .match(/\d+/g)
+          ctx.fillStyle = color
+          ctx.fillRect(0, 0, 1, 1)
+          const rgb = Array.from(ctx.getImageData(0, 0, 1, 1).data)
             .slice(0, 3)
             .map((v) => Number(v) / 255)
             .map((v) =>
@@ -155,11 +166,29 @@ try {
           getComputedStyle(field, '::placeholder').color,
         ]) {
           const ink = luminance(color)
-          ratios.push((Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05))
+          ratios.push(
+            (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05),
+          )
+        }
+        const root = getComputedStyle(document.documentElement)
+        const token = (k) => luminance(root.getPropertyValue('--' + k).trim())
+        for (const [text, background] of [
+          ['ink', 'paper'],
+          ['hint', 'paper'],
+          ['axis', 'surface'],
+          ['chart', 'surface'],
+          ['ink', 'soft'],
+          ['on-accent', 'accent'],
+          ['error', 'surface'],
+          ['success', 'surface'],
+        ]) {
+          const a = token(text),
+            b = token(background)
+          ratios.push((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))
         }
         return ratios
       })
-      if (contrast.some((c) => c < 4.5))
+      if (contrast.some((c, i) => c < (i === 4 ? 3 : 4.5)))
         issues.add(theme + ' ' + mode + ' ' + contrast.map((c) => c.toFixed(2)))
     }
   }

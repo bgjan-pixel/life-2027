@@ -664,3 +664,44 @@ Grundlage sind die Anforderungsliste der Nachprüfung und die Projektunterlagen.
 **Prüfergebnis.** 133 lokale Tests bestanden ohne Auslassungen, ebenso Lint, TypeScript, Produktionsbuild und PGlite mit 001 bis 008. Alle 14 funktionalen Edge-Skripte bestanden im Verlauf der Prüfung. Die zunächst fehlende Beschriftung der Buchsuche wurde ergänzt und fields.mjs anschließend erfolgreich wiederholt. Die 3.200 Kontrollen zählen wiederholte Prüfungen von Feldern und Absendeelementen in 21 Abläufen, acht Breiten und zwei Fensterformaten. Geprüft werden unter anderem Beschriftung, Breite und Erreichbarkeit der Mitte nach Scrollen. quality.mjs prüft zusätzlich 176 Ansichten, Tab und Umschalt+Tab in der Suche sowie Kontraststichproben einschließlich Feldrand und Platzhalter in zwölf Designkombinationen. Keine vollständige WCAG- oder Geräteabnahme.
 
 **Einzelmessung.** performance.mjs ohne parallele Browserläufe ergab als Median über drei Durchläufe 19 ms für den leeren Start, 913 ms für Aufgaben, 909 ms für Lesen, 421 ms für Kalender, 908 ms für Statistik und 31 ms für Suche. Die Messung belegt keinen wesentlichen Geschwindigkeitsgewinn beim Laden großer Bestände. Langsame Hardware, echte Touch-Bedienung, Bildschirmtastatur, sichere Ränder, Screenreader und weitere dynamische Formularzustände bleiben zu prüfen.
+
+## UI/UX-Überarbeitung nach Abschnitt 9
+
+### Erscheinungsbild und Bedienung
+
+src/ui.css enthält je eine helle und dunkle Palette für Pastell-Lila, Salbeigrün, Pastellblau, Rosé, Sand und Beige sowie Neutrales Grau. System folgt der Betriebssystemeinstellung. Die Variablen --paper, --surface, --soft, --muted und --ink bilden die fünf Grundfarben. --accent und --on-accent bilden ein stärker kontrastierendes Paar für Aktionen. --field, --hint, --grid, --axis, --chart und --heat steuern Eingaben und Auswertungen. Individuelle Farben werden beim Wechsel beibehalten. Neue Einträge können die aktuelle Akzentfarbe als Startwert verwenden.
+
+Plus Jakarta Sans wird als variable WOFF2 mit lateinischem Zeichensatz lokal ausgeliefert. Quelle ist @fontsource-variable/plus-jakarta-sans mit SIL Open Font License 1.1. Die Oberfläche nutzt Systemschriften als Ersatz. --unit, --row, --gap, --pad und --section steuern Abstände. Kompakt, Standard und Großzügig ergeben bei 1280 Pixeln beispielsweise 14, 22 und 30 Pixel Karteninnenabstand.
+
+PageHeader gruppiert Aktionen. MoreActions verwendet die native Popover-Funktion des Browsers mit Escape und Klick außerhalb. Die drei Punkte öffnen seltene Aktionen bei Aufgaben, Habits, Büchern und Sporteinträgen. „Öffnen“ bei Büchern führt zum vorhandenen Buchformular. EmptyState bietet kontextabhängige Hinweise und Aktionen. Reduzierte Bewegung wird über prefers-reduced-motion berücksichtigt.
+
+Die Einstellungen enthalten Allgemein mit Kalenderstartansicht, Meine Lebensbereiche, Schnellaktionen, Erscheinungsbild, Dashboard, Benachrichtigungen, Mein Konto, Daten und Speicher sowie Papierkorb. Auf großen Bildschirmen gibt es eine Bereichsnavigation, auf kleinen eine Einzelansicht mit Rückkehr zur Übersicht. Board verwendet in den Einstellungen dieselbe Widget-Verwaltung wie im Dashboard. Der Plus-Button liegt mobil neben der unteren Navigation. Notizen und Editor werden bei Bedarf geladen.
+
+### Kalender, Wochen und Kompatibilität
+
+Monate enthalten vollständige Wochen ab Montag mit Tagen aus Nachbarmonaten. project leitet die Einträge weiterhin aus den Originaldaten ab. Tagesdetails und Kalender verwenden dieselbe gefilterte Auswahl. Auf kleinen Bildschirmen ersetzen Punkte die Titel. Die Tagesdetails öffnen die Einträge oder einen neuen Termin am gewählten Datum. Die automatische Startansicht ist unter 700 Pixeln die Agenda, sonst der Monat. Das Profil kann eine andere Ansicht festlegen.
+
+Die ISO-Kalenderwoche verwendet den Donnerstag der jeweiligen Woche und die Woche des 4. Januar. Neue Ziele liegen als geordnete Liste von id, text und done im Wochenobjekt des lokalen Montags. Vorhandener Freitext bleibt unverändert im Feld goal. Es gibt keine automatische Aufteilung oder rückwirkende Erledigung. Notizen und Reflexionen bleiben erhalten. Die Kennzahlen stammen aus aktiven Bereichen.
+
+Unter Schule → Stundenplan → Stundenplaneinstellungen gilt ohne explizite Modellwahl bei vorhandener Referenzwoche oder A/B-Zuordnungen der bisherige Wechsel. Sonst gilt der normale Wochenplan. Im normalen Modell erscheinen alle gespeicherten Stunden wöchentlich. Bei früher getrennten A- und B-Stunden können deshalb zwei Stunden zur gleichen Zeit sichtbar sein. Rückwechsel stellt die bisherige Auswahl dar. Die Zuordnungen bleiben gespeichert. Das Datum der Referenzwoche bestimmt den Montag von Woche A. Bei alten Beständen ohne Anker bleibt der 5. Januar 2026 die Referenz.
+
+Schema 8 wurde ausschließlich um optionale Profilfelder erweitert. calendarView, density, collapsed, timetableMode und weeks[Montag].goals werden über die zentrale Validierung, den Profiladapter und das Dateiformat gespeichert. Alte Daten benötigen keine Umschreibung. Ältere App-Versionen können neue Profilfelder wegen der strikten Validierung ablehnen. Keine neue SQL-Migration und keine Änderungen an den vorhandenen Migrationen. Die bestehenden Grenzen für gemeinsame lokale Tracker gelten weiter.
+
+### Statistiken und Prüfung
+
+Die globale Statistik und die fünf Einzelrouten bleiben erhalten. Lange Radarnamen werden über eine nummerierte Liste mit Werten zugeordnet. Die fünf Ringe sind in einer separaten Skala beschrieben. Heatmap, Legende, Zukunftsmarkierungen, Serienkarten, Achsen und Tooltips nutzen die aktiven Farben. Die Berechnung des Habit-Fortschritts und des Jahresleseziels blieb erhalten.
+
+135 lokale Tests, Lint, TypeScript, Build, Git-Diff-Prüfung und die isolierten PGlite-Prüfungen von 001 bis 008 bestanden. Im Verlauf bestanden 15 funktionale Edge-Skripte. Darunter sind 176 Seitenansichten, 3.184 wiederholte Feldkontrollen in 21 Abläufen, Kontraststichproben in zwölf Kombinationen sowie Kalender, Wochenliste, beide Stundenplanmodelle, Tastaturmenü und acht lange Habit-Namen. Das Feld für die Wochenzuordnung erscheint im normalen Stundenplan nicht mehr. Die Breiten waren 320, 375, 390, 430, 768, 1024, 1280 und 1920 Pixel. Nach dem Build erzeugt node .local-checks/polish.mjs lokale Screenshots in dist mit synthetischen Daten. Sichtprüfung unter anderem in Salbeigrün dunkel und Pastellblau hell. Keine vollständige WCAG-Abnahme. Reale Geräte, Tastaturen, Touch, Screenreader und reduzierte Leistung bleiben offen.
+
+Zwei getrennte Messläufe von performance.mjs mit je drei Wiederholungen ergaben folgende Mediane in Millisekunden. Der große Bestand enthält 1.200 Aufgaben und 450 Bücher.
+
+| Ansicht | Stand vor UI-Arbeiten | Lauf 1 | Lauf 2 |
+|---|---:|---:|---:|
+| Leerer Start | 19 | 74 | 78 |
+| Aufgaben | 913 | 903 | 907 |
+| Lesen | 909 | 933 | 894 |
+| Kalender | 421 | 442 | 420 |
+| Statistiken | 908 | 901 | 899 |
+| Suche | 31 | 31 | 31 |
+
+Der leere Start war langsamer. Eine eindeutige Ursache wurde nicht isoliert. Der Kalender wartet jetzt auf den ersten Eintrag im Monatsraster. Die früheren Messungen warteten auf eine Agendazeile. Das Einstiegsskript umfasst laut Vite 151,30 kB gzip gegenüber 151,25 kB zuvor. Die lokale Schrift hatte 26.400 Byte und im isolierten Test 9 ms Ressourcenlaufzeit. Drei Theme-Wechsel benötigten bis zum zweiten Animationsframe 46, 36 und 36 ms. Das misst keine vollständige Übergangsdauer und keine reale Netzwerklatenz.

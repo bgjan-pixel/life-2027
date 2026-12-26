@@ -123,6 +123,26 @@ try {
         .join(' '),
     )
   assert.ok(metrics.search)
+  await go('settings')
+  await page.getByText('Design',{exact:true}).click()
+  const font=await page.evaluate(async()=>{
+    await document.fonts.ready
+    const f=performance.getEntriesByType('resource').find(e=>e.name.includes('plus-jakarta-sans'))
+    return f&&[Math.round(f.duration), f.decodedBodySize]
+  })
+  assert.ok(font)
+  const switches=[]
+  for(const name of ['Rosé','Pastellblau','Salbeigrün']){
+    const elapsed=await page.getByRole('button',{name,exact:true}).evaluate(async el=>{
+      const start=performance.now()
+      el.click()
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+      return Math.round(performance.now()-start)
+    })
+    assert.equal(await page.locator('html').getAttribute('data-theme'),name)
+    switches.push(elapsed)
+  }
+  console.log('font ms and bytes',font,'theme switch ms',switches)
 } finally {
   await browser.close()
 }

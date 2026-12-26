@@ -181,3 +181,17 @@ Erledigt sind die vereinfachte Schulübersicht, responsive Kennzahlenkarten, Zei
 | H8 | Bei voller Speicherquote gültigen letzten Stand ohne Schreibzugriff und ohne fremde Profilbereiche herunterladen und wieder importieren | 9 | P1 | 1 | Schema 8 | Lokal und in Edge bei 375 und 1280 Pixeln bestanden |
 
 Die automatische Feldprüfung umfasst 21 Abläufe einschließlich der Unterbereiche der Schule. Sie deckt nicht jede dynamische Kombination ab. Der gemeinsame Bestand älterer Tracker bleibt Gegenstand von T74. Beide Abschnitte bleiben in der Abnahme.
+
+## UI/UX-Überarbeitung nach Abschnitt 9
+
+| ID | Bereich und Abnahmekriterium | Phase | Priorität | Aufwand | Voraussetzung | Stand |
+|---|---|---|---|---|---|---|
+| U01 | Alle sechs Themen in Hell und Dunkel, lokale Schrift, drei Dichten, erkennbare Felder und Fokus | UI 1 | P1 | 3–5 | H7 | Edge und Kontraststichproben bestanden |
+| U02 | Sidebar nach Neuladen erhalten, Seitenaktionen bündeln, Menüs per Tastatur, neun Einstellungsbereiche | UI 2 | P1 | 3–5 | U01 | Lokal geprüft, Touch und Screenreader offen |
+| U03 | Monatsraster ab Montag, mobile Tagesdetails, Filter, KW, bearbeitbare Wochenlisten und Reflexionen | UI 3 | P1 | 4–6 | E1–E4 | Schaltjahr, Wechsel, Listen und Dateiwiederherstellung geprüft |
+| U04 | Beide Stundenplanmodelle mit Referenzwoche und unveränderten Zuordnungen | UI 3 | P1 | 1–2 | U03 | Modellwechsel und Jahresgrenze bestanden |
+| U05 | Acht Radarachsen, fünf Stufen, Serien und Heatmap im aktiven Theme, Statistikrouten und Leseziel erhalten | UI 4 | P1 | 2–3 | U01 | Edge und Screenshotstichproben bestanden |
+| U06 | Kontextsensitive Leerzustände, kurze Übergänge und Menüpositionen bei acht Breiten prüfen | UI 5 | P2 | 2–3 | U02 | Lokal geprüft, weitere Zustände und reale Geräte offen |
+| U07 | Geräteabnahme mit Tastatur, Safe Areas, Screenreader, reduzierter Bewegung und Leistung auf schwächerer Hardware | UI 6 | P1 | 2–4 | U01–U06 | offen |
+
+135 lokale Tests, 15 funktionale Edge-Skripte, isolierte SQL-Prüfung und Einzelmessungen. Die Prüfung deckte unter anderem einen Überlauf der Serienkarten, zu große mobile Kopfbereiche und überlappende Radarwerte auf. Korrekturen und erneute Prüfung im selben Arbeitsabschnitt. Die Plattformgrenzen von G4 und H7 bleiben bestehen.

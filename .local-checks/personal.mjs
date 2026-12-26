@@ -79,6 +79,7 @@ try {
       .locator('.preferences')
       .getByLabel('Sport', { exact: true })
       .uncheck()
+    if(width<1100)await button('Zurück zur Übersicht').click()
     await page
       .locator('.preferences summary')
       .filter({ hasText: 'Schnellaktionen' })
@@ -109,6 +110,7 @@ try {
     await prefs.locator('summary').first().click()
     await prefs.getByLabel('Aufgaben', { exact: true }).uncheck()
     await prefs.getByLabel('Sport', { exact: true }).check()
+    if(width<1100)await button('Zurück zur Übersicht').click()
     await prefs
       .locator('summary')
       .filter({ hasText: 'Schnellaktionen' })
